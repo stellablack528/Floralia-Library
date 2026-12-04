@@ -9,6 +9,15 @@ FF.data = { flowers: [
     "zh": "黄水仙",
     "en": "Daffodil",
     "latin": "Narcissus pseudonarcissus",
+    "profile_photo": {
+      "path": "assets/botany/daffodil.webp",
+      "credit": "Thibaud",
+      "source": "https://www.inaturalist.org/photos/630004122",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "石蒜科",
     "genus": "水仙属",
     "traits": [
@@ -76,6 +85,15 @@ FF.data = { flowers: [
     "zh": "雪滴花",
     "en": "Snowdrop",
     "latin": "Galanthus nivalis",
+    "profile_photo": {
+      "path": "assets/botany/snowdrop.webp",
+      "credit": "Kai Löhr",
+      "source": "https://www.inaturalist.org/photos/674777279",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "石蒜科",
     "genus": "雪滴花属",
     "traits": [
@@ -134,7 +152,19 @@ FF.data = { flowers: [
           "Andersen's snowdrop opens while the weather is still cold. The wind and cold tease it for blooming so early."
         ]
       ]
-    }
+    },
+    "published_excerpts": [
+      {
+        "topic": "重瓣雪滴花",
+        "excerpt": "the double flower is a garden variety",
+        "content": "Loudon 写道，普通雪滴花的重瓣型是一个园艺品种。",
+        "author": "Jane Loudon",
+        "title": "The Ladies’ Flower-Garden of Ornamental Bulbous Plants",
+        "source_url": "https://dafflibrary.org/wp-content/uploads/Narcissus-The-ladies-flower-garden-of-oramental-bulbous-plants-Mrs.-Loudon-1841.pdf",
+        "page_number": 20,
+        "publication_year": 1841
+      }
+    ]
   },
   {
     "class_id": 2,
@@ -143,6 +173,15 @@ FF.data = { flowers: [
     "zh": "铃兰",
     "en": "Lily of the valley",
     "latin": "Convallaria majalis",
+    "profile_photo": {
+      "path": "assets/botany/lily-of-the-valley.webp",
+      "credit": "Kai Löhr",
+      "source": "https://www.inaturalist.org/photos/713145052",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "天门冬科",
     "genus": "铃兰属",
     "traits": [
@@ -191,6 +230,15 @@ FF.data = { flowers: [
     "zh": "蓝铃花",
     "en": "Bluebell",
     "latin": "Hyacinthoides non-scripta",
+    "profile_photo": {
+      "path": "assets/botany/bluebell.webp",
+      "credit": "Antonio Rico García",
+      "source": "https://www.inaturalist.org/photos/766363372",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 500,
+      "height": 375
+    },
     "family": "天门冬科",
     "genus": "蓝铃花属",
     "traits": [
@@ -281,6 +329,15 @@ FF.data = { flowers: [
     "zh": "番红花",
     "en": "Crocus",
     "latin": "Crocus vernus",
+    "profile_photo": {
+      "path": "assets/botany/crocus.webp",
+      "credit": "Mihael Simonič (Smihael)",
+      "source": "https://commons.wikimedia.org/wiki/File:Crocus_vernus.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "width": 600,
+      "height": 399
+    },
     "family": "鸢尾科",
     "genus": "番红花属",
     "traits": [
@@ -352,6 +409,15 @@ FF.data = { flowers: [
     "zh": "鸢尾",
     "en": "Iris",
     "latin": "Iris germanica",
+    "profile_photo": {
+      "path": "assets/botany/iris.webp",
+      "credit": "Staphyleaceae",
+      "source": "https://www.inaturalist.org/photos/753186917",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "鸢尾科",
     "genus": "鸢尾属",
     "traits": [
@@ -423,6 +489,15 @@ FF.data = { flowers: [
     "zh": "虎皮百合",
     "en": "Tiger lily",
     "latin": "Lilium lancifolium",
+    "profile_photo": {
+      "path": "assets/botany/tiger-lily.webp",
+      "credit": "dwhike",
+      "source": "https://www.inaturalist.org/photos/746610789",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 500,
+      "height": 375
+    },
     "family": "百合科",
     "genus": "百合属",
     "traits": [
@@ -494,6 +569,15 @@ FF.data = { flowers: [
     "zh": "郁金香",
     "en": "Tulip",
     "latin": "Tulipa gesneriana",
+    "profile_photo": {
+      "path": "assets/botany/tulip.webp",
+      "credit": "David Pereira",
+      "source": "https://www.inaturalist.org/photos/634476351",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "百合科",
     "genus": "郁金香属",
     "traits": [
@@ -565,6 +649,15 @@ FF.data = { flowers: [
     "zh": "贝母花",
     "en": "Fritillary",
     "latin": "Fritillaria meleagris",
+    "profile_photo": {
+      "path": "assets/botany/fritillary.webp",
+      "credit": "Jose Gutierrez Higa",
+      "source": "https://www.inaturalist.org/photos/637244876",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "百合科",
     "genus": "贝母属",
     "traits": [
@@ -618,6 +711,15 @@ FF.data = { flowers: [
     "zh": "向日葵",
     "en": "Sunflower",
     "latin": "Helianthus annuus",
+    "profile_photo": {
+      "path": "assets/botany/sunflower.webp",
+      "credit": "Daughter Dad",
+      "source": "https://www.inaturalist.org/photos/766197811",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 333
+    },
     "family": "菊科",
     "genus": "向日葵属",
     "traits": [
@@ -689,6 +791,15 @@ FF.data = { flowers: [
     "zh": "雏菊",
     "en": "Daisy",
     "latin": "Bellis perennis",
+    "profile_photo": {
+      "path": "assets/botany/daisy.webp",
+      "credit": "kyselinasirova",
+      "source": "https://www.inaturalist.org/photos/767472478",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "菊科",
     "genus": "雏菊属",
     "traits": [
@@ -756,6 +867,15 @@ FF.data = { flowers: [
     "zh": "款冬",
     "en": "Colt's foot",
     "latin": "Tussilago farfara",
+    "profile_photo": {
+      "path": "assets/botany/coltsfoot.webp",
+      "credit": "Kai Löhr",
+      "source": "https://www.inaturalist.org/photos/769381171",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "菊科",
     "genus": "款冬属",
     "traits": [
@@ -809,6 +929,15 @@ FF.data = { flowers: [
     "zh": "蒲公英",
     "en": "Dandelion",
     "latin": "Taraxacum officinale",
+    "profile_photo": {
+      "path": "assets/botany/dandelion.webp",
+      "credit": "smathichong",
+      "source": "https://www.inaturalist.org/photos/767009914",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "菊科",
     "genus": "蒲公英属",
     "traits": [
@@ -885,6 +1014,15 @@ FF.data = { flowers: [
     "zh": "黄花九轮草",
     "en": "Cowslip",
     "latin": "Primula veris",
+    "profile_photo": {
+      "path": "assets/botany/cowslip.webp",
+      "credit": "Lídia Carrera",
+      "source": "https://www.inaturalist.org/photos/701531451",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 351,
+      "height": 500
+    },
     "family": "报春花科",
     "genus": "报春花属",
     "traits": [
@@ -952,6 +1090,15 @@ FF.data = { flowers: [
     "zh": "毛茛",
     "en": "Buttercup",
     "latin": "Ranunculus acris",
+    "profile_photo": {
+      "path": "assets/botany/buttercup.webp",
+      "credit": "Daughter Dad",
+      "source": "https://www.inaturalist.org/photos/739719564",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 281
+    },
     "family": "毛茛科",
     "genus": "毛茛属",
     "traits": [
@@ -1004,6 +1151,15 @@ FF.data = { flowers: [
     "zh": "银莲花",
     "en": "Windflower",
     "latin": "Anemonoides nemorosa",
+    "profile_photo": {
+      "path": "assets/botany/windflower.webp",
+      "credit": "Kai Löhr",
+      "source": "https://www.inaturalist.org/photos/769388216",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "毛茛科",
     "genus": "Anemonoides 属",
     "traits": [
@@ -1075,6 +1231,15 @@ FF.data = { flowers: [
     "zh": "三色堇",
     "en": "Pansy",
     "latin": "Viola × wittrockiana",
+    "profile_photo": {
+      "path": "assets/botany/pansy.webp",
+      "credit": "Michael Andresek",
+      "source": "https://www.inaturalist.org/photos/656827768",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
     "family": "堇菜科",
     "genus": "堇菜属",
     "traits": [
@@ -1153,6 +1318,15 @@ FF.data = { flowers: [
       "Tsubaki"
     ],
     "latin": "Camellia japonica",
+    "profile_photo": {
+      "path": "assets/botany/camellia.webp",
+      "credit": "mugitrudi",
+      "source": "https://www.inaturalist.org/photos/763004560",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "山茶科",
     "genus": "山茶属",
     "traits": [
@@ -1265,6 +1439,15 @@ FF.data = { flowers: [
       "紫陽花"
     ],
     "latin": "Hydrangea macrophylla",
+    "profile_photo": {
+      "path": "assets/botany/hydrangea.webp",
+      "credit": "Rui Ribeiro",
+      "source": "https://www.inaturalist.org/photos/595558277",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
     "family": "绣球科",
     "genus": "绣球属",
     "traits": [
@@ -1334,6 +1517,15 @@ FF.data = { flowers: [
       "Japanese flowering apricot"
     ],
     "latin": "Prunus mume",
+    "profile_photo": {
+      "path": "assets/botany/plum-blossom.webp",
+      "credit": "Yoshihiro Tokue",
+      "source": "https://www.inaturalist.org/photos/108752374",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
     "family": "蔷薇科",
     "genus": "李属",
     "traits": [
@@ -1436,6 +1628,15 @@ FF.data = { flowers: [
       "Common peach"
     ],
     "latin": "Prunus persica",
+    "profile_photo": {
+      "path": "assets/botany/peach-blossom.webp",
+      "credit": "James K. Douch",
+      "source": "https://www.inaturalist.org/photos/725662060",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "蔷薇科",
     "genus": "李属",
     "traits": [
@@ -1518,6 +1719,15 @@ FF.data = { flowers: [
       "菡萏"
     ],
     "latin": "Nelumbo nucifera",
+    "profile_photo": {
+      "path": "assets/botany/lotus.webp",
+      "credit": "Ein süßer Bixie",
+      "source": "https://www.inaturalist.org/photos/708181862",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "莲科",
     "genus": "莲属",
     "traits": [
@@ -1625,6 +1835,15 @@ FF.data = { flowers: [
       "Sweet olive"
     ],
     "latin": "Osmanthus fragrans",
+    "profile_photo": {
+      "path": "assets/botany/osmanthus.webp",
+      "credit": "Priscilla Titus",
+      "source": "https://www.inaturalist.org/photos/747627515",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "木犀科",
     "genus": "木犀属",
     "traits": [
@@ -1727,6 +1946,15 @@ FF.data = { flowers: [
       "Moutan"
     ],
     "latin": "Paeonia × suffruticosa",
+    "profile_photo": {
+      "path": "assets/botany/tree-peony.webp",
+      "credit": "shizhao",
+      "source": "https://www.inaturalist.org/photos/270330197",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 500,
+      "height": 376
+    },
     "family": "芍药科",
     "genus": "芍药属",
     "traits": [
@@ -1804,6 +2032,15 @@ FF.data = { flowers: [
       "紫藤花"
     ],
     "latin": "Wisteria sinensis",
+    "profile_photo": {
+      "path": "assets/botany/wisteria.webp",
+      "credit": "Andrew",
+      "source": "https://www.inaturalist.org/photos/749820140",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 500,
+      "height": 500
+    },
     "family": "豆科",
     "genus": "紫藤属",
     "traits": [
@@ -1888,6 +2125,15 @@ FF.data = { flowers: [
       "China rose"
     ],
     "latin": "Rosa chinensis",
+    "profile_photo": {
+      "path": "assets/botany/china-rose.webp",
+      "credit": "Ellen MacInnis",
+      "source": "https://www.inaturalist.org/photos/767168326",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
     "family": "蔷薇科",
     "genus": "蔷薇属",
     "traits": [
@@ -1969,6 +2215,15 @@ FF.data = { flowers: [
       "Garden mum"
     ],
     "latin": "Chrysanthemum × morifolium",
+    "profile_photo": {
+      "path": "assets/botany/florist-chrysanthemum.webp",
+      "credit": "lucky fair",
+      "source": "https://www.inaturalist.org/photos/465133559",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "菊科",
     "genus": "菊属",
     "traits": [
@@ -2049,6 +2304,15 @@ FF.data = { flowers: [
       "Sambac jasmine"
     ],
     "latin": "Jasminum sambac",
+    "profile_photo": {
+      "path": "assets/botany/arabian-jasmine.webp",
+      "credit": "Ong Jyh Seng",
+      "source": "https://www.inaturalist.org/photos/24050688",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 500,
+      "height": 281
+    },
     "family": "木犀科",
     "genus": "素馨属",
     "traits": [
@@ -2130,6 +2394,15 @@ FF.data = { flowers: [
       "Common gardenia"
     ],
     "latin": "Gardenia jasminoides",
+    "profile_photo": {
+      "path": "assets/botany/gardenia.webp",
+      "credit": "林正文",
+      "source": "https://www.inaturalist.org/photos/658574150",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 333
+    },
     "family": "茜草科",
     "genus": "栀子属",
     "traits": [
@@ -2212,6 +2485,15 @@ FF.data = { flowers: [
       "Morning glory"
     ],
     "latin": "Ipomoea nil",
+    "profile_photo": {
+      "path": "assets/botany/ivy-leaved-morning-glory.webp",
+      "credit": "Anilton Junior",
+      "source": "https://www.inaturalist.org/photos/656929585",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
     "family": "旋花科",
     "genus": "番薯属",
     "traits": [
@@ -2282,24 +2564,6 @@ FF.data = { flowers: [
     }
   }
 ] };
-FF.data.recognizableFlowers = FF.data.flowers.filter(f => f.class_id !== null && f.class_id < 17);
 FF.data.byKey = function (key) {
   return this.flowers.find(f => f.key === key) || null;
-};
-/* UI-only demo. This is not a trained flower classifier. */
-FF.data.demoIdentify = function (byteSum, byteMod) {
-  const flowers = this.recognizableFlowers;
-  const idx = (byteSum * 7 + byteMod * 13) % flowers.length;
-  const primary = flowers[idx];
-  const second = flowers[(idx + 5 + byteMod % 4) % flowers.length];
-  const third = flowers[(idx + 11 + byteSum % 3) % flowers.length];
-  const p1 = 62 + (byteSum % 31);
-  const rest = 100 - p1;
-  const p2 = Math.max(2, Math.round(rest * ((byteMod % 5 + 3) / 10)));
-  const p3 = Math.max(1, rest - p2);
-  return [
-    { flower: primary, score: p1 },
-    { flower: second, score: p2 },
-    { flower: third, score: p3 }
-  ];
 };

@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from knowledge_store import SCHEMA, TRANSLATION_SCHEMA, initialize, open_store
+from sync_web_cards import group_excerpts, select_excerpts
 
 
 class KnowledgeStoreTest(unittest.TestCase):
@@ -119,6 +120,32 @@ class KnowledgeStoreTest(unittest.TestCase):
         with open_store(self.path) as store:
             self.assertNotEqual("应回滚的内容", store.flower("snowdrop")["botanical_profile"]["habitat"])
             self.assertFalse(store.rows("PRAGMA foreign_key_check"))
+
+    def test_public_excerpt_selection_keeps_only_verified_originals_and_translations(self):
+        with open_store(self.path) as store:
+            page = store.import_mineru(self.make_parse("publish", "2026-11-18T00:00:00+00:00"))
+            store.update("documents", page["document_id"], title="Botany", author="Jane Loudon",
+                         source_url="https://example.org/book.pdf")
+            fields = dict(class_key="snowdrop", parse_id=page["parse_id"], page_number=3, topic="重瓣花",
+                          excerpt="original", content="整理")
+            approved = store.add("document_evidence", **fields, origin="source_statement", review_status="verified")
+            pending = store.add("document_evidence", **fields, origin="source_statement")
+            inference = store.add("document_evidence", **fields, origin="inference", review_status="verified")
+            store.save_translation_draft(approved, "original", "待审核译稿", "Hy-MT2")
+        for record_id in (pending, inference):
+            with self.assertRaisesRegex(ValueError, str(record_id)):
+                select_excerpts(self.path, [record_id])
+        exported = group_excerpts(select_excerpts(self.path, [approved]))["snowdrop"][0]
+        self.assertNotIn("translation", exported)
+        self.assertNotIn("local_path", exported)
+        self.assertEqual(3, exported["page_number"])
+        with open_store(self.path) as store:
+            store.review_translation(approved, "verified", "已核对译文")
+        record = select_excerpts(self.path, [approved])[0]
+        self.assertEqual("已核对译文", group_excerpts([record])["snowdrop"][0]["translation"])
+        for field, value in (("source_url", ""), ("page_number", 0), ("class_key", "unknown")):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, f"Evidence {approved}"):
+                group_excerpts([{**record, field: value}])
 
     def test_translation_migration_and_independent_review(self):
         parse_dir = self.make_parse("translate", "2026-11-19T00:00:00+00:00")

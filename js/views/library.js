@@ -38,6 +38,20 @@ FF.views.library = (function () {
       </aside>`;
   }
 
+  function profilePhotoHTML(flower) {
+    const photo = flower.profile_photo;
+    const alt = t(`${flower.zh}开花实拍`, `${flower.en} in flower`);
+    return `<figure class="folio-profile-photo">
+      <img src="${escapeHTML(photo.path)}" alt="${escapeHTML(alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">
+      <figcaption>
+        <a href="${escapeHTML(photo.source)}" target="_blank" rel="noopener noreferrer">${escapeHTML(t(`摄影：${photo.credit}`, `Photo by ${photo.credit}`))}</a>
+        <span aria-hidden="true"> · </span>
+        <a href="${escapeHTML(photo.license_url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(photo.license)}</a>
+        <span class="folio-photo-edits">${t("图像经缩放与格式转换", "Resized and converted to WebP")}</span>
+      </figcaption>
+    </figure>`;
+  }
+
   function cultureHTML(record) {
     return `
       <article class="folio-culture">
@@ -85,7 +99,7 @@ FF.views.library = (function () {
             </div>
           </form>` : record.translation ? `
           <p class="folio-evidence-label">${t("中文译文", "Chinese translation")}</p>
-          <p class="folio-text evidence-translation">${escapeHTML(record.translation)}</p>` : `
+          <p class="folio-text evidence-translation">${escapeHTML(record.translation)}</p>` : status === "published" ? "" : `
           <button class="btn-ghost translate-evidence" type="button" data-evidence-id="${escapeHTML(record.evidence_id)}">${t("生成中文译文", "Generate Chinese translation")}</button>`}
         ${status === "pending" ? `<form class="evidence-actions" data-evidence-id="${escapeHTML(record.evidence_id)}" data-version="${escapeHTML(record.version)}">
           <button class="btn-primary" type="submit" value="verified">${t("通过摘录", "Approve excerpt")}</button>
@@ -200,7 +214,7 @@ FF.views.library = (function () {
         <div class="zh">${escapeHTML(t(f.zh, f.en))}</div>
         <div class="en">${escapeHTML(t(f.en, f.latin))}</div>
         ${record ? `<div class="speak">${escapeHTML(record.kind)} · ${escapeHTML(record.theme)}</div>` : ""}
-        ${FF.recognition.supports(f.key) ? "" : `<div class="speak">${statusLabel()}</div>`}
+        ${window.FF_LOCAL_MODEL && !FF.recognition.supports(f.key) ? `<div class="speak">${statusLabel()}</div>` : ""}
       </a>`;
   }
 
@@ -269,7 +283,7 @@ FF.views.library = (function () {
             <h2 class="folio-name">${escapeHTML(name)}</h2>
             <div class="folio-latin">${t("代表植物", "Representative species")} · ${escapeHTML(f.latin)}</div>
             <div class="folio-en">${escapeHTML(t(`${f.en} · ${f.family} · ${f.genus}`, `${profile.family} · ${f.latin.split(" ")[0]}`))}</div>
-            ${recognizable ? "" : `<p class="folio-text">${statusLabel()}</p>`}
+            ${window.FF_LOCAL_MODEL && !recognizable ? `<p class="folio-text">${statusLabel()}</p>` : ""}
             ${flowerLanguageHTML(f.flower_language)}
             <nav class="folio-jump" aria-label="${t("书页目录", "Folio sections")}">
               <button type="button" data-section="folio-botany">${botany}</button>
@@ -277,20 +291,30 @@ FF.views.library = (function () {
             </nav>
             <section class="folio-section" id="folio-botany" tabindex="-1" aria-labelledby="folio-botany-heading">
               <h3 id="folio-botany-heading">${botany}</h3>
-              <div class="folio-label">${t("辨识特征", "Field marks")}</div>
-              <div class="folio-traits">${profile.traits.map(trait => `<span>${escapeHTML(trait)}</span>`).join("")}</div>
-              <div class="folio-label">${t("生境与花期", "Habitat and flowering season")}</div>
-              <div class="folio-text">${escapeHTML(profile.habitat)} ${escapeHTML(profile.season)}</div>
-              <div class="folio-label">${t("类别说明", "Species notes")}</div>
-              <div class="folio-text">${escapeHTML(profile.note)}</div>
-              ${profile.comparison ? `<h4 class="folio-label">${t("容易混淆的花", "Look-alikes")}</h4><p class="folio-text">${escapeHTML(profile.comparison)}</p>` : ""}
-              <div class="folio-label">${t("植物资料来源", "Botanical sources")}</div>
-              <div class="folio-text">${f.sources.map(sourceLink).join("<br>")}</div>
+              <div class="folio-profile">
+                ${profilePhotoHTML(f)}
+                <div class="folio-profile-notes">
+                  <div class="folio-label">${t("辨识特征", "Field marks")}</div>
+                  <div class="folio-traits">${profile.traits.map(trait => `<span>${escapeHTML(trait)}</span>`).join("")}</div>
+                  <div class="folio-label">${t("生境与花期", "Habitat and flowering season")}</div>
+                  <div class="folio-text">${escapeHTML(profile.habitat)} ${escapeHTML(profile.season)}</div>
+                  <div class="folio-label">${t("类别说明", "Species notes")}</div>
+                  <div class="folio-text">${escapeHTML(profile.note)}</div>
+                  ${profile.comparison ? `<h4 class="folio-label">${t("容易混淆的花", "Look-alikes")}</h4><p class="folio-text">${escapeHTML(profile.comparison)}</p>` : ""}
+                  <div class="folio-label">${t("植物资料来源", "Botanical sources")}</div>
+                  <div class="folio-text">${f.sources.map(sourceLink).join("<br>")}</div>
+                </div>
+              </div>
             </section>
             <section class="folio-section" id="folio-literature" tabindex="-1" aria-labelledby="folio-literature-heading">
               <h3 id="folio-literature-heading">${literatureLabel}</h3>
               ${culture.length ? culture.map(cultureHTML).join("") : `<p class="folio-text">${t("文学典故与用物史待补充。", "Literary references and historical uses are pending.")}</p>`}
             </section>
+            ${f.published_excerpts?.length ? `
+              <section class="folio-section" aria-labelledby="folio-published-excerpts">
+                <h3 id="folio-published-excerpts">${t("文献摘录", "Source excerpts")}</h3>
+                ${f.published_excerpts.map(record => evidenceHTML(record, "published")).join("")}
+              </section>` : ""}
             ${evidenceAvailable ? `
               <details id="evidence-review" class="evidence-review">
                 <summary>${t("审核文献摘录", "Review excerpts")}</summary>

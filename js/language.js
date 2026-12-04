@@ -23,6 +23,6 @@ FF.language = (() => {
 })();
 
 FF.recognition = (() => {
-  const keys = new Set(window.FF_LOCAL_MODEL?.classKeys || FF.data.recognizableFlowers.map(flower => flower.key));
+  const keys = new Set(window.FF_LOCAL_MODEL?.classKeys || []);
   return { supports: key => keys.has(key), count: keys.size };
 })();

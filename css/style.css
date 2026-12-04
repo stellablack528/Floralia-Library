@@ -249,6 +249,17 @@ a { color: var(--forest); }
 .folio-jump button:hover { background: #e6ece3; }
 .folio-section { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); scroll-margin-top: 5.5rem; }
 .folio-section > h3 { font-family: var(--serif); color: var(--forest); font-size: 1.4rem; margin: 0 0 .65rem; }
+.folio-profile { display: grid; grid-template-columns: minmax(0, 39fr) minmax(0, 61fr); align-items: start; gap: 1.6rem; }
+.folio-profile-photo { margin: .45rem 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #f2efe3; }
+.folio-profile-photo img { display: block; width: 100%; height: auto; max-height: 410px; object-fit: contain; }
+.folio-profile-photo figcaption { border-top: 1px solid var(--line); padding: .65rem .85rem; color: var(--muted); font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
+.folio-profile-photo a { text-underline-offset: .15em; }
+.folio-photo-edits { display: block; }
+.folio-profile-notes > .folio-label:first-child { margin-top: .45rem; }
+@media (max-width: 720px) {
+  .folio-profile { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .folio-profile-photo img { max-height: 340px; }
+}
 .folio-label { color: var(--gold-deep); font-size: .7rem; font-weight: 700; letter-spacing: .12em; margin-top: 1.2rem; }
 .folio-text { color: #5e6c60; font-size: .92rem; line-height: 1.85; margin-top: .4rem; }
 .folio-text a { color: var(--forest); overflow-wrap: anywhere; text-underline-offset: .16em; }

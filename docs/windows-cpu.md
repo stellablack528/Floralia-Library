@@ -8,7 +8,7 @@
 py -3.12 -m http.server 8000 --bind 127.0.0.1
 ```
 
-打开 [本机界面预览](http://127.0.0.1:8000/)，以游客身份进入。识花台在此模式下显示标注为演示的数据，30 张书页及双语花语可直接浏览。
+打开 [本机界面预览](http://127.0.0.1:8000/)，以游客身份进入。在识花台点「试用铃兰样例」，查看 Bloom 25 的实测结果回放、模型裁剪图及铃兰 Grad-CAM，再点「查看铃兰书页」。这个静态预览只使用随源码提供的样例与实测结果。30 张书页及双语花语可直接浏览。
 
 ## 运行真实识花
 
@@ -24,7 +24,7 @@ py -3.12 -m venv .venv
 预设依赖使用 PyTorch 和 torchvision 的 CPU 构建。服务会在启动时核对权重的 SHA-256 和类别映射。下载依赖后，推理和 Grad-CAM 在本机运行。
 
 1. 打开 [本机识花台](http://127.0.0.1:8501/)，以游客身份进入识花台。
-2. 下载并上传 [铃兰试用照片](https://inaturalist-open-data.s3.amazonaws.com/photos/671266239/medium.jpg)。这张照片由 Troi Perkins 拍摄，来自 [iNaturalist 观测记录](https://www.inaturalist.org/observations/367568082)，使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+2. 上传项目中的 `assets/samples/lily-of-the-valley/photo.jpg`，也可以选自己的花照。样例由 Troi Perkins 拍摄，原照未改动，随附的可视化使用了模型裁剪图和热力图叠加。[iNaturalist 观测记录](https://www.inaturalist.org/observations/367568082) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 3. 点 **开始识别**。这张照片在验收时的首选是铃兰，模型预测分数约为 97.2%，后两名为荷花和桂花。
 4. 在 Grad-CAM 区域点 **铃兰**，核对裁剪图和热力图，再点 **查看铃兰书页**，查看花语「愿幸福归来」及植物档案。
 

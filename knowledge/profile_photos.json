@@ -1,0 +1,271 @@
+{
+  "arabian-jasmine": {
+    "credit": "Ong Jyh Seng",
+    "height": 281,
+    "license": "cc-by-sa",
+    "observation": "https://www.inaturalist.org/observations/16062042",
+    "source": "https://www.inaturalist.org/photos/24050688",
+    "taxon": "Jasminum sambac",
+    "width": 500
+  },
+  "bluebell": {
+    "credit": "Antonio Rico García",
+    "height": 375,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/416151591",
+    "source": "https://www.inaturalist.org/photos/766363372",
+    "taxon": "Hyacinthoides non-scripta",
+    "width": 500
+  },
+  "buttercup": {
+    "credit": "Daughter Dad",
+    "height": 281,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/402918970",
+    "source": "https://www.inaturalist.org/photos/739719564",
+    "taxon": "Ranunculus acris",
+    "width": 500
+  },
+  "camellia": {
+    "credit": "mugitrudi",
+    "height": 500,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/414466039",
+    "source": "https://www.inaturalist.org/photos/763004560",
+    "taxon": "Camellia japonica",
+    "width": 375
+  },
+  "china-rose": {
+    "credit": "Ellen MacInnis",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/416554103",
+    "source": "https://www.inaturalist.org/photos/767168326",
+    "taxon": "Rosa chinensis",
+    "width": 500
+  },
+  "coltsfoot": {
+    "credit": "Kai Löhr",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/417660860",
+    "source": "https://www.inaturalist.org/photos/769381171",
+    "taxon": "Tussilago farfara",
+    "width": 500
+  },
+  "cowslip": {
+    "credit": "Lídia Carrera",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/383299589",
+    "source": "https://www.inaturalist.org/photos/701531451",
+    "taxon": "Primula veris",
+    "width": 351
+  },
+  "crocus": {
+    "credit": "Mihael Simonič (Smihael)",
+    "height": 399,
+    "license": "cc-by-sa-3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crocus_vernus.jpg",
+    "taxon": "Crocus vernus",
+    "width": 600
+  },
+  "daffodil": {
+    "credit": "Thibaud",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/345675709",
+    "source": "https://www.inaturalist.org/photos/630004122",
+    "taxon": "Narcissus pseudonarcissus",
+    "width": 375
+  },
+  "daisy": {
+    "credit": "kyselinasirova",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/416704958",
+    "source": "https://www.inaturalist.org/photos/767472478",
+    "taxon": "Bellis perennis",
+    "width": 500
+  },
+  "dandelion": {
+    "credit": "smathichong",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/416474083",
+    "source": "https://www.inaturalist.org/photos/767009914",
+    "taxon": "Taraxacum officinale",
+    "width": 375
+  },
+  "florist-chrysanthemum": {
+    "credit": "lucky fair",
+    "height": 500,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/259149615",
+    "source": "https://www.inaturalist.org/photos/465133559",
+    "taxon": "Chrysanthemum × morifolium",
+    "width": 375
+  },
+  "fritillary": {
+    "credit": "Jose Gutierrez Higa",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/349338417",
+    "source": "https://www.inaturalist.org/photos/637244876",
+    "taxon": "Fritillaria meleagris",
+    "width": 375
+  },
+  "gardenia": {
+    "credit": "林正文",
+    "height": 333,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/360895882",
+    "source": "https://www.inaturalist.org/photos/658574150",
+    "taxon": "Gardenia jasminoides",
+    "width": 500
+  },
+  "hydrangea": {
+    "credit": "Rui Ribeiro",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/328637493",
+    "source": "https://www.inaturalist.org/photos/595558277",
+    "taxon": "Hydrangea macrophylla",
+    "width": 500
+  },
+  "iris": {
+    "credit": "Staphyleaceae",
+    "height": 500,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/409614479",
+    "source": "https://www.inaturalist.org/photos/753186917",
+    "taxon": "Iris × germanica",
+    "width": 375
+  },
+  "ivy-leaved-morning-glory": {
+    "credit": "Anilton Junior",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/360032797",
+    "source": "https://www.inaturalist.org/photos/656929585",
+    "taxon": "Ipomoea nil",
+    "width": 375
+  },
+  "lily-of-the-valley": {
+    "credit": "Kai Löhr",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/389334882",
+    "source": "https://www.inaturalist.org/photos/713145052",
+    "taxon": "Convallaria majalis",
+    "width": 500
+  },
+  "lotus": {
+    "credit": "Ein süßer Bixie",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/386770926",
+    "source": "https://www.inaturalist.org/photos/708181862",
+    "taxon": "Nelumbo nucifera",
+    "width": 375
+  },
+  "osmanthus": {
+    "credit": "Priscilla Titus",
+    "height": 500,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/406885330",
+    "source": "https://www.inaturalist.org/photos/747627515",
+    "taxon": "Osmanthus fragrans",
+    "width": 375
+  },
+  "pansy": {
+    "credit": "Michael Andresek",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/359975816",
+    "source": "https://www.inaturalist.org/photos/656827768",
+    "taxon": "Viola × wittrockiana",
+    "width": 500
+  },
+  "peach-blossom": {
+    "credit": "James K. Douch",
+    "height": 500,
+    "license": "cc-by-sa",
+    "observation": "https://www.inaturalist.org/observations/395742110",
+    "source": "https://www.inaturalist.org/photos/725662060",
+    "taxon": "Prunus persica",
+    "width": 500
+  },
+  "plum-blossom": {
+    "credit": "Yoshihiro Tokue",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/67327409",
+    "source": "https://www.inaturalist.org/photos/108752374",
+    "taxon": "Prunus mume",
+    "width": 500
+  },
+  "snowdrop": {
+    "credit": "Kai Löhr",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/369411829",
+    "source": "https://www.inaturalist.org/photos/674777279",
+    "taxon": "Galanthus nivalis",
+    "width": 500
+  },
+  "sunflower": {
+    "credit": "Daughter Dad",
+    "height": 333,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/416144604",
+    "source": "https://www.inaturalist.org/photos/766197811",
+    "taxon": "Helianthus annuus",
+    "width": 500
+  },
+  "tiger-lily": {
+    "credit": "dwhike",
+    "height": 375,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/406383156",
+    "source": "https://www.inaturalist.org/photos/746610789",
+    "taxon": "Lilium lancifolium",
+    "width": 500
+  },
+  "tree-peony": {
+    "credit": "shizhao",
+    "height": 376,
+    "license": "cc-by-sa",
+    "observation": "https://www.inaturalist.org/observations/156340004",
+    "source": "https://www.inaturalist.org/photos/270330197",
+    "taxon": "Paeonia × suffruticosa",
+    "width": 500
+  },
+  "tulip": {
+    "credit": "David Pereira",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/347936691",
+    "source": "https://www.inaturalist.org/photos/634476351",
+    "taxon": "Tulipa gesneriana",
+    "width": 375
+  },
+  "windflower": {
+    "credit": "Kai Löhr",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/417664176",
+    "source": "https://www.inaturalist.org/photos/769388216",
+    "taxon": "Anemonoides nemorosa",
+    "width": 500
+  },
+  "wisteria": {
+    "credit": "Andrew",
+    "height": 500,
+    "license": "cc-by-nc",
+    "observation": "https://www.inaturalist.org/observations/407966149",
+    "source": "https://www.inaturalist.org/photos/749820140",
+    "taxon": "Wisteria sinensis",
+    "width": 500
+  }
+}

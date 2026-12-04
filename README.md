@@ -42,7 +42,7 @@ Rather than ending with a classification label, Floralia aims to invite further 
 
 用户上传花卉照片后，可以进入相应的植物资料页面，探索：
 
-- **植物学信息**：中英文名称、学名、科属、形态特征、分布与花期。
+- **植物学信息**：中英文名称、学名、科属、形态特征、分布与花期。30 张植物档案各配一张开放许可实拍，图注注明摄影者、原图和许可证。[植物档案照片说明](docs/knowledge.md#植物档案照片)
 - **花卉识别**：基于深度学习的类别预测及 Top-3 候选结果。
 - **一句花语**：每种花配一条中英短句，可展开核对传统出处。
 - **文学典故**：在诗文、小说、戏剧和有出处的故事中查阅花卉意象。
@@ -61,10 +61,10 @@ Rather than ending with a classification label, Floralia aims to invite further 
 
 ![铃兰书页的一句花语和植物档案](assets/readme/lily-of-the-valley-folio.png)
 
-### 当前开发状态（2026-11）
+### 当前开发状态（2026-12）
 
 - Oxford Flowers17 的 0–16 类映射已统一，第一组官方划分已在本地核对；映射和生成脚本见 [`knowledge/classes.json`](knowledge/classes.json)、[`src/prepare_flower17.py`](src/prepare_flower17.py)。原始图片与划分文件不提交到仓库。
-- 本机服务按已加载权重支持 17、25 或 30 类真实识别。静态托管提供带标注的演示模式，30 张书页均有植物档案，文学典故与用物史按来源逐条收录。[资料收录裁定](docs/knowledge.md#资料收录裁定)
+- 本机服务按已加载权重支持 17、25 或 30 类真实识别。静态预览提供铃兰实测回放和 30 张双语书页。文学典故、用物史和已发布的文献摘录均附出处。[试用与验收](#试用与验收) · [资料收录裁定](docs/knowledge.md#资料收录裁定)
 - MinerU 4.2.3 文献解析最小闭环已完成：文本 PDF、扫描 PDF、PNG 图片在本机验证，可输出 Markdown、Middle JSON、Structured Content JSON 和来源元数据。用法见 [`docs/mineru.md`](docs/mineru.md)。
 - Qt6/QML 文献界面、知识自动提取、识花联动和 RAG 检索仍属于后续阶段。
 - SQLite 知识库已具备建表、初始资料导入、CRUD 和 MinerU 解析登记入口。见 [数据库设计](docs/database.md)。
@@ -84,7 +84,7 @@ Upload a flower photograph and explore its possible identity.
 - Top-1 prediction and Top-3 candidate display
 - Direct navigation to botanical records
 
-The app offers 30 folios in English and Simplified Chinese. Bloom 25 is the local inference baseline, and Bloom 30 is available for local evaluation with a separate checkpoint. The static site shows a labelled demo. See the [local inference setup](docs/model.md) and [30-category evaluation](docs/bloom30.md).
+The app offers 30 folios in English and Simplified Chinese. Bloom 25 is the local inference baseline, and Bloom 30 is available for local evaluation with a separate checkpoint. The static preview replays a recorded Bloom 25 result for lily of the valley. Use the local service to identify your own photos. [Local inference setup](docs/model.md) · [30-category evaluation](docs/bloom30.md)
 
 ### 🌿 Botanical Encyclopedia · 植物资料馆
 
@@ -189,7 +189,7 @@ flowchart TD
 
     D --> G["Image Upload"]
     G --> H["Local Bloom inference"]
-    G -. "Static hosting" .-> S["Labelled demo"]
+    D -. "Static preview" .-> S["Recorded lily-of-the-valley result"]
     H --> I["Top-1 / Top-3 Results"]
     S --> I
     H --> P["Class-specific Grad-CAM"]
@@ -210,7 +210,7 @@ flowchart TD
 
 The current frontend consists of independent modules for data, storage, routing, and page rendering.
 
-- `data.js` manages botanical entries and demonstration predictions.
+- `data.js` contains the generated folios and approved public excerpts. `sample.js` contains the recorded sample scores and source information.
 - `store.js` encapsulates local account, history and favourite operations.
 - `router.js` handles navigation, route parameters and authentication guards.
 - `views/` contains the page-specific interfaces.
@@ -327,7 +327,29 @@ Open your browser at:
 5. Browse, search and bookmark flower entries.
 6. Review your history in the personal collection.
 
-> The local service supports 17, 25 or 30 categories, depending on the loaded checkpoint. Static hosting shows a labelled demo.
+The local service supports 17, 25 or 30 categories, depending on the loaded checkpoint. See the steps below for the static replay and the field evaluation.
+
+## 试用与验收
+
+### P2 · 铃兰实测回放
+
+在最新版项目根目录打开 PowerShell，运行静态预览。使用 uv 管理 Python 时，可把 `py -3.12` 换成 `& (uv python find 3.12)`。
+
+```powershell
+py -3.12 -m http.server 8512 --bind 127.0.0.1
+```
+
+1. 打开 [静态识花台](http://127.0.0.1:8512/#/identify)，点「以游客身份进入」和「试用铃兰样例」。
+2. 核对标签「实测结果回放」，前三候选应为**铃兰 97.2%、荷花 1.2%、桂花 1.1%**。下方显示模型使用的裁剪图，以及针对铃兰的 Grad-CAM 热力图。
+3. 点「查看铃兰书页」，核对花语「愿幸福归来」和植物档案。点「English」可检查英文界面。照片出处与许可在照片下方，裁剪与叠加发生在模型输入图及热力图中。[iNaturalist 观测记录](https://www.inaturalist.org/observations/367568082) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+静态预览只加载网页、资料和实测回放资产。自己选照片做真实识别时，按 Windows CPU 指南用已获得的权重启动本机服务，可用 `--port 8513` 与静态预览同时打开。浏览器 ONNX 现场识花仍取决于模型权重的公开分发条件。[Windows CPU 指南](docs/windows-cpu.md)
+
+### P1 · 文献摘录与实拍对照
+
+1. **验收公开摘录。** 在静态预览打开[雪滴花书页](http://127.0.0.1:8512/#/library/snowdrop)，滑到「文献摘录」。核对 Jane Loudon 的原文和中文整理，点「查看原文」定位到 PDF 第 20 页。该书页同时保留植物档案、花语和文学条目。
+2. **更新公开摘录。** 在本机审核后，按知识库说明传入 SQLite 路径和本次要公开的全部摘录 ID。导出只读数据库，生成可提交的 `knowledge/published_excerpts.json` 和 `js/data.js`。重新运行 `python src/sync_web_cards.py` 可用已提交的快照重建网页。刷新静态预览就能看到更新。[发布命令与撤回方式](docs/knowledge.md#发布已审核的文献摘录)
+3. **查看或复跑实拍验收。** 报告包含修订后的 147 张样本、分组与逐类结果。85 张旧类实拍上，Bloom 25 首选正确 75 张，Bloom 30 为 72 张。具备本机 `locked-v2.json`、图片及权重时，可按报告命令重跑。公开源码提供评估代码和汇总报告。[P1 实拍验收报告](docs/field-evaluation.md)
 
 ---
 
@@ -340,7 +362,7 @@ Open your browser at:
 - [x] Custom Hash Router and authentication guards
 - [x] Local demonstration account registration and login
 - [x] Drag-and-drop image upload and preview
-- [x] Deterministic demonstration recognition
+- [x] Recorded Bloom 25 sample with Top-3, Grad-CAM and a direct folio link
 - [x] Top-1 and Top-3 result presentation
 - [x] Botanical library covering 30 flower categories
 - [x] Source-linked literary and historical-use entries
@@ -419,7 +441,7 @@ Feedback, suggestions, and code reviews are welcome.
 
 ## 📄 License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+The source code is licensed under the MIT License. Third-party photos and their resized copies follow the individual licenses credited in the folios or with the sample. [Code license](LICENSE) · [Photo credits and licenses](docs/knowledge.md#植物档案照片)
 
 ---
 
