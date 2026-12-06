@@ -1,4 +1,4 @@
-"""Serve the Floralia Web client and Bloom inference from a loopback address."""
+"""Serve the Floralia Web client and local photo recognition on loopback."""
 
 import argparse
 import base64
@@ -13,6 +13,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from bioclip_gallery import DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, REFERENCE_PATH, ReferenceGallery
 from document_import import MAX_PDF_BYTES, DocumentImports, ImportBusy
 from document_translation import DEFAULT_PORT, MAX_TRANSLATION, MODEL as TRANSLATION_MODEL, TranslationError, translate
 from flower_catalog import catalog
@@ -35,12 +36,13 @@ def evidence_version(record):
     return hashlib.sha256(json.dumps(record, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_port=DEFAULT_PORT):
+def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_port=DEFAULT_PORT, gallery=None):
     index = (web / "index.html").read_text(encoding="utf-8")
     if index.count(MARKER) != 1:
         raise ValueError("Local model configuration marker is missing from index.html.")
     model_id, model_name = model_identity(classes)
     config = {"name": model_name, "maxBytes": MAX_UPLOAD_BYTES, "classKeys": [flower["key"] for flower in classes]}
+    config["referenceGallery"] = gallery is not None
     page = index.replace(MARKER, f"<script>window.FF_LOCAL_MODEL = {json.dumps(config)};</script>").encode("utf-8")
     lock = Lock()
     translation_lock = Lock()
@@ -278,6 +280,17 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if path == "/api/model":
                 self.json_reply(200, {"model_id": model_id, "model_name": model_name, "class_count": len(classes)})
                 return
+            if path.startswith(REFERENCE_PATH):
+                try:
+                    reference = gallery.image(path.removeprefix(REFERENCE_PATH)) if gallery is not None else None
+                except (OSError, ValueError, KeyError):
+                    logging.exception("Could not read BioCLIP reference image")
+                    reference = None
+                if reference is None:
+                    self.send_error(404)
+                else:
+                    self.reply(200, *reference)
+                return
             if path.startswith(EVIDENCE_PATH):
                 self.get_evidence(path.removeprefix(EVIDENCE_PATH), route.query)
                 return
@@ -376,6 +389,12 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 message = "本次热力图生成失败，请重试。" if class_id is not None else "本次识别失败，请重试。"
                 self.json_reply(500, {"error": message})
                 return
+            if class_id is None and gallery is not None:
+                try:
+                    result["reference_candidates"] = gallery.match(raw)
+                except (OSError, ValueError, KeyError, RuntimeError, ImportError):
+                    logging.exception("BioCLIP reference matching unavailable")
+                    result["reference_unavailable"] = True
             self.json_reply(200, result)
 
     return Handler
@@ -387,6 +406,9 @@ def main():
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--knowledge-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--translation-port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--bioclip-gallery", type=Path, default=DEFAULT_GALLERY)
+    parser.add_argument("--bioclip-cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--bioclip-encoder", type=Path, default=DEFAULT_ENCODER)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("端口应在 1 到 65535 之间。")
@@ -397,8 +419,12 @@ def main():
     initialize(args.knowledge_db)
     with open_store(args.knowledge_db) as store:
         store.seed()
+    gallery = None
+    if args.bioclip_cache.is_file():
+        gallery = ReferenceGallery(args.bioclip_gallery, args.bioclip_cache, args.bioclip_encoder)
     with ThreadingHTTPServer(("127.0.0.1", args.port),
-                             handler_for(web, model, classes, args.port, args.knowledge_db, args.translation_port)) as server:
+                             handler_for(web, model, classes, args.port, args.knowledge_db,
+                                         args.translation_port, gallery)) as server:
         print(f"{model_identity(classes)[1]} · http://127.0.0.1:{args.port}/", flush=True)
         server.serve_forever()
 

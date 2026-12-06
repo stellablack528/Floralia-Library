@@ -7,7 +7,9 @@ window.FF = window.FF || {};
 FF.views = FF.views || {};
 
 FF.views.identify = (function () {
-  const localModel = window.FF_LOCAL_MODEL;
+  const browserModel = FF.browserInference.enabled ? FF.browserInference : null;
+  const localModel = browserModel ? null : window.FF_LOCAL_MODEL;
+  const canUpload = browserModel || localModel;
   const {text: t} = FF.language;
   const flowerName = flower => t(`${flower.zh} · ${flower.en}`, flower.en);
   let requestVersion = 0;
@@ -17,8 +19,9 @@ FF.views.identify = (function () {
   }
 
   function waitingState() {
-    if (!localModel) return `<p class="demo-note">${t("试用铃兰样例，查看 Bloom 25 预先记录的 Top-3 和热力图。", "Try the lily-of-the-valley sample to see its recorded Bloom 25 predictions and heatmap.")}</p>`;
-    const mode = escapeText(localModel.name) + t(" · 本机识别", " · Local recognition");
+    if (!canUpload) return `<p class="demo-note">${t("试用铃兰样例，查看 Bloom 25 预先记录的 Top-3 和热力图。", "Try the lily-of-the-valley sample to see its recorded Bloom 25 predictions and heatmap.")}</p>`;
+    const mode = browserModel ? escapeText(browserModel.modelName) + t(" · 浏览器本地识别", " · Browser inference")
+      : escapeText(localModel.name) + t(" · 本机识别", " · Local recognition");
     return `<div class="demo-note">${mode}</div>
       <div class="result-top"><div class="rk">${t("TOP 1 · 等待照片", "TOP 1 · WAITING FOR A PHOTO")}</div><div class="flower">${t("尚未识别", "No prediction yet")}</div></div>`;
   }
@@ -29,12 +32,12 @@ FF.views.identify = (function () {
         <img class="hero-vine" src="assets/floral-header.webp" alt="">
         <div class="hero-copy">
           <div class="page-kicker">${t("FLOWER &amp; FOLIO · 识花台", "FLOWER &amp; FOLIO · IDENTIFY")}</div>
-          <h2>${localModel ? t("从一张花的照片开始", "Identify a flower from a photo") : t("从一张铃兰照片开始", "Explore a lily-of-the-valley photo")}</h2>
-          <p class="lede">${localModel ? t(`上传照片可查看候选花卉和相应书页。当前支持 ${FF.recognition.count} 类。`, `Upload a photo to see candidate flowers and their folios. Supports ${FF.recognition.count} flower categories.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
+          <h2>${canUpload ? t("从一张花的照片开始", "Identify a flower from a photo") : t("从一张铃兰照片开始", "Explore a lily-of-the-valley photo")}</h2>
+          <p class="lede">${browserModel ? t("选择照片后，浏览器在本机运行模型。当前支持 25 类。", "Your browser runs the model locally. Supports 25 categories.") : localModel?.referenceGallery ? t(`上传照片可查看 Bloom 的 ${FF.recognition.count} 类预测，以及 BioCLIP 的参考图库匹配。`, `Upload a photo for Bloom's ${FF.recognition.count}-category predictions and BioCLIP reference matches.`) : localModel ? t(`上传照片可查看候选花卉和相应书页。当前支持 ${FF.recognition.count} 类。`, `Upload a photo to see candidate flowers and their folios. Supports ${FF.recognition.count} flower categories.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
         </div>
         <div class="identify-grid">
           <div class="panel">
-            <h3>${localModel ? t("上传花卉照片", "Your flower photo") : t("铃兰样例", "Lily-of-the-valley sample")}</h3>
+            <h3>${canUpload ? t("选择花卉照片", "Your flower photo") : t("铃兰样例", "Lily-of-the-valley sample")}</h3>
             <div id="upload-area"></div>
           </div>
           <div class="panel">
@@ -75,13 +78,42 @@ FF.views.identify = (function () {
       </div>`;
   }
 
-  function resultState(ranked, result, replay = false) {
+  function referencePanel(result, uploadSrc) {
+    if (result.reference_unavailable) {
+      return `<p class="demo-note">${t("参考图库暂时无法读取，Bloom 预测如下。", "The reference gallery is temporarily unavailable. Bloom predictions are shown below.")}</p>`;
+    }
+    const candidates = result.reference_candidates;
+    if (!candidates?.length || !uploadSrc) return "";
+    return `<section class="reference-panel" aria-labelledby="reference-heading">
+      <h4 id="reference-heading">${t("BioCLIP 参考图库候选", "BioCLIP reference matches")}</h4>
+      <p class="cam-caption">${t("按图库内照片相似度排序，请对照花瓣、花蕊和叶片核验。", "Ranked by image similarity within the gallery. Compare the petals, flower centers and leaves.")}</p>
+      ${candidates.map((candidate, index) => {
+        const name = t(candidate.zh_name, candidate.en_name || candidate.zh_name);
+        const folio = candidate.page_slug && FF.data.byKey(candidate.page_slug);
+        const source = candidate.ref_source_url;
+        return `<details class="reference-match" data-species="${escapeText(candidate.species_id)}"${index === 0 ? " open" : ""}>
+          <summary><strong>${escapeText(name)}</strong> <i>${escapeText(candidate.scientific_name)}</i>
+            <span class="reference-score">${t("图像相似度", "Image similarity")} ${Number(candidate.score).toFixed(3)}</span></summary>
+          <div class="reference-photos">
+            <figure><img src="${escapeText(uploadSrc)}" alt="${t("你上传的照片", "Your uploaded photo")}"><figcaption>${t("你的照片", "Your photo")}</figcaption></figure>
+            <figure><img src="${escapeText(candidate.ref_image_url)}" alt="${escapeText(t(`${name}参考图`, `Reference photo of ${name}`))}"><figcaption>${t("核对对照图", "Reference photo")}</figcaption></figure>
+          </div>
+          <p class="cam-caption">${escapeText(candidate.ref_credit)} · ${escapeText(candidate.ref_license.toUpperCase())}
+            <a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${t("原图出处", "Photo source")}</a></p>
+          <p class="cam-caption">${folio ? `<a href="#/library/${encodeURIComponent(folio.key)}">${t("查看书页", "Open folio")}</a>` : t("此花种暂未收录完整书页。", "A full folio is not available for this species yet.")}</p>
+        </details>`;
+      }).join("")}
+    </section>`;
+  }
+
+  function resultState(ranked, result, replay = false, uploadSrc = null) {
     const [first, ...otherCandidates] = ranked;
     const label = escapeText(result.model_name) + t(" · 模型预测分数", " · Model scores");
     return `
       ${replay ? `<p class="demo-note">${t("实测结果回放 · 已预先用 Bloom 25 计算", "Recorded result · Computed in advance with Bloom 25")}</p>` : ""}
+      ${referencePanel(result, uploadSrc)}
       <div class="result-top">
-        <div class="rk">${t("TOP 1 · 预测类别", "TOP 1 · PREDICTED CATEGORY")}</div>
+        <div class="rk">${result.reference_candidates?.length ? "Bloom · " : ""}${t("TOP 1 · 预测类别", "TOP 1 · PREDICTED CATEGORY")}</div>
         <div class="flower">${escapeText(flowerName(first.flower))}</div>
         <div class="latin">${t("代表植物", "Representative species")} · ${escapeText(first.flower.latin)}</div>
         <div class="conf">
@@ -99,7 +131,7 @@ FF.views.identify = (function () {
         <button class="btn-primary" id="open-folio" data-key="${first.flower.key}">${escapeText(t(`查看${first.flower.zh}书页`, `Open ${first.flower.en} folio`))}<span class="arrow">&#8594;</span></button>
       </div>
       <div class="demo-note" style="margin-top:1rem;">${label}${t(` · 支持 ${result.class_count} 类。`, ` · ${result.class_count} supported categories.`)}${result.low_score ? t(" 第一候选分数较低，请核对候选或换一张照片。", " The leading score is low. Check the candidates or try another photo.") : ""}</div>
-      ${replay ? replayHeatmap() : camPanel(ranked)}`;
+      ${replay ? replayHeatmap() : localModel ? camPanel(ranked) : ""}`;
   }
 
   function heatmapImages(images) {
@@ -183,7 +215,7 @@ FF.views.identify = (function () {
       location.hash = "#/library/" + key;
     });
     document.getElementById("rechoose2")?.addEventListener("click", () => renderUploadArea());
-    if (file) bindCam(file, version);
+    if (file && localModel) bindCam(file, version);
   }
 
   function handleFile(file) {
@@ -192,7 +224,7 @@ FF.views.identify = (function () {
       FF.toast(t("请选择 JPG、PNG 或 WEBP 图片。", "Choose a JPG, PNG, or WebP photo."), true);
       return;
     }
-    if (file.size > localModel.maxBytes) {
+    if (file.size > canUpload.maxBytes) {
       FF.toast(t("请选择一张不超过 10 MB 的照片。", "Choose a photo up to 10 MB."), true);
       return;
     }
@@ -218,22 +250,29 @@ FF.views.identify = (function () {
     area.innerHTML = analyzingState();
     button.disabled = true;
     try {
-      const response = await fetch("/api/identify", { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const result = await response.json();
-      if (!response.ok) throw new Error(t(result.error || "识别失败，请重试。", "Could not identify this photo. Try a clear, single JPG, PNG, or WebP image."));
+      let result;
+      if (browserModel) {
+        result = await browserModel.recognize(file);
+      } else {
+        const response = await fetch("/api/identify", { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        result = await response.json();
+        if (!response.ok) throw new Error(t(result.error || "识别失败，请重试。", "Could not identify this photo. Try a clear, single JPG, PNG, or WebP image."));
+      }
       const ranked = result.candidates.map(candidate => ({ flower: FF.data.byKey(candidate.key), score: candidate.score * 100, classId: candidate.class_id }));
       if (ranked.length !== 3 || ranked.some(row => !row.flower || !Number.isFinite(row.score) || !Number.isInteger(row.classId))) {
         throw new Error(t("识别结果和花卉书页无法对应，请检查本机资料。", "The prediction does not match the local flower library."));
       }
       if (!active()) return;
-      area.innerHTML = resultState(ranked, result);
+      area.innerHTML = resultState(ranked, result, false, document.getElementById("preview-img")?.src);
       const first = ranked[0].flower;
       FF.store.addHistory({ key: first.key, zh: first.zh, en: first.en, source: "identify" });
       bindResult(ranked, file, version);
     } catch (error) {
       if (!active()) return;
       area.innerHTML = waitingState();
-      FF.toast(error instanceof TypeError ? t("无法连接识别服务，请检查本机服务后重试。", "Cannot reach the local recognition service.") : error.message, true);
+      const message = browserModel ? t(`浏览器识别失败。${error.message}`, `Browser recognition failed. ${error.message}`)
+        : error instanceof TypeError ? t("无法连接识别服务，请检查本机服务后重试。", "Cannot reach the local recognition service.") : error.message;
+      FF.toast(message, true);
     } finally {
       if (active()) button.disabled = false;
     }
@@ -259,7 +298,7 @@ FF.views.identify = (function () {
 
   function render() {
     document.getElementById("view").innerHTML = shell();
-    if (localModel) renderUploadArea();
+    if (canUpload) renderUploadArea();
     else renderReplay();
   }
 

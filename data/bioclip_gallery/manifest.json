@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "species": [
+    {
+      "species_id": "cosmos-bipinnatus",
+      "zh_name": "波斯菊",
+      "en_name": "Garden cosmos",
+      "scientific_name": "Cosmos bipinnatus",
+      "page_slug": null,
+      "ref_images": [
+        "cosmos-bipinnatus/581132569.jpg",
+        "cosmos-bipinnatus/23227244.jpg",
+        "cosmos-bipinnatus/4119805.jpg",
+        "cosmos-bipinnatus/23657659.jpg",
+        "cosmos-bipinnatus/26118.jpg"
+      ],
+      "image_credits": {
+        "cosmos-bipinnatus/581132569.jpg": {
+          "credit": "(c) Irving Merino, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/321339274",
+          "observer_id": 35438,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "cosmos-bipinnatus/23227244.jpg": {
+          "credit": "(c) llevin, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/15479664",
+          "observer_id": 1036080,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "cosmos-bipinnatus/4119805.jpg": {
+          "credit": "(c) Kim, Hyun-tae, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/3535433",
+          "observer_id": 280,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "cosmos-bipinnatus/23657659.jpg": {
+          "credit": "(c) Seth G. Breeding, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/15825331",
+          "observer_id": 1029832,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "cosmos-bipinnatus/26118.jpg": {
+          "credit": "no rights reserved",
+          "license": "cc0",
+          "source_url": "https://www.inaturalist.org/observations/13236",
+          "observer_id": 477,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      }
+    },
+    {
+      "species_id": "zinnia-elegans",
+      "zh_name": "百日草",
+      "en_name": "Common zinnia",
+      "scientific_name": "Zinnia elegans",
+      "page_slug": null,
+      "ref_images": [
+        "zinnia-elegans/249715219.jpg",
+        "zinnia-elegans/97439202.jpg",
+        "zinnia-elegans/405579540.jpg",
+        "zinnia-elegans/30015573.jpg",
+        "zinnia-elegans/47653667.jpg"
+      ],
+      "image_credits": {
+        "zinnia-elegans/249715219.jpg": {
+          "credit": "(c) Ricard Busquets Reverte, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/145390048",
+          "observer_id": 4026605,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "zinnia-elegans/97439202.jpg": {
+          "credit": "no rights reserved",
+          "license": "cc0",
+          "source_url": "https://www.inaturalist.org/observations/60920553",
+          "observer_id": 121481,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        "zinnia-elegans/405579540.jpg": {
+          "credit": "(c) ajott, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/228548252",
+          "observer_id": 2526742,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "zinnia-elegans/30015573.jpg": {
+          "credit": "(c) Leticia Jiménez Hernández, some rights reserved (CC BY-SA)",
+          "license": "cc-by-sa",
+          "source_url": "https://www.inaturalist.org/observations/19505301",
+          "observer_id": 234930,
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        "zinnia-elegans/47653667.jpg": {
+          "credit": "(c) Manoj Karingamadathil, some rights reserved (CC BY-SA)",
+          "license": "cc-by-sa",
+          "source_url": "https://www.inaturalist.org/observations/30502700",
+          "observer_id": 6490,
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      }
+    }
+  ]
+}

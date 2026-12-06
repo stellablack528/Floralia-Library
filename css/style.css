@@ -199,6 +199,17 @@ a { color: var(--forest); }
 .cam-images img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .cam-images figcaption { margin-top: .25rem; text-align: center; }
 
+.reference-panel { margin-bottom: 1.25rem; }
+.reference-panel h4 { margin: 0 0 .35rem; color: var(--forest); font-size: 1rem; }
+.reference-match { margin-top: .65rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: 8px; }
+.reference-match summary { color: var(--forest); cursor: pointer; overflow-wrap: anywhere; }
+.reference-match summary i { font-family: var(--latin); }
+.reference-score { display: block; margin-top: .2rem; color: var(--muted); font-size: .78rem; }
+.reference-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .65rem; }
+.reference-photos figure { margin: 0; }
+.reference-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--paper); border-radius: 5px; }
+.reference-photos figcaption { margin-top: .25rem; color: var(--muted); text-align: center; font-size: .78rem; }
+
 .result-links { display: flex; gap: .8rem; margin-top: 1.2rem; }
 .result-links .btn-primary, .result-links .btn-ghost { flex: 1; }
 

@@ -1,0 +1,2 @@
+# Install after requirements-inference-cpu.txt for local reference-image inference.
+open-clip-torch==4.2.2

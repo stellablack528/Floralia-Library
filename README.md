@@ -345,6 +345,12 @@ py -3.12 -m http.server 8512 --bind 127.0.0.1
 
 静态预览只加载网页、资料和实测回放资产。自己选照片做真实识别时，按 Windows CPU 指南用已获得的权重启动本机服务，可用 `--port 8513` 与静态预览同时打开。浏览器 ONNX 现场识花仍取决于模型权重的公开分发条件。[Windows CPU 指南](docs/windows-cpu.md)
 
+另提供基于 Bloom 25 的本机浏览器试验。ONNX Runtime Web 直接在浏览器计算 Top-3，50 张对照图的候选排序与 PyTorch 一致。[浏览器试验、复跑与授权核查](docs/browser-trial.md)
+
+本机 Python 识花台还可并列显示 BioCLIP 参考图库候选。首批收录波斯菊和百日草，各有 5 张参考照片。图库清单逐张记录图片作者、出处和许可，照片按各自许可提供。[图库清单](data/bioclip_gallery/manifest.json)
+
+在已有 Bloom CPU 环境中安装 `python -m pip install -r requirements-bioclip.txt`，把 BioCLIP 模型配置和权重放入 `models/bioclip/encoder`。可用 `hf download imageomics/bioclip open_clip_config.json open_clip_pytorch_model.bin --revision ce901ab3c6a913f9e9ef94ce6d27761069f4f01c --local-dir models/bioclip/encoder` 下载本次使用的版本。运行 `python src/bioclip_gallery.py` 生成图库缓存，再按本机识花说明启动服务。增加参考图或花种后，编辑清单、重新运行缓存脚本，下一次上传即使用新图库。[BioCLIP 官方模型](https://huggingface.co/imageomics/bioclip)
+
 ### P1 · 文献摘录与实拍对照
 
 1. **验收公开摘录。** 在静态预览打开[雪滴花书页](http://127.0.0.1:8512/#/library/snowdrop)，滑到「文献摘录」。核对 Jane Loudon 的原文和中文整理，点「查看原文」定位到 PDF 第 20 页。该书页同时保留植物档案、花语和文学条目。
