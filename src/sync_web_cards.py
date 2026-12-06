@@ -246,6 +246,13 @@ for order, (key, item) in enumerate(extra_folios.items(), start=len(cards) + 1):
 class_ids = {item["key"]: item["class_id"] for item in catalog()}
 for card in cards:
     card["class_id"] = class_ids.get(card["key"])
+gallery_manifest = ROOT / "data/bioclip_gallery/manifest.json"
+if gallery_manifest.is_file():
+    cards_by_key = {card["key"]: card for card in cards}
+    for item in json.loads(gallery_manifest.read_text(encoding="utf-8"))["species"]:
+        card = cards_by_key.get(item.get("page_slug"))
+        if not card or card["latin"] != item["scientific_name"] or not any(row.get("excerpt") for row in card["culture"]):
+            raise ValueError(f"BioCLIP species {item['species_id']} needs a matching folio with a sourced excerpt")
 
 prefix = """/* Generated from knowledge files. See docs/knowledge.md for sources.
    Edit those source files, then run src/sync_web_cards.py. */

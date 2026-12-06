@@ -49,6 +49,7 @@ window.FF = window.FF || {};
     nav.querySelector(".who strong").textContent = session.guest ? t("游客", "Guest") : session.nickname;
     nav.querySelector(".who small").textContent = session.guest ? t("临时会话", "Temporary session") : session.account;
     document.getElementById("nav-exit").addEventListener("click", () => {
+      FF.flowerLetter.remember([], null);
       FF.store.logout();
       FF.toast(t("已退出阅览室。", "Signed out."));
       location.hash = "#/login";

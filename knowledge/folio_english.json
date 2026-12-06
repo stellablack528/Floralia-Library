@@ -1,23 +1,201 @@
 {
   "daffodil": {"family": "Amaryllidaceae", "traits": ["Pale-yellow outer tepals", "Darker trumpet-shaped corona", "Narrow grey-green leaves"], "habitat": "Moist meadows, woods and woodland edges in Britain.", "season": "Usually March to April in Britain.", "note": "Daffodil is a broad name. This folio uses the wild daffodil as its example.", "culture": [["Poetry", "Daffodils by the lake", "Wordsworth remembers golden daffodils moving in the breeze. The memory lifts his spirits when he is alone."]], "art": ["Daffodils and calla lilies mirror each other on pale paper.", "Yellow trumpet-shaped flowers and white calla lilies form a symmetrical decorative pattern.", "Unidentified French artist", "19th century", "The Metropolitan Museum of Art"]},
   "snowdrop": {"family": "Amaryllidaceae", "traits": ["Usually a single nodding flower", "Three longer white outer tepals", "Shorter inner tepals often marked green"], "habitat": "Moist, well-drained ground in partial shade, often under deciduous trees.", "season": "Late winter to early spring in British garden records.", "note": "Snowdrop refers to several species. This page describes the common snowdrop.", "culture": [["Fairy tale", "A flower that opens ahead of spring", "Andersen's snowdrop opens while the weather is still cold. The wind and cold tease it for blooming so early."]]},
-  "lily-of-the-valley": {"family": "Asparagaceae", "traits": ["Small white bells along an arching stalk", "Oval to narrowly ovate leaves wider than the stalk", "Underground stems can form colonies"], "habitat": "Cool, shaded places with moist, humus-rich soil.", "season": "Usually late spring in Britain.", "note": "Lily of the valley belongs to the asparagus family.", "culture": [["Festival tradition", "May Day good luck in France", "Giving lily of the valley on 1 May expresses a wish for good luck in this French tradition."]]},
+  "lily-of-the-valley": {
+    "family": "Asparagaceae",
+    "traits": [
+      "Small white bells along an arching stalk",
+      "Oval to narrowly ovate leaves wider than the stalk",
+      "Underground stems can form colonies"
+    ],
+    "habitat": "Cool, shaded places with moist, humus-rich soil.",
+    "season": "Usually late spring in Britain.",
+    "note": "Lily of the valley belongs to the asparagus family.",
+    "culture": [
+      [
+        "Festival tradition",
+        "May Day good luck in France",
+        "Giving lily of the valley on 1 May expresses a wish for good luck in this French tradition."
+      ],
+      [
+        "Poetry",
+        "A little verse for lily of the valley",
+        "In this children’s verse, the low-growing lily of the valley tells the speaker a story about modesty.",
+        "A Little Girl to Her Flowers in Verse",
+        "Anonymous"
+      ]
+    ]
+  },
   "bluebell": {"family": "Asparagaceae", "traits": ["Blue-violet bells often hang to one side", "Tips of the tepals curl outward", "Long narrow leaves emerge near ground level"], "habitat": "Native to western Europe. In Britain it grows in woods and along hedges and grassland.", "season": "Usually April to May in Britain.", "note": "This page describes the English bluebell. Spanish bluebells and their hybrids are separate taxa.", "culture": [["Woodland legend", "Fairy bells in the woods", "Woodland Trust records stories in which hearing bells in a bluebell wood signals the presence of fairies."], ["History of use", "Bluebells and the spines of old books", "The National Trust records that a sticky substance from English bluebell bulbs was once used in bookbinding.", "A guide to bluebells in the UK", "National Trust"]]},
-  "crocus": {"family": "Iridaceae", "traits": ["Narrow leaves grow from a corm", "Cup-shaped flowers", "The representative species comes in white and shades of purple"], "habitat": "Well-drained open ground including lawns, where it may naturalise.", "season": "Mainly spring, sometimes into early summer in RHS records.", "note": "The genus includes autumn and spring flowerers. This folio describes the spring crocus.", "culture": [["Material culture", "A spice and a dye", "Cambridge traces the cultivation and uses of dried saffron stigmas. The spice comes from Crocus sativus, a relative of the spring crocus."]]},
+  "crocus": {
+    "family": "Iridaceae",
+    "traits": [
+      "Narrow leaves grow from a corm",
+      "Cup-shaped flowers",
+      "The representative species comes in white and shades of purple"
+    ],
+    "habitat": "Well-drained open ground including lawns, where it may naturalise.",
+    "season": "Mainly spring, sometimes into early summer in RHS records.",
+    "note": "The genus includes autumn and spring flowerers. This folio describes the spring crocus.",
+    "culture": [
+      [
+        "Material culture",
+        "A spice and a dye",
+        "Cambridge traces the cultivation and uses of dried saffron stigmas. The spice comes from Crocus sativus, a relative of the spring crocus."
+      ],
+      [
+        "Letter",
+        "Saffron in a letter",
+        "Pope mentions that his mother needed saffron. Cambridge places this letter in the history of local saffron cultivation and use.",
+        "Letter to Robert Harley",
+        "Alexander Pope"
+      ]
+    ]
+  },
   "iris": {"family": "Iridaceae", "traits": ["Sword-shaped grey-green leaves", "Large flowers with colours that vary by cultivar", "Bearded irises often have a fuzzy strip on the outer tepals"], "habitat": "Sunny planting beds with good drainage.", "season": "May to June in British horticultural records.", "note": "The representative plant is a bearded iris listed by the RHS.", "culture": [["Painting", "Irises at Saint-Rémy", "Van Gogh painted a flowerbed of blue-violet irises, a white bloom and intersecting leaves."], ["Epic and names", "Iris brings Helen a message", "In the Iliad, Iris appears as Laodice and calls Helen to watch the duel between Menelaus and Paris. The association suggests Iris as a name for a messenger."]], "art": ["Blue-violet irises fill a flowerbed, with one white bloom at left.", "Van Gogh painted this garden at Saint-Rémy in 1889. The blue-violet flowers make the single white iris easy to spot.", "Vincent van Gogh", "1889", "J. Paul Getty Museum"]},
   "tiger-lily": {"family": "Liliaceae", "traits": ["Orange tepals with dark spots", "Nodding flowers with strongly recurved tepals", "Dark bulbils can form in the leaf axils"], "habitat": "Often grown in sun and moist soil.", "season": "Usually summer.", "note": "Tiger lily can refer to several lilies. The example here is Lilium lancifolium.", "culture": [["Novel", "The tiger lily that talks", "Alice wishes the Tiger-lily would speak and the flower immediately replies, opening a conversation with the garden."]]},
   "tulip": {"family": "Liliaceae", "traits": ["Broad lance-shaped leaves", "The representative plant usually has a single layer of tepals", "Colours include yellow, orange, red and purple-red"], "habitat": "Sunny, well-drained beds for this ornamental bulb.", "season": "Usually late spring in Britain.", "note": "Garden tulips include several species and hybrids. Cultivated bulbs under this name may have hybrid parents.", "culture": [["Art and horticulture", "A seventeenth-century tulip album", "Judith Leyster painted the named tulip Vroege Brabantsson in watercolour during the Dutch tulip trade."], ["Novel and names", "A black tulip and two names", "Cornelius proposes naming the black tulip Rosa Barlœnsis, combining Rosa's name with his own."]]},
-  "fritillary": {"family": "Liliaceae", "traits": ["Nodding bell-shaped flowers", "A pink and purple checkerboard pattern is common", "Slender grey-green leaves"], "habitat": "Moist meadows, including a documented Oxford college meadow.", "season": "Spring.", "note": "Fritillary names several species. This folio uses the snake's-head fritillary with its checkerboard markings.", "culture": [["Local tradition", "Fritillary Sunday in Oxfordshire", "Kew records a local Fritillary Sunday in Ducklington, where the plant grows in nearby meadows."]]},
+  "fritillary": {
+    "family": "Liliaceae",
+    "traits": [
+      "Nodding bell-shaped flowers",
+      "A pink and purple checkerboard pattern is common",
+      "Slender grey-green leaves"
+    ],
+    "habitat": "Moist meadows, including a documented Oxford college meadow.",
+    "season": "Spring.",
+    "note": "Fritillary names several species. This folio uses the snake's-head fritillary with its checkerboard markings.",
+    "culture": [
+      [
+        "Local tradition",
+        "Fritillary Sunday in Oxfordshire",
+        "Kew records a local Fritillary Sunday in Ducklington, where the plant grows in nearby meadows."
+      ],
+      [
+        "History of names",
+        "A fritillary with the pattern of a chessboard",
+        "Wooster relates the name to the chequered flowers. The pattern is an easy detail to look for on the hanging bloom.",
+        "Alpine Plants",
+        "David Wooster"
+      ]
+    ]
+  },
   "sunflower": {"family": "Asteraceae", "traits": ["A single head contains many small flowers", "Usually yellow ray florets around the edge", "Often darker disc florets in the centre"], "habitat": "Native to North America and widely grown in open, sunny gardens.", "season": "Mid to late summer in North Carolina horticultural records.", "note": "This page describes the familiar annual sunflower.", "culture": [["Painting", "Sunflowers in a vase", "Van Gogh used different yellows for the flowers, vase and background in the Amsterdam version."], ["Poetry and names", "The sunflower measures the sun's steps", "Blake's sunflower counts the steps of the sun and yearns for the golden end of its journey."]], "art": ["Two cut sunflower heads lie at different angles against a blue ground.", "This Paris still life shows two cut sunflowers, with the seed heads and curling petals filling much of the frame.", "Vincent van Gogh", "1887", "The Metropolitan Museum of Art"]},
   "daisy": {"family": "Asteraceae", "traits": ["White rays around a yellow centre", "Ray tips sometimes blush pink", "Low rosette of spoon-shaped leaves"], "habitat": "Lawns and short turf in Britain. It tolerates regular mowing.", "season": "Can flower through much of the year in Britain.", "note": "Daisy is a broad name. This folio describes the common daisy.", "culture": [["Poetry", "The flower beneath the plough", "Robert Burns starts with a small daisy crushed during ploughing and connects the accidental damage to human fortunes."]]},
-  "coltsfoot": {"family": "Asteraceae", "traits": ["Yellow flower heads appear before the conspicuous leaves", "Short, scaly flower stalks", "Broad, toothed leaves and underground rhizomes"], "habitat": "Open disturbed ground and gardens, where the rhizomes spread.", "season": "Usually early spring.", "note": "The scaly stalk and flowers appearing before the leaves help distinguish coltsfoot from a dandelion.", "culture": [["Name history", "A colt's hoofprint", "The Met records old names likening the leaf to a horse's foot. The English name preserves the association."]]},
-  "dandelion": {"family": "Asteraceae", "traits": ["Flower heads made up of yellow ray florets", "Often deeply lobed leaves in a basal rosette", "Ripe seed head forms a white puffball"], "habitat": "Lawns, flower beds and cracks in paving in Britain.", "season": "Flowers over a long season and is especially common in spring.", "note": "Dandelions include many closely related forms. The RHS representative profile supplies the scientific name here.", "culture": [["Novel", "Bottling summer", "In Bradbury's novel, dandelion wine preserves something of summer and becomes a way to write about childhood and the seasons."]]},
+  "coltsfoot": {
+    "family": "Asteraceae",
+    "traits": [
+      "Yellow flower heads appear before the conspicuous leaves",
+      "Short, scaly flower stalks",
+      "Broad, toothed leaves and underground rhizomes"
+    ],
+    "habitat": "Open disturbed ground and gardens, where the rhizomes spread.",
+    "season": "Usually early spring.",
+    "note": "The scaly stalk and flowers appearing before the leaves help distinguish coltsfoot from a dandelion.",
+    "culture": [
+      [
+        "Name history",
+        "A colt's hoofprint",
+        "The Met records old names likening the leaf to a horse's foot. The English name preserves the association."
+      ],
+      [
+        "Nature writing",
+        "The flowers come first",
+        "Kelman gives young readers a simple observation to try: look for the yellow flowers before looking for leaves.",
+        "Flowers Shown to the Children",
+        "Janet Harvey Kelman"
+      ]
+    ]
+  },
+  "dandelion": {
+    "family": "Asteraceae",
+    "traits": [
+      "Flower heads made up of yellow ray florets",
+      "Often deeply lobed leaves in a basal rosette",
+      "Ripe seed head forms a white puffball"
+    ],
+    "habitat": "Lawns, flower beds and cracks in paving in Britain.",
+    "season": "Flowers over a long season and is especially common in spring.",
+    "note": "Dandelions include many closely related forms. The RHS representative profile supplies the scientific name here.",
+    "culture": [
+      [
+        "Novel",
+        "Bottling summer",
+        "In Bradbury's novel, dandelion wine preserves something of summer and becomes a way to write about childhood and the seasons."
+      ],
+      [
+        "Poetry",
+        "An address to an ordinary roadside flower",
+        "Lowell addresses a common roadside dandelion directly, giving an ordinary flower the place of a companion.",
+        "To the Dandelion",
+        "James Russell Lowell"
+      ]
+    ]
+  },
   "cowslip": {"family": "Primulaceae", "traits": ["Wrinkled leaves in a basal rosette", "Nodding yellow flowers clustered at the top of a thin stem", "Tubular flowers often marked orange at the mouth"], "habitat": "Grassland, woodland edges and hedgerows in Britain, often on calcareous soil.", "season": "Usually April to May in Britain.", "note": "Cowslip can resemble its relative the primrose and their hybrids.", "culture": [["Play", "Ariel's bed in the flower bell", "Ariel sings about lying in a cowslip's bell in The Tempest. The tiny flower gives the audience a sense of the spirit's scale."]]},
-  "buttercup": {"family": "Ranunculaceae", "traits": ["Glossy yellow petals in a shallow cup", "Upright, hairy growth", "Palmately divided leaves"], "habitat": "Meadows and other grassy ground, including moist, moderately drained soils.", "season": "Early to midsummer in British horticultural records.", "note": "Buttercup includes several species. The representative plant here is meadow buttercup.", "culture": [["Children's folklore", "A yellow reflection under the chin", "Newell records a children's game in which a yellow reflection from a buttercup supposedly indicates a fondness for butter."]]},
+  "buttercup": {
+    "family": "Ranunculaceae",
+    "traits": [
+      "Glossy yellow petals in a shallow cup",
+      "Upright, hairy growth",
+      "Palmately divided leaves"
+    ],
+    "habitat": "Meadows and other grassy ground, including moist, moderately drained soils.",
+    "season": "Early to midsummer in British horticultural records.",
+    "note": "Buttercup includes several species. The representative plant here is meadow buttercup.",
+    "culture": [
+      [
+        "Children's folklore",
+        "A yellow reflection under the chin",
+        "Newell records a children's game in which a yellow reflection from a buttercup supposedly indicates a fondness for butter."
+      ],
+      [
+        "Poetry",
+        "Buttercups and daisies announce spring",
+        "The poem puts buttercups and daisies together as small signs of the changing season.",
+        "Buttercups and Daisies",
+        "Mary Howitt"
+      ]
+    ]
+  },
   "windflower": {"family": "Ranunculaceae", "traits": ["Often a single white star-shaped flower, sometimes tinted pink", "Petal-like sepals", "Deeply divided leaves that can carpet woodland"], "habitat": "Deciduous woods, where it flowers before the tree canopy closes.", "season": "Usually March to May in Britain.", "note": "This folio uses wood anemone. The name Anemone nemorosa is also used for it.", "culture": [["Myth", "Adonis and the flower in the wind", "Venus brings a flower forth from Adonis's blood in Ovid. An English translation calls it an anemone and describes the wind carrying its petals away."]]},
   "pansy": {"family": "Violaceae", "traits": ["Overlapping rounded petals", "Many cultivars have dark blotches near the centre", "Wide variation in colour and pattern"], "habitat": "A cool-season plant for beds and containers in sun or partial shade.", "season": "Depends on variety and sowing time. Some garden varieties flower from autumn into spring.", "note": "This profile describes a modern garden hybrid. Historical pansies may refer to older forms or relatives.", "culture": [["Play and symbolism", "Ophelia's pansies", "Ophelia links pansies with thoughts when distributing flowers in Hamlet. The association comes from this scene."]]},
   "camellia": {"family": "Theaceae", "traits": ["Evergreen shrub or small tree with alternate, glossy, finely toothed leaves", "Often solitary flowers in white, pink, red or variegated colours", "Single flowers expose their stamens. Cultivars can be densely double."], "habitat": "Native to parts of eastern China, Korea, Japan and Taiwan. Often grown in partial shade with moist, well-drained soil.", "season": "Usually late winter to early spring, with regional and cultivar variation.", "note": "Gardeners may use camellia for several species. This page describes Camellia japonica.", "comparison": "Compare bloom time and leaf and flower size with sasanqua camellia. Sasanquas usually flower from late autumn into winter and have smaller flowers. The seasons overlap, so use several clues together.", "culture": [["Novel", "The bouquet in the theatre box", "Marguerite brings opera glasses, sweets and camellias to the theatre. Her florist starts calling her the Lady of the Camellias."], ["Song dynasty poetry", "Su Shi's camellias in the snow", "Su Shi visits the temple alone and ends with flame-red flowers against snow. The image belongs to the poem, while flowering dates vary by garden.", "Camellias at Shaobo Fanxing Temple", "Su Shi"]], "art": ["Red-and-white striped camellias open along a leafy branch.", "Look for the red streaks on the petals, the glossy leaves and the unopened bud in Kazumasa Ogawa's print.", "Kazumasa Ogawa", "ca. 1890-1895", "Rijksmuseum"]},
-  "hydrangea": {"family": "Hydrangeaceae", "traits": ["Deciduous shrub with opposite, toothed leaves", "Round mopheads or flatter lacecaps with larger outer flowers", "Large, petal-like parts are usually the sepals of sterile flowers"], "habitat": "Native to Japan according to Kew. In gardens it is often found in partial shade and moist, well-drained soil.", "season": "Usually summer. Flora of China records June to August for the typical variety.", "note": "This folio describes bigleaf hydrangea. Similar common names can also refer to unrelated shrubs with rounded flower clusters.", "comparison": "Photograph the complete cluster and nearby leaves. Bigleaf hydrangea has rounded or flatter heads and opposite, toothed leaves. Wisteria has hanging chains of pea flowers and pinnate leaves.", "culture": [["Botanical history", "The blue hydrangea in Flora Japonica", "Plate 52 shows a blue flower head under the name Hydrangea Otaksa. The Kyoto catalogue and Kew connect that historical name to bigleaf hydrangea.", "Flora Japonica", "Philipp Franz von Siebold and Joseph Gerhard Zuccarini"]], "art": ["A blue hydrangea flower head sits above broad green leaves on an illustration from Flora Japonica.", "The plate is captioned Hydrangea Otaksa. Courtesy of the Graduate School of Science, Kyoto University. The image was resized and converted to WebP.", "Philipp Franz von Siebold and Joseph Gerhard Zuccarini (authors)", "19th century", "Graduate School of Science, Kyoto University"]},
+  "hydrangea": {
+    "family": "Hydrangeaceae",
+    "traits": [
+      "Deciduous shrub with opposite, toothed leaves",
+      "Round mopheads or flatter lacecaps with larger outer flowers",
+      "Large, petal-like parts are usually the sepals of sterile flowers"
+    ],
+    "habitat": "Native to Japan according to Kew. In gardens it is often found in partial shade and moist, well-drained soil.",
+    "season": "Usually summer. Flora of China records June to August for the typical variety.",
+    "note": "This folio describes bigleaf hydrangea. Similar common names can also refer to unrelated shrubs with rounded flower clusters.",
+    "comparison": "Photograph the complete cluster and nearby leaves. Bigleaf hydrangea has rounded or flatter heads and opposite, toothed leaves. Wisteria has hanging chains of pea flowers and pinnate leaves.",
+    "culture": [
+      [
+        "Botanical history",
+        "The blue hydrangea in Flora Japonica",
+        "Plate 52 shows a blue flower head under the name Hydrangea Otaksa. The Kyoto catalogue and Kew connect that historical name to bigleaf hydrangea.",
+        "Flora Japonica",
+        "Philipp Franz von Siebold and Joseph Gerhard Zuccarini"
+      ],
+      [
+        "Garden history",
+        "A garden hydrangea in an early flower book",
+        "The old garden book asks which features of the cultivated plant might also be seen in the wild.",
+        "The Botanical Magazine, Vol. XIII",
+        "William Curtis"
+      ]
+    ],
+    "art": [
+      "A blue hydrangea flower head sits above broad green leaves on an illustration from Flora Japonica.",
+      "The plate is captioned Hydrangea Otaksa. Courtesy of the Graduate School of Science, Kyoto University. The image was resized and converted to WebP.",
+      "Philipp Franz von Siebold and Joseph Gerhard Zuccarini (authors)",
+      "19th century",
+      "Graduate School of Science, Kyoto University"
+    ]
+  },
   "plum-blossom": {"family": "Rosaceae", "traits": ["Deciduous small tree that often flowers on bare branches", "Fragrant flowers can be white or pink", "Ovate, toothed leaves appear after the flowers"], "habitat": "Native from south-central China to northern Indochina, including open woods, stream sides and slopes.", "season": "Often late winter to early spring.", "note": "Wintersweet belongs to a different family, although it also has fragrant winter flowers.", "comparison": "Mume and peach can both bloom pink on bare branches. Include the branch and any visible leaves. Mume commonly has ovate leaves, while peach leaves are usually narrower.", "culture": [["Song dynasty poetry", "Shadows and fragrance in the garden", "Lin Bu places the shadow of the plum branches above shallow water and its fragrance in the dusk.", "Little Plum Trees in the Hill Garden", "Lin Bu"], ["History of use", "Green and smoked mume fruit in Chinese food history", "The Palace Museum records mume fruit being used to add acidity. Historical accounts describe salting and drying green fruit for baimei and smoking riper fruit for wumei.", "Green plums and spring wine", "Cui Yuejiao"]], "art": ["A curving ink branch hangs down, with pale blossoms on its smaller twigs.", "Wang Mian painted plum branches on silk. The Met associates winter-flowering plum with endurance in the Yuan period.", "Wang Mian", "14th century", "The Metropolitan Museum of Art"]},
   "peach-blossom": {"family": "Rosaceae", "traits": ["Deciduous tree, often with pink flowers", "Single flowers typically have five petals", "Narrow, toothed leaves"], "habitat": "Kew treats peach as a cultivated plant originating in north-central China. Orchards generally provide sun and drainage.", "season": "Usually spring, with fruit ripening in summer.", "note": "Ornamental peach cultivars vary in flower colour and can have double flowers.", "comparison": "Both peach and mume can have pink or white cultivars. Include the flowers, branch and visible leaves. Peach leaves tend to be narrower, while mume commonly has ovate leaves.", "culture": [["Prose", "Peach trees beside the stream", "Tao Yuanming's fisherman follows a stream through blossoming peach trees to the entrance of a secluded village.", "Peach Blossom Spring", "Tao Yuanming"]], "art": ["A section of a handscroll shows green cliffs, a winding stream, fields and houses.", "Zhang Hong retells Peach Blossom Spring in a handscroll. The museum page shows the work from right to left.", "Zhang Hong", "1638", "The Metropolitan Museum of Art"]},
   "lotus": {"family": "Nelumbonaceae", "traits": ["Round leaves with stalks attached near the centre", "Flowers are held above the water and have a prominent central receptacle", "The receptacle develops into the familiar lotus seed head"], "habitat": "A perennial of calm, sunny, shallow water, with rhizomes anchored in mud.", "season": "Typically summer.", "note": "This is the sacred lotus, a member of the lotus family.", "comparison": "Look for an unbroken, round lotus leaf with a stalk near the centre. Common water lilies usually have floating leaves with a notch toward the centre. A lotus seed head is another useful clue.", "culture": [["Prose", "The noble flower", "Zhou Dunyi describes how the lotus rises out of mud, then uses its upright bearing as an image of moral character.", "On Loving the Lotus", "Zhou Dunyi"], ["Song dynasty poetry", "Lotus flowers on West Lake", "Yang Wanli moves from distant green lotus leaves to pink-red flowers bright in the summer sun.", "Leaving Jingci Temple at Dawn to See Off Lin Zifang", "Yang Wanli"], ["Painting", "Lotus leaves and birds in ink", "Compare the ink washes and birds in this handscroll with the coloured pair of lotus paintings.", "Birds in a Lotus Pond", "Bada Shanren"]], "art": ["A pair of silk hanging scrolls with pink lotus flowers, green leaves and waterbirds.", "Look for buds and open flowers. On the museum's page you can zoom in on fallen petals, older leaves and ripening seed heads.", "Unidentified Yuan dynasty artist", "ca. 1300", "The Metropolitan Museum of Art"]},
@@ -78,6 +256,13 @@
         "Fuzhou jasmine tea is made by allowing tea leaves to absorb the scent of fresh jasmine blossoms. The process links cultivation and tea-making.",
         "Fuzhou Jasmine and Tea Culture System",
         "Food and Agriculture Organization"
+      ],
+      [
+        "Song poetry",
+        "Jasmine scent filling a room",
+        "The verse describes a jasmine filling a room with fragrance and bringing a sense of coolness on a hot day.",
+        "茉莉",
+        "Liu Kezhuang"
       ]
     ]
   },
@@ -116,6 +301,234 @@
         "The poem uses a conversation with a short-lived flower to ask how a brief life can still be complete. The English common name is broader than the species here.",
         "The Morning-Glory",
         "Florence Earle Coates"
+      ]
+    ]
+  },
+  "cosmos-bipinnatus": {
+    "family": "Asteraceae",
+    "traits": [
+      "Leaves are divided into fine, threadlike segments",
+      "Slender stalks carry single heads with yellow disks and pink, white or magenta rays"
+    ],
+    "habitat": "Native to Mexico and nearby areas, it is grown in sunny, well-drained beds.",
+    "season": "Typically blooms from summer into autumn.",
+    "note": "This folio covers garden cosmos. Check the finely divided leaves alongside the flowers.",
+    "culture": [
+      [
+        "Garden history",
+        "A blush of dawn in a seed catalogue",
+        "The catalogue calls a pale cosmos with a rose tint at the base of its rays Dawn. It describes both the colour and the early flowering habit.",
+        "Spring catalogue, 1903",
+        "Young seed catalogue editors"
+      ]
+    ]
+  },
+  "zinnia-elegans": {
+    "family": "Asteraceae",
+    "traits": [
+      "Rough-textured, relatively broad leaves grow in opposite pairs",
+      "Upright heads occur in many colours, with single and double forms"
+    ],
+    "habitat": "Native to Mexico, it favours sunny, well-drained garden beds.",
+    "season": "It flowers from summer into autumn, often longer in warm climates.",
+    "note": "The species here is Zinnia elegans. Colour and petal count vary by cultivar.",
+    "culture": [
+      [
+        "History of use",
+        "For friends who are far away",
+        "Greenaway associates zinnia with remembering friends who are absent, one example of the Victorian practice of sending a message through a flower.",
+        "Language of Flowers",
+        "Kate Greenaway"
+      ]
+    ]
+  },
+  "antirrhinum-majus": {
+    "family": "Plantaginaceae",
+    "traits": [
+      "The flowers rise on upright spikes",
+      "The two-lipped corolla resembles a closed mouth in profile"
+    ],
+    "habitat": "Often grown in sunny, freely draining beds, it favours mild, cool weather.",
+    "season": "Often flowers from spring into early summer, depending on sowing time and climate.",
+    "note": "Colour varies widely. Check the two lips and the shape of the flower spike.",
+    "culture": [
+      [
+        "Memoir",
+        "The flower that could open its mouth",
+        "In a childhood recollection preserved by her biographers, Greenaway remembers the snapdragon as a little mouth that could open and close.",
+        "Kate Greenaway",
+        "Kate Greenaway (recollection)"
+      ]
+    ]
+  },
+  "catharanthus-roseus": {
+    "family": "Apocynaceae",
+    "traits": [
+      "Glossy opposite leaves often have a pale midrib",
+      "Five spreading corolla lobes often surround a contrasting eye"
+    ],
+    "habitat": "Native to Madagascar and widely grown in warm, sunny beds.",
+    "season": "It blooms for a long period in warm weather, commonly in summer and autumn in cooler regions.",
+    "note": "Vinca rosea is an older name for this species. The common name periwinkle also refers to other plants.",
+    "culture": [
+      [
+        "Garden history",
+        "The Madagascar periwinkle in an eighteenth-century flower book",
+        "Curtis lists it under Vinca rosea. The historical entry and the modern plant profile show how the scientific name has changed.",
+        "The Botanical Magazine, Vol. VII",
+        "William Curtis"
+      ]
+    ]
+  },
+  "hibiscus-syriacus": {
+    "family": "Malvaceae",
+    "traits": [
+      "A deciduous shrub with toothed, often shallowly lobed leaves",
+      "Flowers grow in leaf axils. Single forms often show a contrasting centre and staminal column"
+    ],
+    "habitat": "Grown in sunny gardens and hedges, with some tolerance of partial shade.",
+    "season": "It flowers mainly from summer into early autumn.",
+    "note": "Its flowers can resemble other hibiscuses. Check leaves and branches as well.",
+    "culture": [
+      [
+        "Poetry",
+        "A face compared to a hibiscus flower",
+        "The poem compares the face of a woman riding in the carriage to shun blossoms, traditionally read as hibiscus.",
+        "郑风·有女同车",
+        "Anonymous, Book of Songs"
+      ]
+    ]
+  },
+  "impatiens-balsamina": {
+    "family": "Balsaminaceae",
+    "traits": [
+      "Narrow leaves have toothed edges",
+      "Flowers sit in the leaf axils, with bilateral symmetry and pink, white or red forms"
+    ],
+    "habitat": "Grown in warm beds with moist, well-drained soil.",
+    "season": "It flowers from summer into autumn.",
+    "note": "Check for axillary flowers and narrow toothed leaves.",
+    "culture": [
+      [
+        "History of use",
+        "Garden balsam as a nail dye",
+        "Qu Dajun describes an old custom of staining fingernails with garden balsam, explaining one of the plant’s folk names.",
+        "广东新语",
+        "Qu Dajun"
+      ]
+    ]
+  },
+  "jacaranda-mimosifolia": {
+    "family": "Bignoniaceae",
+    "traits": [
+      "Finely divided compound leaves have a fernlike appearance",
+      "Blue-violet tubular flowers grow in large terminal clusters"
+    ],
+    "habitat": "Native to parts of South America, it is grown as a street and garden tree in warm climates.",
+    "season": "The main display is often in local late spring or early summer.",
+    "note": "Identify it by combining the blue-violet clusters with the finely divided leaves.",
+    "culture": [
+      [
+        "Poetry",
+        "Jacaranda season in Pretoria",
+        "Richfield opens this work dedicated to Pretoria with the colour of the tree and the morning dew, tying flowering to the life of the city.",
+        "In Jacaranda Time",
+        "Sydney Richfield"
+      ]
+    ]
+  },
+  "lagerstroemia-indica": {
+    "family": "Lythraceae",
+    "traits": [
+      "Smooth bark often flakes in patches",
+      "Crinkled pink, red or purple flowers crowd into large panicles"
+    ],
+    "habitat": "A small tree or shrub commonly planted in sunny gardens and streets.",
+    "season": "Generally flowers from summer through early autumn.",
+    "note": "Garden hybrids occur. A photo of the flowers alone may support a genus-level identification.",
+    "culture": [
+      [
+        "Tang poetry",
+        "A flower that comes after spring",
+        "Du Mu starts with a fresh branch in autumn dew and gives a late-flowering plant a moment beyond the height of spring.",
+        "紫薇花",
+        "Du Mu"
+      ]
+    ]
+  },
+  "lonicera-japonica": {
+    "family": "Caprifoliaceae",
+    "traits": [
+      "Twining stems carry opposite leaves",
+      "Paired tubular flowers age from white to yellow, so both colours may appear together"
+    ],
+    "habitat": "It climbs through shrubs, hedges and woodland edges.",
+    "season": "It usually flowers from late spring into summer.",
+    "note": "The name honeysuckle covers many plants. This folio is about Lonicera japonica.",
+    "culture": [
+      [
+        "History of use",
+        "Where the name gold-and-silver vine comes from",
+        "Li Shizhen explains names for honeysuckle through its yellow and white flowers and the direction of the twining stems.",
+        "本草纲目",
+        "Li Shizhen"
+      ]
+    ]
+  },
+  "lycoris-radiata": {
+    "family": "Amaryllidaceae",
+    "traits": [
+      "A bare stalk carries a cluster of red flowers with recurved tepals",
+      "Long stamens extend beyond the flowers, which usually appear without basal leaves"
+    ],
+    "habitat": "It grows at woodland edges, on slopes, and in partially shaded gardens.",
+    "season": "Flower stalks usually emerge from late summer into autumn.",
+    "note": "This folio covers red spider lily. Several relatives also produce flowers and leaves at different times.",
+    "culture": [
+      [
+        "History of use",
+        "An old observation about flowers and leaves",
+        "The historical source notes that leaves grow after flowering. The separate timing of flowers and leaves is a visible botanical observation.",
+        "本草纲目·石蒜",
+        "Li Shizhen (quoted in a later compilation)"
+      ]
+    ]
+  },
+  "mirabilis-jalapa": {
+    "family": "Nyctaginaceae",
+    "traits": [
+      "Opposite leaves are often broadly oval with pointed tips",
+      "Funnel-shaped blooms may be yellow, white, pink or patterned"
+    ],
+    "habitat": "Grown in bright gardens and beds, and perennial in mild climates.",
+    "season": "It flowers in summer and autumn, often opening in the evening or under low light.",
+    "note": "Despite its Chinese name, it belongs to the four-o’clock family.",
+    "culture": [
+      [
+        "Garden history",
+        "An evening flower in a garden diary",
+        "The Monticello archive preserves this brief note on a flower opening. A moment in an ordinary garden becomes a dated observation.",
+        "Garden Book",
+        "Thomas Jefferson"
+      ]
+    ]
+  },
+  "tropaeolum-majus": {
+    "family": "Tropaeolaceae",
+    "traits": [
+      "Nearly round leaves have a stalk attached near the centre and radiating veins",
+      "Orange, yellow or red flowers have a long, slender spur"
+    ],
+    "habitat": "Native to South America and often grown in sunny, well-drained gardens.",
+    "season": "It blooms through the growing season, with timing shaped by climate and sowing.",
+    "note": "Check the shield-shaped leaves and the distinct spur behind the flower.",
+    "culture": [
+      [
+        "Garden writing",
+        "A garden to last until frost",
+        "In the same sentence, the narrator singles out nasturtiums and marigolds for a garden planned to keep flowering until frost.",
+        "Elizabeth and Her German Garden",
+        "Elizabeth von Arnim"
       ]
     ]
   }

@@ -34,7 +34,9 @@
       "locator": "《华兹华斯诗集》第三卷，诗的首节与末节",
       "our_summary": "诗人写下湖边随风摇曳的金色水仙。独处时，重现于心的花景令他再次感到愉悦。",
       "scope": "作品中的 daffodils 是文学意象。",
-      "checked_on": "2026-11-18"
+      "checked_on": "2026-11-18",
+      "excerpt": "A host, of golden daffodils;\nBeside the lake, beneath the trees,\nFluttering and dancing in the breeze.",
+      "excerpt_language": "en"
     },
     {
       "class_key": "snowdrop",
@@ -86,7 +88,9 @@
       "locator": "Practical uses for bluebells · From feathers to fashion",
       "our_summary": "英国国民信托记载，蓝铃花球茎里的黏性物质曾用来装订书籍。",
       "scope": "这条记载涉及英国蓝铃花在书籍装订中的历史用途。",
-      "checked_on": "2026-11-20"
+      "checked_on": "2026-11-20",
+      "excerpt": "glue for fixing feathers and arrows and for bookbinding",
+      "excerpt_language": "en"
     },
     {
       "class_key": "crocus",
@@ -120,12 +124,14 @@
       "theme": "伊里斯给海伦带来消息",
       "creator": "Homer",
       "title": "Iliad, Book III",
-      "publisher": "Theoi Classical Texts Library",
-      "url": "https://www.theoi.com/Text/HomerIliad3.html",
+      "publisher": "Dunyazad Digital Library · Samuel Butler 译本",
+      "url": "https://dunyazad-library.net/a/homer-butler--iliad.pdf#page=51",
       "locator": "第三卷第 121–138 行，A. T. Murray 英译",
       "our_summary": "伊里斯化作拉奥狄刻去见海伦，邀她观看墨涅拉俄斯与帕里斯的决斗。在这段史诗里，Iris 是传信者的名字。",
       "scope": "名字灵感：Iris 可以直接用作英文名，也可借传信意象给角色取名「花信」。",
-      "checked_on": "2026-11-19"
+      "checked_on": "2026-11-19",
+      "excerpt": "Meanwhile Iris went to Helen in the form of her sister-in-law",
+      "excerpt_language": "en"
     },
     {
       "class_key": "tiger-lily",
@@ -138,7 +144,9 @@
       "locator": "第二章 The Garden of Live Flowers",
       "our_summary": "爱丽丝走进花园，希望虎皮百合开口说话。花立刻回答她，为花园里一群会说话的植物拉开序幕。",
       "scope": "小说使用俗名 Tiger-lily。",
-      "checked_on": "2026-11-18"
+      "checked_on": "2026-11-18",
+      "excerpt": "“We can talk,” said the Tiger-lily: “when there’s anybody worth talking to.”",
+      "excerpt_language": "en"
     },
     {
       "class_key": "tulip",
@@ -164,7 +172,9 @@
       "locator": "科尔内利乌斯向罗莎托付花名的一段，可检索 Rosa Barlœnsis",
       "our_summary": "科尔内利乌斯希望把小说中的黑郁金香叫作 Rosa Barlœnsis，把罗莎和自己的名字合在一起。",
       "scope": "名字灵感：可以沿用这段情节的构思，从两个人的名字各取一字，为作品或纪念物命名。",
-      "checked_on": "2026-11-19"
+      "checked_on": "2026-11-19",
+      "excerpt": "if I do not recognize the man, only the tulip, how shall I prove that it belongs to me?",
+      "excerpt_language": "en"
     },
     {
       "class_key": "fritillary",
@@ -203,7 +213,9 @@
       "locator": "首节第 1–4 行",
       "our_summary": "布莱克笔下的向日葵数着太阳的脚步，寻找旅程尽头的金色国度。诗里写出了它的倦意和向往。",
       "scope": "名字灵感：「向晴」可用作昵称或角色名，借的是诗中朝向光亮的意象。",
-      "checked_on": "2026-11-19"
+      "checked_on": "2026-11-19",
+      "excerpt": "Ah! sunflower, weary of time,\nWho countest the steps of the sun,",
+      "excerpt_language": "en"
     },
     {
       "class_key": "daisy",
@@ -216,7 +228,9 @@
       "locator": "诗题副注及开头，1786 年 4 月",
       "our_summary": "彭斯从犁地时压倒一株小雏菊写起，把花被偶然损伤的处境与人的命运相联系。",
       "scope": "诗歌使用俗名 daisy，条目保留该用法。",
-      "checked_on": "2026-11-18"
+      "checked_on": "2026-11-18",
+      "excerpt": "Wee, modest, crimson-tippèd flow’r,",
+      "excerpt_language": "en"
     },
     {
       "class_key": "coltsfoot",
@@ -255,7 +269,9 @@
       "locator": "第五幕第一场，爱丽儿的歌",
       "our_summary": "爱丽儿唱到躺在黄花九轮草的铃形花里。莎士比亚用一朵小花写出精灵的尺度。",
       "scope": "植物名对应英文剧本的 cowslip。",
-      "checked_on": "2026-11-18"
+      "checked_on": "2026-11-18",
+      "excerpt": "Where the bee sucks, there suck I.\nIn a cowslip’s bell I lie.",
+      "excerpt_language": "en"
     },
     {
       "class_key": "buttercup",
@@ -281,7 +297,9 @@
       "locator": "第十卷，维纳斯与阿多尼斯结尾",
       "our_summary": "维纳斯使阿多尼斯的血化为花。英译本把花写作 Anemone，并描绘风很容易吹落花瓣。",
       "scope": "这一关联指银莲花的文学意象，植物栏另列林地银莲花作为代表。",
-      "checked_on": "2026-11-18"
+      "checked_on": "2026-11-18",
+      "excerpt": "the winds which give the flower its name, Anemone, shake it right down",
+      "excerpt_language": "en"
     },
     {
       "class_key": "pansy",
@@ -294,7 +312,99 @@
       "locator": "第四幕第五场，奥菲利娅献花",
       "our_summary": "奥菲利娅在献花时明确把三色堇与思绪相联。这里的寓意来自特定的戏剧情节。",
       "scope": "剧本的 pansies 是历史俗名，现代园艺杂交类型仅为植物栏的代表。",
-      "checked_on": "2026-11-18"
+      "checked_on": "2026-11-18",
+      "excerpt": "And there is pansies, that’s for thoughts.",
+      "excerpt_language": "en"
+    },
+    {
+      "class_key": "lily-of-the-valley",
+      "kind": "诗歌",
+      "theme": "给铃兰的一首小诗",
+      "creator": "佚名",
+      "title": "A Little Girl to Her Flowers in Verse",
+      "url": "https://www.gutenberg.org/files/23404/23404-h/23404-h.htm",
+      "publisher": "Project Gutenberg",
+      "locator": "Lily of the Valley，首两行",
+      "excerpt": "Lowly Lily of the Vale,\nTo me you tell a useful tale:",
+      "excerpt_language": "en",
+      "our_summary": "这首儿童诗把贴近地面开放的铃兰写成会讲故事的花，并把它与谦逊连在一起。",
+      "scope": "作品使用铃兰英文通名。",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "class_key": "crocus",
+      "kind": "散文",
+      "theme": "一封提到藏红花的信",
+      "creator": "亚历山大·蒲柏",
+      "title": "Letter to Robert Harley",
+      "url": "https://www.cam.ac.uk/stories/saffron",
+      "publisher": "剑桥大学馆藏故事（转引）",
+      "locator": "馆藏故事转引约 1720 年代书信",
+      "excerpt": "I found my mother in want of saffron",
+      "excerpt_language": "en",
+      "our_summary": "蒲柏在信里说家母缺藏红花。剑桥大学把这封信放进藏红花的地方种植和使用史中。",
+      "scope": "写的是由 Crocus sativus 制成的香料。",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "class_key": "fritillary",
+      "kind": "用物史",
+      "theme": "花纹像棋盘的贝母",
+      "creator": "大卫·伍斯特",
+      "title": "Alpine Plants",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Alpine_plants_-_figures_and_descriptions_of_some_of_the_most_striking_and_beautiful_of_the_alpine_flowers_%28IA_alpineplantsfigu02woos%29.pdf#page=198",
+      "publisher": "Internet Archive 影印本",
+      "locator": "扫描第 198 页，Fritillaria meleagris 条",
+      "excerpt": "in allusion to the chequered flowers of most of the species",
+      "excerpt_language": "en",
+      "our_summary": "伍斯特用花被上深浅相间的斑格解释贝母属名字的来源，棋盘让这朵下垂的花有了一个好记的参照。",
+      "scope": "这是蛇头贝母的园艺与词源记录。",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "class_key": "coltsfoot",
+      "kind": "散文",
+      "theme": "先露脸的是花",
+      "creator": "珍妮特·哈维·凯尔曼",
+      "title": "Flowers Shown to the Children",
+      "url": "https://www.gutenberg.org/files/40040/old/40040-h/40040-h.htm",
+      "publisher": "Project Gutenberg",
+      "locator": "Coltsfoot 条",
+      "excerpt": "The flowers come out before the leaves.",
+      "excerpt_language": "en",
+      "our_summary": "凯尔曼把观察款冬的顺序写得很直白，先见花，之后再找叶。",
+      "scope": "这里只引形态与物候。",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "class_key": "buttercup",
+      "kind": "诗歌",
+      "theme": "毛茛与雏菊报春",
+      "creator": "玛丽·豪伊特",
+      "title": "Buttercups and Daisies",
+      "url": "https://www.homeschool.fit/poems/buttercups-and-daisies",
+      "publisher": "诗歌原文转载",
+      "locator": "首节",
+      "excerpt": "While the trees are leafless,\nWhile the fields are bare,\nButtercups and daisies\nSpring up here and there.",
+      "excerpt_language": "en",
+      "our_summary": "诗把黄花毛茛和雏菊并写，地面的小花比树木更早让人感到季节将变。",
+      "scope": "buttercup 为英文俗名。",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "class_key": "dandelion",
+      "kind": "诗歌",
+      "theme": "写给路边的寻常花",
+      "creator": "詹姆斯·拉塞尔·洛厄尔",
+      "title": "To the Dandelion",
+      "url": "https://poets.org/poem/dandelion-0",
+      "publisher": "Academy of American Poets",
+      "locator": "首句",
+      "excerpt": "Dear common flower, that grow’st beside the way,",
+      "excerpt_language": "en",
+      "our_summary": "洛厄尔直接称呼路边蒲公英，把寻常的野花当作可以交谈的对象。",
+      "scope": "诗用蒲公英通名。",
+      "checked_on": "2026-12-06"
     }
   ]
 }

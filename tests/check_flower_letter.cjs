@@ -1,0 +1,104 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+
+const base = process.argv[2] || "http://127.0.0.1:8518";
+const field = process.argv[3] || "data/raw/floralia-p1";
+const lily = "assets/samples/lily-of-the-valley/photo.jpg";
+const cosmos = path.join(field, "photos/cosmos/755541335.jpg");
+const fern = path.join(field, "photos/fern/769253734.jpg");
+
+async function upload(page, file, deep = false) {
+  await page.goto(`${base}/#/identify`);
+  if (await page.locator("#guest-btn").isVisible()) await page.locator("#guest-btn").click();
+  if (await page.locator("#rechoose").isVisible()) await page.locator("#rechoose").click();
+  await page.locator("#file-input").setInputFiles(file);
+  if (deep) await page.locator("#deep-gallery").check();
+  await page.locator("#start-identify").click();
+  await page.locator("#result-area .result-top").waitFor({state: "attached", timeout: 30000});
+}
+
+async function downloadLetter(page, button, slug) {
+  await button.click();
+  const dialog = page.locator("#flower-letter-dialog");
+  const link = dialog.locator(".letter-download");
+  await link.waitFor({state: "visible"});
+  assert.equal(await dialog.locator(".letter-sources a").first().isVisible(), true);
+  const nextDownload = page.waitForEvent("download");
+  await link.click();
+  const download = await nextDownload;
+  assert.equal(download.suggestedFilename(), `floralia-${slug}.png`);
+  const file = await fs.readFile(await download.path());
+  assert.equal(file.toString("hex", 0, 8), "89504e470d0a1a0a");
+  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [1080, 1560]);
+  await dialog.locator("form button").click();
+  return file;
+}
+
+async function main() {
+  const browser = await chromium.launch({channel: process.env.FLORALIA_BROWSER_CHANNEL || "msedge"});
+  try {
+    const page = await browser.newPage();
+    const posts = [];
+    const errors = [];
+    page.on("request", request => {
+      if (request.method() === "POST") posts.push(new URL(request.url()).pathname);
+    });
+    page.on("pageerror", error => errors.push(error.message));
+    await upload(page, lily);
+    assert.deepEqual(posts, []);
+    assert.match(await page.locator("#result-area .demo-note").last().textContent(), /ONNX/);
+    await downloadLetter(page, page.locator("[data-letter-key='lily-of-the-valley']"), "lily-of-the-valley");
+
+    await upload(page, cosmos);
+    assert.deepEqual(posts.splice(0), ["/api/bioclip"]);
+    const result = page.locator(".reference-match").first();
+    assert.equal(await result.getAttribute("data-species"), "cosmos-bipinnatus");
+    const uploadPng = await downloadLetter(page, result.locator("[data-letter-key]"), "cosmos-bipinnatus");
+    await result.locator("a[href='#/library/cosmos-bipinnatus']").click();
+    await page.locator(".folio-latin").filter({hasText: "Cosmos bipinnatus"}).waitFor();
+    assert.equal(await page.locator(".folio-excerpt").isVisible(), true);
+    const folioPng = await downloadLetter(page, page.locator("#folio-letter"), "cosmos-bipinnatus");
+    assert.deepEqual(folioPng, uploadPng);
+
+    await upload(page, lily, true);
+    assert.deepEqual(posts.splice(0), ["/api/bioclip"]);
+    await upload(page, fern);
+    assert.deepEqual(posts.splice(0), ["/api/bioclip"]);
+    const refusal = page.locator("[data-reference-rejected]");
+    assert.match(await refusal.textContent(), /37/);
+    assert.equal(await page.locator("#result-area [data-letter-key]").count(), 0);
+
+    const manifest = JSON.parse(await fs.readFile("data/bioclip_gallery/manifest.json", "utf8"));
+    const linked = await page.evaluate(() => FF.data.flowers.map(f => [f.key, f.latin,
+      f.culture.some(r => r.excerpt) || !!f.published_excerpts?.some(r => r.excerpt)]));
+    const cards = new Map(linked.map(([key, latin, hasExcerpt]) => [key, {latin, hasExcerpt}]));
+    assert.equal(cards.size, 42);
+    assert.equal([...cards.values()].every(card => card.hasExcerpt), true);
+    for (const species of manifest.species) {
+      assert.deepEqual(cards.get(species.page_slug), {latin: species.scientific_name, hasExcerpt: true});
+      await page.goto(`${base}/#/library/${species.page_slug}`);
+      await page.locator(".folio-latin").filter({hasText: species.scientific_name}).waitFor();
+      await page.locator(".folio-excerpt").waitFor({state: "visible"});
+    }
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(`${base}/#/library/hibiscus-syriacus`);
+    await page.locator(".folio-latin").filter({hasText: "Hibiscus syriacus"}).waitFor();
+    const sample = await downloadLetter(page, page.locator("#folio-letter"), "hibiscus-syriacus");
+    if (process.env.FLORALIA_LETTER_SAMPLE) await fs.writeFile(process.env.FLORALIA_LETTER_SAMPLE, sample);
+
+    const fallback = await browser.newPage();
+    await fallback.route("**/bloom25.onnx", route => route.abort());
+    const python = fallback.waitForRequest("**/api/identify?bloom_only=1");
+    await upload(fallback, lily);
+    await python;
+    assert.equal(await fallback.locator("[data-letter-key='lily-of-the-valley']").isVisible(), true);
+    assert.deepEqual(errors, []);
+    console.log("ONNX priority, automatic and opt-in BioCLIP, refusal, 12 folios and PNG download verified.");
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

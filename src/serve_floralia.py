@@ -13,7 +13,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from bioclip_gallery import DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, REFERENCE_PATH, ReferenceGallery
+from bioclip_gallery import DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, DEFAULT_INDEX, REFERENCE_PATH, ReferenceGallery
 from document_import import MAX_PDF_BYTES, DocumentImports, ImportBusy
 from document_translation import DEFAULT_PORT, MAX_TRANSLATION, MODEL as TRANSLATION_MODEL, TranslationError, translate
 from flower_catalog import catalog
@@ -24,6 +24,17 @@ from knowledge_store import DEFAULT_DB, initialize, open_store
 MARKER = "<!-- floralia-local-model -->"
 EVIDENCE_PATH = "/api/evidence/"
 IMPORT_PATH = "/api/document-imports"
+BIOCLIP_PATH = "/api/bioclip"
+BROWSER_MODELS = ROOT / "models/browser-trial"
+BROWSER_ASSETS = {
+    "bloom25.json": "application/json",
+    "bloom25.onnx": "application/octet-stream",
+    "runtime/dist/ort.wasm.min.mjs": "text/javascript",
+    "runtime/dist/ort-wasm-simd-threaded.mjs": "text/javascript",
+    "runtime/dist/ort-wasm-simd-threaded.wasm": "application/wasm",
+}
+DEFAULT_REFERENCE_MIN = 0.55
+DEFAULT_BLOOM_ROUTE_MIN = 0.85
 
 
 def png_data_uri(image):
@@ -36,13 +47,20 @@ def evidence_version(record):
     return hashlib.sha256(json.dumps(record, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_port=DEFAULT_PORT, gallery=None):
+def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_port=DEFAULT_PORT,
+                gallery=None, gallery_unavailable=False, reference_min=DEFAULT_REFERENCE_MIN,
+                bloom_route_min=DEFAULT_BLOOM_ROUTE_MIN):
     index = (web / "index.html").read_text(encoding="utf-8")
     if index.count(MARKER) != 1:
         raise ValueError("Local model configuration marker is missing from index.html.")
     model_id, model_name = model_identity(classes)
     config = {"name": model_name, "maxBytes": MAX_UPLOAD_BYTES, "classKeys": [flower["key"] for flower in classes]}
-    config["referenceGallery"] = gallery is not None
+    config["referenceGallery"] = gallery is not None or gallery_unavailable
+    config["bloomRouteMin"] = bloom_route_min
+    config["browserOnnx"] = all((BROWSER_MODELS / name).is_file() for name in BROWSER_ASSETS)
+    config["referenceKeys"] = sorted({row["page_slug"] for row in gallery.rows if row.get("page_slug")}) if gallery else []
+    scope_size = len(set(config["classKeys"][:25] if config["browserOnnx"] else config["classKeys"])
+                     | set(config["referenceKeys"]))
     page = index.replace(MARKER, f"<script>window.FF_LOCAL_MODEL = {json.dumps(config)};</script>").encode("utf-8")
     lock = Lock()
     translation_lock = Lock()
@@ -63,6 +81,14 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
 
         def json_reply(self, code, value):
             self.reply(code, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+        def reference_result(self, raw):
+            if gallery is None:
+                return {"reference_unavailable": True}
+            candidates = gallery.match(raw)
+            return {"reference_candidates": candidates, "reference_min_score": reference_min,
+                    "reference_rejected": not candidates or candidates[0]["score"] < reference_min,
+                    "scope_count": scope_size}
 
         def import_pdf(self, query):
             options = parse_qs(query)
@@ -280,6 +306,14 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if path == "/api/model":
                 self.json_reply(200, {"model_id": model_id, "model_name": model_name, "class_count": len(classes)})
                 return
+            if path.startswith("/models/browser-trial/"):
+                name = path.removeprefix("/models/browser-trial/")
+                asset = BROWSER_MODELS / name
+                if name in BROWSER_ASSETS and asset.is_file():
+                    self.reply(200, asset.read_bytes(), BROWSER_ASSETS[name])
+                else:
+                    self.send_error(404)
+                return
             if path.startswith(REFERENCE_PATH):
                 try:
                     reference = gallery.image(path.removeprefix(REFERENCE_PATH)) if gallery is not None else None
@@ -319,7 +353,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             route = urlsplit(self.path)
             evidence_path = unquote(route.path)
             import_path = evidence_path == IMPORT_PATH or evidence_path.startswith(IMPORT_PATH + "/")
-            if (route.path not in {"/api/identify", "/api/grad-cam"}
+            if (route.path not in {"/api/identify", "/api/grad-cam", BIOCLIP_PATH}
                     and not evidence_path.startswith(EVIDENCE_PATH) and not import_path):
                 self.send_error(404)
                 return
@@ -366,15 +400,19 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                     return
                 class_id = int(target[0])
             self.connection.settimeout(15)
+            reference_only = route.path == BIOCLIP_PATH
             try:
                 raw = self.rfile.read(int(size))
                 if len(raw) != int(size):
                     raise InvalidPhoto("照片上传未完成，请重试。")
-                with lock:
-                    if class_id is None:
-                        result = identify(raw, model, classes)
-                    else:
-                        crop, overlay = grad_cam(raw, model, class_id)
+                if reference_only:
+                    result = self.reference_result(raw)
+                else:
+                    with lock:
+                        if class_id is None:
+                            result = identify(raw, model, classes)
+                        else:
+                            crop, overlay = grad_cam(raw, model, class_id)
                 if class_id is not None:
                     result = {"model_id": model_id, "class_id": class_id, "name_zh": classes[class_id]["name_zh"],
                               "input_image": png_data_uri(crop), "overlay_image": png_data_uri(overlay)}
@@ -386,12 +424,24 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 return
             except RuntimeError:
                 logging.exception("Local model request failed for %s", route.path)
+                if reference_only:
+                    self.json_reply(503, {"reference_unavailable": True})
+                    return
                 message = "本次热力图生成失败，请重试。" if class_id is not None else "本次识别失败，请重试。"
                 self.json_reply(500, {"error": message})
                 return
-            if class_id is None and gallery is not None:
+            except (OSError, ValueError, KeyError, ImportError):
+                if not reference_only:
+                    raise
+                logging.exception("BioCLIP reference matching unavailable")
+                self.json_reply(503, {"reference_unavailable": True})
+                return
+            if reference_only:
+                self.json_reply(503 if result.get("reference_unavailable") else 200, result)
+                return
+            if class_id is None and parse_qs(route.query).get("bloom_only") != ["1"] and (gallery or gallery_unavailable):
                 try:
-                    result["reference_candidates"] = gallery.match(raw)
+                    result.update(self.reference_result(raw))
                 except (OSError, ValueError, KeyError, RuntimeError, ImportError):
                     logging.exception("BioCLIP reference matching unavailable")
                     result["reference_unavailable"] = True
@@ -407,24 +457,38 @@ def main():
     parser.add_argument("--knowledge-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--translation-port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--bioclip-gallery", type=Path, default=DEFAULT_GALLERY)
-    parser.add_argument("--bioclip-cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--bioclip-index", "--bioclip-cache", type=Path, help="BioCLIP JSON index metadata")
     parser.add_argument("--bioclip-encoder", type=Path, default=DEFAULT_ENCODER)
+    parser.add_argument("--bioclip-min-score", type=float, default=DEFAULT_REFERENCE_MIN)
+    parser.add_argument("--bloom-route-min", type=float, default=DEFAULT_BLOOM_ROUTE_MIN)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("端口应在 1 到 65535 之间。")
     if not 1 <= args.translation_port <= 65535 or args.translation_port == args.port:
         parser.error("翻译服务需要独立的有效端口。")
+    if not (0 <= args.bioclip_min_score <= 1 and 0 <= args.bloom_route_min <= 1):
+        parser.error("识花门槛应在 0 到 1 之间。")
     web = ROOT / "web" if (ROOT / "web/index.html").is_file() else ROOT
     model, classes = load_model(args.checkpoint)
     initialize(args.knowledge_db)
     with open_store(args.knowledge_db) as store:
         store.seed()
     gallery = None
-    if args.bioclip_cache.is_file():
-        gallery = ReferenceGallery(args.bioclip_gallery, args.bioclip_cache, args.bioclip_encoder)
+    gallery_unavailable = False
+    index = args.bioclip_index or (DEFAULT_INDEX if DEFAULT_INDEX.is_file() else DEFAULT_CACHE)
+    if index.suffix == ".npz" and index.with_suffix(".json").is_file():
+        index = index.with_suffix(".json")
+    if args.bioclip_index or index.is_file():
+        try:
+            gallery = ReferenceGallery(args.bioclip_gallery, index, args.bioclip_encoder)
+            print(f"BioCLIP index loaded: {len(gallery.rows)} reference photos", flush=True)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            logging.warning("BioCLIP index unavailable at startup: %s", exc)
+            gallery_unavailable = True
     with ThreadingHTTPServer(("127.0.0.1", args.port),
                              handler_for(web, model, classes, args.port, args.knowledge_db,
-                                         args.translation_port, gallery)) as server:
+                                         args.translation_port, gallery, gallery_unavailable, args.bioclip_min_score,
+                                         args.bloom_route_min)) as server:
         print(f"{model_identity(classes)[1]} · http://127.0.0.1:{args.port}/", flush=True)
         server.serve_forever()
 

@@ -8,8 +8,9 @@ FF.views = FF.views || {};
 
 FF.views.identify = (function () {
   const browserModel = FF.browserInference.enabled ? FF.browserInference : null;
-  const localModel = browserModel ? null : window.FF_LOCAL_MODEL;
+  const localModel = window.FF_LOCAL_MODEL;
   const canUpload = browserModel || localModel;
+  const canSearchGallery = localModel?.referenceGallery;
   const {text: t} = FF.language;
   const flowerName = flower => t(`${flower.zh} · ${flower.en}`, flower.en);
   let requestVersion = 0;
@@ -33,11 +34,11 @@ FF.views.identify = (function () {
         <div class="hero-copy">
           <div class="page-kicker">${t("FLOWER &amp; FOLIO · 识花台", "FLOWER &amp; FOLIO · IDENTIFY")}</div>
           <h2>${canUpload ? t("从一张花的照片开始", "Identify a flower from a photo") : t("从一张铃兰照片开始", "Explore a lily-of-the-valley photo")}</h2>
-          <p class="lede">${browserModel ? t("选择照片后，浏览器在本机运行模型。当前支持 25 类。", "Your browser runs the model locally. Supports 25 categories.") : localModel?.referenceGallery ? t(`上传照片可查看 Bloom 的 ${FF.recognition.count} 类预测，以及 BioCLIP 的参考图库匹配。`, `Upload a photo for Bloom's ${FF.recognition.count}-category predictions and BioCLIP reference matches.`) : localModel ? t(`上传照片可查看候选花卉和相应书页。当前支持 ${FF.recognition.count} 类。`, `Upload a photo to see candidate flowers and their folios. Supports ${FF.recognition.count} flower categories.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
+          <p class="lede">${canUpload ? t(`拍照或上传照片，查看候选和书页。当前花谱覆盖 ${FF.recognition.count} 种。`, `Take or upload a photo to find candidates and their folios. Current scope: ${FF.recognition.count} flowers.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
         </div>
         <div class="identify-grid">
           <div class="panel">
-            <h3>${canUpload ? t("选择花卉照片", "Your flower photo") : t("铃兰样例", "Lily-of-the-valley sample")}</h3>
+            <h3>${canUpload ? t("上传／拍照识花", "Upload or take a flower photo") : t("铃兰样例", "Lily-of-the-valley sample")}</h3>
             <div id="upload-area"></div>
           </div>
           <div class="panel">
@@ -55,7 +56,9 @@ FF.views.identify = (function () {
         <strong>${t("点击或拖拽照片到这里", "Choose or drop a photo here")}</strong>
         <span>JPG, PNG, WebP · ${t("10 MB 以内 · 照片由本机处理", "Up to 10 MB · Processed on this computer")}</span>
       </div>
-      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" class="hidden">`;
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" class="hidden">
+      <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
+      <div class="preview-actions"><button class="btn-ghost" type="button" id="open-camera">${t("拍照", "Take a photo")}</button></div>`;
   }
 
   function previewState(dataUrl, filename) {
@@ -64,6 +67,7 @@ FF.views.identify = (function () {
         <img id="preview-img" src="${dataUrl}" alt="${t("预览", "Photo preview")}">
         <div class="filename">${escapeText(filename)}</div>
       </div>
+      ${canSearchGallery ? `<label class="deep-gallery-option"><input type="checkbox" id="deep-gallery"> ${t("深度图库检索", "Deep reference search")}</label>` : ""}
       <div class="preview-actions">
         <button class="btn-ghost" id="rechoose">${t("换一张", "Choose another photo")}</button>
         <button class="btn-primary" id="start-identify">${t("开始识别", "Identify flower")}<span class="arrow">&#8594;</span></button>
@@ -85,7 +89,8 @@ FF.views.identify = (function () {
     const candidates = result.reference_candidates;
     if (!candidates?.length || !uploadSrc) return "";
     return `<section class="reference-panel" aria-labelledby="reference-heading">
-      <h4 id="reference-heading">${t("BioCLIP 参考图库候选", "BioCLIP reference matches")}</h4>
+      <h4 id="reference-heading">${result.reference_rejected ? t("暂未确认物种", "Species unconfirmed") : t("BioCLIP 参考图库候选", "BioCLIP reference matches")}</h4>
+      ${result.reference_rejected ? `<p class="demo-note" data-reference-rejected>${t(`暂未在当前 ${result.scope_count || FF.recognition.count} 种花谱中确认。以下为形态最接近的参考。`, `No confirmed match in the current ${result.scope_count || FF.recognition.count}-flower collection. These are the closest visual references.`)}</p>` : ""}
       <p class="cam-caption">${t("按图库内照片相似度排序，请对照花瓣、花蕊和叶片核验。", "Ranked by image similarity within the gallery. Compare the petals, flower centers and leaves.")}</p>
       ${candidates.map((candidate, index) => {
         const name = t(candidate.zh_name, candidate.en_name || candidate.zh_name);
@@ -101,6 +106,7 @@ FF.views.identify = (function () {
           <p class="cam-caption">${escapeText(candidate.ref_credit)} · ${escapeText(candidate.ref_license.toUpperCase())}
             <a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${t("原图出处", "Photo source")}</a></p>
           <p class="cam-caption">${folio ? `<a href="#/library/${encodeURIComponent(folio.key)}">${t("查看书页", "Open folio")}</a>` : t("此花种暂未收录完整书页。", "A full folio is not available for this species yet.")}</p>
+          ${folio && !result.reference_rejected && index === 0 ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(folio.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
         </details>`;
       }).join("")}
     </section>`;
@@ -109,9 +115,7 @@ FF.views.identify = (function () {
   function resultState(ranked, result, replay = false, uploadSrc = null) {
     const [first, ...otherCandidates] = ranked;
     const label = escapeText(result.model_name) + t(" · 模型预测分数", " · Model scores");
-    return `
-      ${replay ? `<p class="demo-note">${t("实测结果回放 · 已预先用 Bloom 25 计算", "Recorded result · Computed in advance with Bloom 25")}</p>` : ""}
-      ${referencePanel(result, uploadSrc)}
+    const bloom = `
       <div class="result-top">
         <div class="rk">${result.reference_candidates?.length ? "Bloom · " : ""}${t("TOP 1 · 预测类别", "TOP 1 · PREDICTED CATEGORY")}</div>
         <div class="flower">${escapeText(flowerName(first.flower))}</div>
@@ -130,8 +134,13 @@ FF.views.identify = (function () {
         ${replay ? "" : `<button class="btn-ghost" id="rechoose2">${t("重新上传", "Upload another photo")}</button>`}
         <button class="btn-primary" id="open-folio" data-key="${first.flower.key}">${escapeText(t(`查看${first.flower.zh}书页`, `Open ${first.flower.en} folio`))}<span class="arrow">&#8594;</span></button>
       </div>
+      ${!result.low_score && (!result.reference_candidates?.length || result.reference_rejected) ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(first.flower.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
       <div class="demo-note" style="margin-top:1rem;">${label}${t(` · 支持 ${result.class_count} 类。`, ` · ${result.class_count} supported categories.`)}${result.low_score ? t(" 第一候选分数较低，请核对候选或换一张照片。", " The leading score is low. Check the candidates or try another photo.") : ""}</div>
       ${replay ? replayHeatmap() : localModel ? camPanel(ranked) : ""}`;
+    const showFolded = result.reference_candidates?.length && (result.low_score || !result.reference_rejected);
+    return `${replay ? `<p class="demo-note">${t("实测结果回放 · 已预先用 Bloom 25 计算", "Recorded result · Computed in advance with Bloom 25")}</p>` : ""}
+      ${referencePanel(result, uploadSrc)}
+      ${showFolded ? `<details class="bloom-alternatives"><summary>${t("查看 Bloom 候选与识别线索", "View Bloom candidates and clues")}</summary>${bloom}</details>` : bloom}`;
   }
 
   function heatmapImages(images) {
@@ -206,7 +215,7 @@ FF.views.identify = (function () {
     }
   }
 
-  function bindResult(ranked, file, version) {
+  function bindResult(ranked, file, version, upload) {
     const bar = document.querySelector("#result-area .bar i");
     if (bar) requestAnimationFrame(() => { bar.style.width = ranked[0].score + "%"; });
 
@@ -215,6 +224,9 @@ FF.views.identify = (function () {
       location.hash = "#/library/" + key;
     });
     document.getElementById("rechoose2")?.addEventListener("click", () => renderUploadArea());
+    for (const button of document.querySelectorAll("[data-letter-key]")) {
+      button.addEventListener("click", () => FF.flowerLetter.show(FF.data.byKey(button.dataset.letterKey), {upload}));
+    }
     if (file && localModel) bindCam(file, version);
   }
 
@@ -247,26 +259,48 @@ FF.views.identify = (function () {
     const button = document.getElementById("start-identify");
     const version = ++requestVersion;
     const active = () => area.isConnected && version === requestVersion;
+    const deep = document.getElementById("deep-gallery")?.checked;
+    const upload = document.getElementById("preview-img")?.src;
     area.innerHTML = analyzingState();
     button.disabled = true;
     try {
-      let result;
-      if (browserModel) {
-        result = await browserModel.recognize(file);
-      } else {
-        const response = await fetch("/api/identify", { method: "POST", headers: { "Content-Type": file.type }, body: file });
-        result = await response.json();
+      const post = path => fetch(path, {method: "POST", headers: {"Content-Type": file.type}, body: file});
+      const predictOnService = async () => {
+        const response = await post("/api/identify?bloom_only=1");
+        const result = await response.json();
         if (!response.ok) throw new Error(t(result.error || "识别失败，请重试。", "Could not identify this photo. Try a clear, single JPG, PNG, or WebP image."));
+        return result;
+      };
+      let result;
+      try { result = browserModel ? await browserModel.recognize(file) : await predictOnService(); }
+      catch (error) {
+        if (!browserModel || !localModel) throw error;
+        if (!active()) return;
+        result = await predictOnService();
+      }
+      if (!active()) return;
+      if (canSearchGallery) result.low_score ||= result.candidates[0]?.score < localModel.bloomRouteMin;
+      if (canSearchGallery && (deep || result.low_score)) {
+        area.querySelector(".analyzing p").textContent = t("正在核对参考图库…", "Checking the reference gallery…");
+        try {
+          const response = await post("/api/bioclip");
+          if (!response.ok) throw new Error();
+          Object.assign(result, await response.json());
+        } catch {
+          result.reference_unavailable = true;
+        }
       }
       const ranked = result.candidates.map(candidate => ({ flower: FF.data.byKey(candidate.key), score: candidate.score * 100, classId: candidate.class_id }));
       if (ranked.length !== 3 || ranked.some(row => !row.flower || !Number.isFinite(row.score) || !Number.isInteger(row.classId))) {
         throw new Error(t("识别结果和花卉书页无法对应，请检查本机资料。", "The prediction does not match the local flower library."));
       }
       if (!active()) return;
-      area.innerHTML = resultState(ranked, result, false, document.getElementById("preview-img")?.src);
-      const first = ranked[0].flower;
-      FF.store.addHistory({ key: first.key, zh: first.zh, en: first.en, source: "identify" });
-      bindResult(ranked, file, version);
+      area.innerHTML = resultState(ranked, result, false, upload);
+      const references = result.reference_rejected ? [] : (result.reference_candidates || []);
+      const first = FF.data.byKey(references[0]?.page_slug) || (!result.low_score ? ranked[0].flower : null);
+      if (first) FF.store.addHistory({ key: first.key, zh: first.zh, en: first.en, source: "identify" });
+      FF.flowerLetter.remember([...references.map(row => row.page_slug), ...(!result.low_score ? ranked.map(row => row.flower.key) : [])], upload);
+      bindResult(ranked, file, version, upload);
     } catch (error) {
       if (!active()) return;
       area.innerHTML = waitingState();
@@ -280,10 +314,14 @@ FF.views.identify = (function () {
 
   function renderUploadArea() {
     requestVersion++;
+    FF.flowerLetter.remember([], null);
     document.getElementById("result-area").innerHTML = waitingState();
     document.getElementById("upload-area").innerHTML = emptyUpload();
     const dz = document.getElementById("dropzone");
     const input = document.getElementById("file-input");
+    const camera = document.getElementById("camera-input");
+    document.getElementById("open-camera").addEventListener("click", () => camera.click());
+    camera.addEventListener("change", () => handleFile(camera.files[0]));
     dz.addEventListener("click", () => input.click());
     dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") input.click(); });
     dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });

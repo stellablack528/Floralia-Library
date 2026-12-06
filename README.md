@@ -49,7 +49,7 @@ Rather than ending with a classification label, Floralia aims to invite further 
 - **用物史**：了解花、果实等植物部位在饮食、香料和日常工艺中的用途。
 - **个人收藏**：保存喜爱的花卉书页，回顾探索记录。
 
-资料馆收录 30 张中英双语书页。**Floralia Bloom 25** 是本机识花基线，提供 Top-3、Grad-CAM 和书页跳转。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [30 类扩展报告](docs/bloom30.md)
+资料馆收录 42 张中英双语书页。统一识花台覆盖 Bloom 25 与 BioCLIP 图库合计 37 种花，支持候选、对照图和书页跳转。可在识花结果或书页中生成并下载今日花笺。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [30 类扩展报告](docs/bloom30.md)
 
 ## 实机截图 · Screenshots
 
@@ -84,7 +84,7 @@ Upload a flower photograph and explore its possible identity.
 - Top-1 prediction and Top-3 candidate display
 - Direct navigation to botanical records
 
-The app offers 30 folios in English and Simplified Chinese. Bloom 25 is the local inference baseline, and Bloom 30 is available for local evaluation with a separate checkpoint. The static preview replays a recorded Bloom 25 result for lily of the valley. Use the local service to identify your own photos. [Local inference setup](docs/model.md) · [30-category evaluation](docs/bloom30.md)
+The app offers 42 folios in English and Simplified Chinese. The unified local desk combines Bloom 25 and the BioCLIP reference gallery for 37 supported flowers. Use a photo or a folio to make a downloadable PNG flower letter. The static preview replays a recorded Bloom 25 result for lily of the valley. [Local inference setup](docs/model.md) · [30-category evaluation](docs/bloom30.md)
 
 ### 🌿 Botanical Encyclopedia · 植物资料馆
 
@@ -347,9 +347,26 @@ py -3.12 -m http.server 8512 --bind 127.0.0.1
 
 另提供基于 Bloom 25 的本机浏览器试验。ONNX Runtime Web 直接在浏览器计算 Top-3，50 张对照图的候选排序与 PyTorch 一致。[浏览器试验、复跑与授权核查](docs/browser-trial.md)
 
-本机 Python 识花台还可并列显示 BioCLIP 参考图库候选。首批收录波斯菊和百日草，各有 5 张参考照片。图库清单逐张记录图片作者、出处和许可，照片按各自许可提供。[图库清单](data/bioclip_gallery/manifest.json)
+本机 Python 识花台还可并列显示 BioCLIP 参考图库候选。图库现有 12 种花、40 张参考照片，逐张记录摄影者、来源和许可。[图库清单](data/bioclip_gallery/manifest.json) · [图库目录和照片校验规则](data/bioclip_gallery/README.md)
 
-在已有 Bloom CPU 环境中安装 `python -m pip install -r requirements-bioclip.txt`，把 BioCLIP 模型配置和权重放入 `models/bioclip/encoder`。可用 `hf download imageomics/bioclip open_clip_config.json open_clip_pytorch_model.bin --revision ce901ab3c6a913f9e9ef94ce6d27761069f4f01c --local-dir models/bioclip/encoder` 下载本次使用的版本。运行 `python src/bioclip_gallery.py` 生成图库缓存，再按本机识花说明启动服务。增加参考图或花种后，编辑清单、重新运行缓存脚本，下一次上传即使用新图库。[BioCLIP 官方模型](https://huggingface.co/imageomics/bioclip)
+在已有 Bloom CPU 环境中，用以下命令准备 BioCLIP（ViT-B/16）、离线建库和启动服务。每次更新图库后重新建库，再重启服务加载索引。服务启动时将向量矩阵读入内存，上传时只编码当前照片。[BioCLIP 官方模型](https://huggingface.co/imageomics/bioclip)
+
+```powershell
+python -m pip install -r requirements-bioclip.txt
+hf download imageomics/bioclip open_clip_config.json open_clip_pytorch_model.bin --revision ce901ab3c6a913f9e9ef94ce6d27761069f4f01c --local-dir models/bioclip/encoder
+python src/build_bioclip_index.py
+python src/serve_floralia.py --port 8513
+```
+
+打开 [本机识花台](http://127.0.0.1:8513/#/identify) 后，服务会检查本机 ONNX 资源。资源齐备时由浏览器先计算 Bloom 25，失败时可由本机 Python 服务处理。当 Bloom 首选低于 `0.85` 或勾选「深度图库检索」时，浏览器会把照片交给同一台电脑上的 BioCLIP 服务。最高相似度低于 `0.55` 时显示「暂未确认物种」和形态参考。两个门槛是试用参数，可通过 `--bloom-route-min`、`--bioclip-min-score` 调整。
+
+从候选打开「查看书页」，可以核对原文和出处。点「生成今日花笺」浏览预览，再点「下载 PNG」。花笺在浏览器合成，沿用本次上传的照片或书页配图。
+
+用一张已随仓库提供的图片测 CPU 耗时。命令会先预热，再分别计时读取并编码照片、向量检索与排序。
+
+```powershell
+python src/benchmark_bioclip_index.py data/bioclip_gallery/cosmos-bipinnatus/23657659.jpg --repeats 20
+```
 
 ### P1 · 文献摘录与实拍对照
 
@@ -370,7 +387,7 @@ py -3.12 -m http.server 8512 --bind 127.0.0.1
 - [x] Drag-and-drop image upload and preview
 - [x] Recorded Bloom 25 sample with Top-3, Grad-CAM and a direct folio link
 - [x] Top-1 and Top-3 result presentation
-- [x] Botanical library covering 30 flower categories
+- [x] 42 bilingual botanical and literary folios with downloadable flower letters
 - [x] Source-linked literary and historical-use entries
 - [x] Searchable botanical records
 - [x] Personal history and favourites

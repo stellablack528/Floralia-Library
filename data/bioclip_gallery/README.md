@@ -1,0 +1,21 @@
+# BioCLIP 参考图库
+
+`manifest.json` 记录物种和照片，照片存放在 `<species_id>/`，使用 JPG、PNG 或 WebP。同一物种提供 3–5 张不同摄影者的实拍照，至少覆盖两个视角和两种光照。照片应能看清目标物种，人工对照来源物种记录后填写视角和光照。
+
+| 字段 | 填写方式 |
+| --- | --- |
+| `species_id`、`zh_name`、`scientific_name` | 稳定的物种目录名、中文名、拉丁学名。目录名仅用小写英文字母、数字和连字符。 |
+| `ref_images`、`image_credits` | 路径相对于本目录。每张照片在 `image_credits` 中都有对应条目。 |
+| `credit`、`photographer_id` | 署名文字和稳定的摄影者标识。同一摄影者的照片使用相同 ID。 |
+| `source_url`、`source_id` | HTTPS 来源页和稳定的观测记录标识，例如 `inaturalist:observation:15479664`。 |
+| `license`、`license_url` | 图片各自的许可与链接。 |
+| `view`、`lighting` | `front` 正面、`side` 侧面、`cluster` 花序、`whole-plant` 整株。光照为 `direct` 直射光或 `diffuse` 散射光。 |
+| `en_name`、`page_slug` | 英文候选名和关联书页。尚无完整书页时将 `page_slug` 设为 `null`。 |
+
+只做数据校验可加 `--validate-only`。有评测清单时，建库也应传入 `--evaluation-manifest <路径>`。清单可以是 JSON 数组或包含 `photos` 数组的对象，每张评测图应包含来源链接、`source_id`、`photographer_id` 和 `sha256`。已有 iNaturalist 清单可用 `source` 和 `observer_id`。校验会拦截相同摄影者、观测来源或图片哈希。摄影者在不同站点使用不同账号时，需要人工核对身份。
+
+```powershell
+python src/build_bioclip_index.py --evaluation-manifest data/raw/floralia-p1/locked-v2.json
+```
+
+索引写入本机 `models/bioclip/`。`index.json` 记录编码器校验值、矩阵文件名与 SHA-256，以及按矩阵行顺序排列的照片元数据。带摘要的 `.npz` 文件只存 `vectors`，每行对应一张参考照片，数据为 L2 归一化后的 512 维 `float32` 特征。更新后重启本机识花服务，使它加载同一批索引文件。每张照片的许可见图库清单。[参考图库清单](manifest.json)

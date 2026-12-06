@@ -6,7 +6,7 @@
       "zh_name": "波斯菊",
       "en_name": "Garden cosmos",
       "scientific_name": "Cosmos bipinnatus",
-      "page_slug": null,
+      "page_slug": "cosmos-bipinnatus",
       "ref_images": [
         "cosmos-bipinnatus/581132569.jpg",
         "cosmos-bipinnatus/23227244.jpg",
@@ -20,35 +20,55 @@
           "license": "cc-by",
           "source_url": "https://www.inaturalist.org/observations/321339274",
           "observer_id": 35438,
-          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:321339274",
+          "photographer_id": "inaturalist:user:35438",
+          "view": "whole-plant",
+          "lighting": "diffuse"
         },
         "cosmos-bipinnatus/23227244.jpg": {
           "credit": "(c) llevin, some rights reserved (CC BY)",
           "license": "cc-by",
           "source_url": "https://www.inaturalist.org/observations/15479664",
           "observer_id": 1036080,
-          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:15479664",
+          "photographer_id": "inaturalist:user:1036080",
+          "view": "front",
+          "lighting": "diffuse"
         },
         "cosmos-bipinnatus/4119805.jpg": {
           "credit": "(c) Kim, Hyun-tae, some rights reserved (CC BY)",
           "license": "cc-by",
           "source_url": "https://www.inaturalist.org/observations/3535433",
           "observer_id": 280,
-          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:3535433",
+          "photographer_id": "inaturalist:user:280",
+          "view": "front",
+          "lighting": "direct"
         },
         "cosmos-bipinnatus/23657659.jpg": {
           "credit": "(c) Seth G. Breeding, some rights reserved (CC BY)",
           "license": "cc-by",
           "source_url": "https://www.inaturalist.org/observations/15825331",
           "observer_id": 1029832,
-          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:15825331",
+          "photographer_id": "inaturalist:user:1029832",
+          "view": "front",
+          "lighting": "diffuse"
         },
         "cosmos-bipinnatus/26118.jpg": {
           "credit": "no rights reserved",
           "license": "cc0",
           "source_url": "https://www.inaturalist.org/observations/13236",
           "observer_id": 477,
-          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "source_id": "inaturalist:observation:13236",
+          "photographer_id": "inaturalist:user:477",
+          "view": "cluster",
+          "lighting": "diffuse"
         }
       }
     },
@@ -57,7 +77,7 @@
       "zh_name": "百日草",
       "en_name": "Common zinnia",
       "scientific_name": "Zinnia elegans",
-      "page_slug": null,
+      "page_slug": "zinnia-elegans",
       "ref_images": [
         "zinnia-elegans/249715219.jpg",
         "zinnia-elegans/97439202.jpg",
@@ -71,35 +91,525 @@
           "license": "cc-by",
           "source_url": "https://www.inaturalist.org/observations/145390048",
           "observer_id": 4026605,
-          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:145390048",
+          "photographer_id": "inaturalist:user:4026605",
+          "view": "front",
+          "lighting": "diffuse"
         },
         "zinnia-elegans/97439202.jpg": {
           "credit": "no rights reserved",
           "license": "cc0",
           "source_url": "https://www.inaturalist.org/observations/60920553",
           "observer_id": 121481,
-          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "source_id": "inaturalist:observation:60920553",
+          "photographer_id": "inaturalist:user:121481",
+          "view": "side",
+          "lighting": "diffuse"
         },
         "zinnia-elegans/405579540.jpg": {
           "credit": "(c) ajott, some rights reserved (CC BY)",
           "license": "cc-by",
           "source_url": "https://www.inaturalist.org/observations/228548252",
           "observer_id": 2526742,
-          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:228548252",
+          "photographer_id": "inaturalist:user:2526742",
+          "view": "whole-plant",
+          "lighting": "diffuse"
         },
         "zinnia-elegans/30015573.jpg": {
           "credit": "(c) Leticia Jiménez Hernández, some rights reserved (CC BY-SA)",
           "license": "cc-by-sa",
           "source_url": "https://www.inaturalist.org/observations/19505301",
           "observer_id": 234930,
-          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "source_id": "inaturalist:observation:19505301",
+          "photographer_id": "inaturalist:user:234930",
+          "view": "front",
+          "lighting": "direct"
         },
         "zinnia-elegans/47653667.jpg": {
           "credit": "(c) Manoj Karingamadathil, some rights reserved (CC BY-SA)",
           "license": "cc-by-sa",
           "source_url": "https://www.inaturalist.org/observations/30502700",
           "observer_id": 6490,
-          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "source_id": "inaturalist:observation:30502700",
+          "photographer_id": "inaturalist:user:6490",
+          "view": "side",
+          "lighting": "direct"
+        }
+      }
+    },
+    {
+      "species_id": "antirrhinum-majus",
+      "zh_name": "金鱼草",
+      "en_name": "Common snapdragon",
+      "scientific_name": "Antirrhinum majus",
+      "page_slug": "antirrhinum-majus",
+      "ref_images": [
+        "antirrhinum-majus/619226915.jpg",
+        "antirrhinum-majus/183547324.jpg",
+        "antirrhinum-majus/516707039.jpg"
+      ],
+      "image_credits": {
+        "antirrhinum-majus/619226915.jpg": {
+          "credit": "(c) Jamie O'Neill, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/340288910",
+          "observer_id": 5702122,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:340288910",
+          "photographer_id": "inaturalist:user:5702122",
+          "view": "side",
+          "lighting": "direct"
+        },
+        "antirrhinum-majus/183547324.jpg": {
+          "credit": "no rights reserved",
+          "license": "cc0",
+          "source_url": "https://www.inaturalist.org/observations/108956251",
+          "observer_id": 1514402,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "source_id": "inaturalist:observation:108956251",
+          "photographer_id": "inaturalist:user:1514402",
+          "view": "side",
+          "lighting": "diffuse"
+        },
+        "antirrhinum-majus/516707039.jpg": {
+          "credit": "(c) Matteo Bellucci, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/287371451",
+          "observer_id": 8162663,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:287371451",
+          "photographer_id": "inaturalist:user:8162663",
+          "view": "cluster",
+          "lighting": "direct"
+        }
+      }
+    },
+    {
+      "species_id": "catharanthus-roseus",
+      "zh_name": "长春花",
+      "en_name": "Madagascar periwinkle",
+      "scientific_name": "Catharanthus roseus",
+      "page_slug": "catharanthus-roseus",
+      "ref_images": [
+        "catharanthus-roseus/520018239.jpg",
+        "catharanthus-roseus/221784030.jpg",
+        "catharanthus-roseus/524331455.jpg"
+      ],
+      "image_credits": {
+        "catharanthus-roseus/520018239.jpg": {
+          "credit": "(c) Bailey Duncan, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/289137188",
+          "observer_id": 5645436,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:289137188",
+          "photographer_id": "inaturalist:user:5645436",
+          "view": "front",
+          "lighting": "diffuse"
+        },
+        "catharanthus-roseus/221784030.jpg": {
+          "credit": "(c) Ethan, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/130414995",
+          "observer_id": 4117843,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:130414995",
+          "photographer_id": "inaturalist:user:4117843",
+          "view": "front",
+          "lighting": "direct"
+        },
+        "catharanthus-roseus/524331455.jpg": {
+          "credit": "(c) Attila Oláh, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/291418982",
+          "observer_id": 1744563,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:291418982",
+          "photographer_id": "inaturalist:user:1744563",
+          "view": "side",
+          "lighting": "diffuse"
+        }
+      }
+    },
+    {
+      "species_id": "hibiscus-syriacus",
+      "zh_name": "木槿",
+      "en_name": "Rose of Sharon",
+      "scientific_name": "Hibiscus syriacus",
+      "page_slug": "hibiscus-syriacus",
+      "ref_images": [
+        "hibiscus-syriacus/159912433.jpg",
+        "hibiscus-syriacus/311412875.jpg",
+        "hibiscus-syriacus/46043852.jpg"
+      ],
+      "image_credits": {
+        "hibiscus-syriacus/159912433.jpg": {
+          "credit": "no rights reserved",
+          "license": "cc0",
+          "source_url": "https://www.inaturalist.org/observations/96271170",
+          "observer_id": 553435,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "source_id": "inaturalist:observation:96271170",
+          "photographer_id": "inaturalist:user:553435",
+          "view": "side",
+          "lighting": "direct"
+        },
+        "hibiscus-syriacus/311412875.jpg": {
+          "credit": "(c) Sandy Wolkenberg, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/178916383",
+          "observer_id": 572980,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:178916383",
+          "photographer_id": "inaturalist:user:572980",
+          "view": "side",
+          "lighting": "diffuse"
+        },
+        "hibiscus-syriacus/46043852.jpg": {
+          "credit": "(c) Laura Mae, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/29499688",
+          "observer_id": 39703,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:29499688",
+          "photographer_id": "inaturalist:user:39703",
+          "view": "front",
+          "lighting": "diffuse"
+        }
+      }
+    },
+    {
+      "species_id": "impatiens-balsamina",
+      "zh_name": "凤仙花",
+      "en_name": "Garden balsam",
+      "scientific_name": "Impatiens balsamina",
+      "page_slug": "impatiens-balsamina",
+      "ref_images": [
+        "impatiens-balsamina/260759597.jpg",
+        "impatiens-balsamina/623189799.jpg",
+        "impatiens-balsamina/108503669.jpg"
+      ],
+      "image_credits": {
+        "impatiens-balsamina/260759597.jpg": {
+          "credit": "(c) Frank Dietze, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/151157813",
+          "observer_id": 1366509,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:151157813",
+          "photographer_id": "inaturalist:user:1366509",
+          "view": "whole-plant",
+          "lighting": "diffuse"
+        },
+        "impatiens-balsamina/623189799.jpg": {
+          "credit": "(c) Aravinth, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/342237303",
+          "observer_id": 1396900,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:342237303",
+          "photographer_id": "inaturalist:user:1396900",
+          "view": "front",
+          "lighting": "diffuse"
+        },
+        "impatiens-balsamina/108503669.jpg": {
+          "credit": "(c) Michael Meiring, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/67194740",
+          "observer_id": 1739036,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:67194740",
+          "photographer_id": "inaturalist:user:1739036",
+          "view": "side",
+          "lighting": "direct"
+        }
+      }
+    },
+    {
+      "species_id": "jacaranda-mimosifolia",
+      "zh_name": "蓝花楹",
+      "en_name": "Blue jacaranda",
+      "scientific_name": "Jacaranda mimosifolia",
+      "page_slug": "jacaranda-mimosifolia",
+      "ref_images": [
+        "jacaranda-mimosifolia/246532459.jpg",
+        "jacaranda-mimosifolia/471313398.jpg",
+        "jacaranda-mimosifolia/91653155.jpg"
+      ],
+      "image_credits": {
+        "jacaranda-mimosifolia/246532459.jpg": {
+          "credit": "(c) Mario Cohn-Haft, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/143721734",
+          "observer_id": 1298188,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:143721734",
+          "photographer_id": "inaturalist:user:1298188",
+          "view": "cluster",
+          "lighting": "diffuse"
+        },
+        "jacaranda-mimosifolia/471313398.jpg": {
+          "credit": "(c) lunarjade, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/262348246",
+          "observer_id": 3772847,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:262348246",
+          "photographer_id": "inaturalist:user:3772847",
+          "view": "side",
+          "lighting": "diffuse"
+        },
+        "jacaranda-mimosifolia/91653155.jpg": {
+          "credit": "(c) Aravinth, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/57459594",
+          "observer_id": 1396900,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:57459594",
+          "photographer_id": "inaturalist:user:1396900",
+          "view": "cluster",
+          "lighting": "direct"
+        }
+      }
+    },
+    {
+      "species_id": "lagerstroemia-indica",
+      "zh_name": "紫薇",
+      "en_name": "Crape myrtle",
+      "scientific_name": "Lagerstroemia indica",
+      "page_slug": "lagerstroemia-indica",
+      "ref_images": [
+        "lagerstroemia-indica/222157051.jpg",
+        "lagerstroemia-indica/528987090.jpg",
+        "lagerstroemia-indica/351342086.jpg"
+      ],
+      "image_credits": {
+        "lagerstroemia-indica/222157051.jpg": {
+          "credit": "(c) gerardbertrand, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/130614375",
+          "observer_id": 5306777,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:130614375",
+          "photographer_id": "inaturalist:user:5306777",
+          "view": "cluster",
+          "lighting": "direct"
+        },
+        "lagerstroemia-indica/528987090.jpg": {
+          "credit": "no rights reserved",
+          "license": "cc0",
+          "source_url": "https://www.inaturalist.org/observations/293914972",
+          "observer_id": 8801716,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "source_id": "inaturalist:observation:293914972",
+          "photographer_id": "inaturalist:user:8801716",
+          "view": "cluster",
+          "lighting": "diffuse"
+        },
+        "lagerstroemia-indica/351342086.jpg": {
+          "credit": "(c) Scott W. Gavins, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/199244070",
+          "observer_id": 1774496,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:199244070",
+          "photographer_id": "inaturalist:user:1774496",
+          "view": "whole-plant",
+          "lighting": "diffuse"
+        }
+      }
+    },
+    {
+      "species_id": "lonicera-japonica",
+      "zh_name": "忍冬（金银花）",
+      "en_name": "Japanese honeysuckle",
+      "scientific_name": "Lonicera japonica",
+      "page_slug": "lonicera-japonica",
+      "ref_images": [
+        "lonicera-japonica/40757047.jpg",
+        "lonicera-japonica/380201341.jpg",
+        "lonicera-japonica/130704231.jpg"
+      ],
+      "image_credits": {
+        "lonicera-japonica/40757047.jpg": {
+          "credit": "(c) Gianni Del Bufalo bygdb, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/26257574",
+          "observer_id": 1094650,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:26257574",
+          "photographer_id": "inaturalist:user:1094650",
+          "view": "side",
+          "lighting": "direct"
+        },
+        "lonicera-japonica/380201341.jpg": {
+          "credit": "(c) Emily Geest, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/215068716",
+          "observer_id": 855803,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:215068716",
+          "photographer_id": "inaturalist:user:855803",
+          "view": "cluster",
+          "lighting": "diffuse"
+        },
+        "lonicera-japonica/130704231.jpg": {
+          "credit": "(c) pavlaki1968, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/79782808",
+          "observer_id": 2874814,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:79782808",
+          "photographer_id": "inaturalist:user:2874814",
+          "view": "cluster",
+          "lighting": "diffuse"
+        }
+      }
+    },
+    {
+      "species_id": "lycoris-radiata",
+      "zh_name": "石蒜",
+      "en_name": "Red spider lily",
+      "scientific_name": "Lycoris radiata",
+      "page_slug": "lycoris-radiata",
+      "ref_images": [
+        "lycoris-radiata/24698945.jpg",
+        "lycoris-radiata/572551245.jpg",
+        "lycoris-radiata/602986500.jpg"
+      ],
+      "image_credits": {
+        "lycoris-radiata/24698945.jpg": {
+          "credit": "(c) Eamon Corbett, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/16416751",
+          "observer_id": 439575,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:16416751",
+          "photographer_id": "inaturalist:user:439575",
+          "view": "side",
+          "lighting": "direct"
+        },
+        "lycoris-radiata/572551245.jpg": {
+          "credit": "(c) Marco Mussita, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/316878467",
+          "observer_id": 398475,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:316878467",
+          "photographer_id": "inaturalist:user:398475",
+          "view": "cluster",
+          "lighting": "diffuse"
+        },
+        "lycoris-radiata/602986500.jpg": {
+          "credit": "no rights reserved",
+          "license": "cc0",
+          "source_url": "https://www.inaturalist.org/observations/332279448",
+          "observer_id": 1128020,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "source_id": "inaturalist:observation:332279448",
+          "photographer_id": "inaturalist:user:1128020",
+          "view": "side",
+          "lighting": "diffuse"
+        }
+      }
+    },
+    {
+      "species_id": "mirabilis-jalapa",
+      "zh_name": "紫茉莉",
+      "en_name": "Four o'clock flower",
+      "scientific_name": "Mirabilis jalapa",
+      "page_slug": "mirabilis-jalapa",
+      "ref_images": [
+        "mirabilis-jalapa/601589431.jpg",
+        "mirabilis-jalapa/576255092.jpg",
+        "mirabilis-jalapa/560832435.jpg"
+      ],
+      "image_credits": {
+        "mirabilis-jalapa/601589431.jpg": {
+          "credit": "(c) Giovanni Brivio, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/331600317",
+          "observer_id": 6912265,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:331600317",
+          "photographer_id": "inaturalist:user:6912265",
+          "view": "front",
+          "lighting": "direct"
+        },
+        "mirabilis-jalapa/576255092.jpg": {
+          "credit": "(c) anasacuta, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/318821303",
+          "observer_id": 1676835,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:318821303",
+          "photographer_id": "inaturalist:user:1676835",
+          "view": "side",
+          "lighting": "diffuse"
+        },
+        "mirabilis-jalapa/560832435.jpg": {
+          "credit": "(c) Ingimar, some rights reserved (CC BY-SA)",
+          "license": "cc-by-sa",
+          "source_url": "https://www.inaturalist.org/observations/310723175",
+          "observer_id": 514288,
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "source_id": "inaturalist:observation:310723175",
+          "photographer_id": "inaturalist:user:514288",
+          "view": "cluster",
+          "lighting": "diffuse"
+        }
+      }
+    },
+    {
+      "species_id": "tropaeolum-majus",
+      "zh_name": "旱金莲",
+      "en_name": "Garden nasturtium",
+      "scientific_name": "Tropaeolum majus",
+      "page_slug": "tropaeolum-majus",
+      "ref_images": [
+        "tropaeolum-majus/62157827.jpg",
+        "tropaeolum-majus/515722191.jpg",
+        "tropaeolum-majus/27101374.jpg"
+      ],
+      "image_credits": {
+        "tropaeolum-majus/62157827.jpg": {
+          "credit": "(c) John Barkla, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/39199814",
+          "observer_id": 57756,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:39199814",
+          "photographer_id": "inaturalist:user:57756",
+          "view": "cluster",
+          "lighting": "diffuse"
+        },
+        "tropaeolum-majus/515722191.jpg": {
+          "credit": "(c) Irina Mitine, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/286847467",
+          "observer_id": 1417803,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:286847467",
+          "photographer_id": "inaturalist:user:1417803",
+          "view": "side",
+          "lighting": "diffuse"
+        },
+        "tropaeolum-majus/27101374.jpg": {
+          "credit": "(c) Murray NZ, some rights reserved (CC BY)",
+          "license": "cc-by",
+          "source_url": "https://www.inaturalist.org/observations/17766363",
+          "observer_id": 57507,
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "source_id": "inaturalist:observation:17766363",
+          "photographer_id": "inaturalist:user:57507",
+          "view": "front",
+          "lighting": "direct"
         }
       }
     }

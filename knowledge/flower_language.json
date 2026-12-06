@@ -34,6 +34,31 @@
       "title": "桂花的文化内涵 · The cultural meaning of sweet osmanthus",
       "publisher": "北京市园林绿化局 · Beijing Municipal Forestry and Parks Bureau",
       "url": "https://yllhj.beijing.gov.cn/ztxx/bjhx/hhzs/201809/t20180926_118641.shtml"
+    },
+    "editorial-cosmos-bipinnatus": {
+      "title": "Spring catalogue, 1903",
+      "publisher": "Internet Archive 影印本",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Spring_catalogue_-_1903_%28IA_CAT31286367%29.pdf#page=38"
+    },
+    "editorial-catharanthus-roseus": {
+      "title": "The Botanical Magazine, Vol. VII",
+      "publisher": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/cache/epub/23579/pg23579-images.html"
+    },
+    "editorial-jacaranda-mimosifolia": {
+      "title": "In Jacaranda Time",
+      "publisher": "New Contree（转引）",
+      "url": "https://newcontree.org.za/index.php/nc/article/download/34/34#page=1"
+    },
+    "editorial-lagerstroemia-indica": {
+      "title": "紫薇花",
+      "publisher": "维基文库 · 广群芳谱",
+      "url": "https://zh.wikisource.org/wiki/廣羣芳譜/卷038"
+    },
+    "editorial-lycoris-radiata": {
+      "title": "本草纲目·石蒜",
+      "publisher": "识典古籍 · 古今图书集成",
+      "url": "https://www.shidianguji.com/zh/book/GJTS20/chapter/1lp7rgldee4he"
     }
   },
   "entries": {
@@ -288,6 +313,103 @@
         "zh": "这是原书英文通名的历史用法。",
         "en": "This is the historical association of the broad English name."
       }
+    },
+    "cosmos-bipinnatus": {
+      "zh": "愿你自在盛开。",
+      "en": "May you bloom at your own pace.",
+      "source": "editorial-cosmos-bipinnatus",
+      "locator": "Cosmos · Dawn",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "zinnia-elegans": {
+      "zh": "想念远方的朋友。",
+      "en": "Thinking of friends far away.",
+      "source": "greenaway",
+      "locator": "Zinnia"
+    },
+    "antirrhinum-majus": {
+      "zh": "切莫自负。",
+      "en": "A reminder against presumption.",
+      "source": "greenaway",
+      "locator": "Snapdragon · Presumption"
+    },
+    "catharanthus-roseus": {
+      "zh": "愿你的日子常有新花。",
+      "en": "May your days keep bringing new flowers.",
+      "source": "editorial-catharanthus-roseus",
+      "locator": "Vinca rosea 条及植物档案",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "hibiscus-syriacus": {
+      "zh": "愿你明丽如初。",
+      "en": "May your delicate beauty stay bright.",
+      "source": "greenaway",
+      "locator": "Hibiscus · Delicate beauty（属级花语）"
+    },
+    "impatiens-balsamina": {
+      "zh": "别碰我，我有自己的性子。",
+      "en": "Touch me not, says the balsam.",
+      "source": "greenaway",
+      "locator": "Balsam, Red · Touch me not"
+    },
+    "jacaranda-mimosifolia": {
+      "zh": "愿你记得满树紫蓝的季节。",
+      "en": "May you remember the season of blue blossoms.",
+      "source": "editorial-jacaranda-mimosifolia",
+      "locator": "In Jacaranda Time 开篇",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "lagerstroemia-indica": {
+      "zh": "不争春，也能自在开。",
+      "en": "There is time to bloom beyond spring.",
+      "source": "editorial-lagerstroemia-indica",
+      "locator": "杜牧《紫薇花》",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "lonicera-japonica": {
+      "zh": "愿这份情意真挚而长久。",
+      "en": "May this devotion be generous and enduring.",
+      "source": "greenaway",
+      "locator": "Honeysuckle · Generous and devoted affection"
+    },
+    "lycoris-radiata": {
+      "zh": "纵隔一季，也有重逢。",
+      "en": "Even a season apart can end in reunion.",
+      "source": "editorial-lycoris-radiata",
+      "locator": "石蒜条的花叶时序",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "mirabilis-jalapa": {
+      "zh": "有些心意，到傍晚才开口。",
+      "en": "Some thoughts only open at dusk.",
+      "source": "greenaway",
+      "locator": "Marvel of Peru · Timidity"
+    },
+    "tropaeolum-majus": {
+      "zh": "把热烈的心意献给故乡。",
+      "en": "A bright tribute to the place you call home.",
+      "source": "greenaway",
+      "locator": "Nasturtium · Patriotism"
     }
   }
 }

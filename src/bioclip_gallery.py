@@ -1,11 +1,9 @@
-"""Build a reference gallery and match photos with the official BioCLIP encoder."""
+"""Match uploads against an in-memory BioCLIP reference index."""
 
-import argparse
 import hashlib
+import io
 import json
-import os
 import re
-import tempfile
 from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit
@@ -14,14 +12,18 @@ from zipfile import BadZipFile
 import numpy as np
 import torch
 
-from floralia_model import ROOT, InvalidPhoto, read_photo
+from floralia_model import ROOT, read_photo
 
 
 DEFAULT_GALLERY = ROOT / "data/bioclip_gallery"
-DEFAULT_CACHE = ROOT / "models/bioclip/gallery.npz"
+DEFAULT_INDEX = ROOT / "models/bioclip/index.json"
+DEFAULT_CACHE = ROOT / "models/bioclip/gallery.npz"  # Index format used by 82b6251.
 DEFAULT_ENCODER = ROOT / "models/bioclip/encoder"
 REFERENCE_PATH = "/api/bioclip/reference/"
 SCHEMA = 1
+INDEX_SCHEMA = 1
+EMBEDDING_DIM = 512
+SPECIES_FIELDS = ("species_id", "zh_name", "en_name", "scientific_name", "page_slug")
 IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 IMAGE_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(?:jpe?g|png|webp)")
@@ -77,6 +79,10 @@ def reference_file(gallery, name):
     return path
 
 
+def reference_row(item, name, credit):
+    return {**credit, **{field: item.get(field) for field in SPECIES_FIELDS}, "path": name}
+
+
 class Encoder:
     def __init__(self, directory):
         self.directory = directory.resolve()
@@ -109,103 +115,81 @@ class Encoder:
 
 
 class ReferenceGallery:
-    def __init__(self, gallery, cache, encoder):
-        self.gallery = gallery.resolve()
-        self.cache = cache
-        self.encoder_dir = encoder
-        self.encoder = None
+    def __init__(self, gallery, index, encoder):
+        self.encoder = Encoder(encoder)
         self.lock = Lock()
-        self.version = None
+        self.rows, self.vectors = self.load_index(index)
+        self.vectors.flags.writeable = False
+        self.files = {}
+        gallery = gallery.resolve()
+        for row in self.rows:
+            path = row["path"]
+            prefix = row["species_id"] + "/"
+            if not path.startswith(prefix) or not IMAGE_NAME.fullmatch(path[len(prefix):]) or path in self.files:
+                raise ValueError(f"Invalid reference path in BioCLIP index: {path}")
+            self.files[path] = (reference_file(gallery, path), row.get("sha256"))
 
-    def reload(self):
-        # Open first so the stat and array both refer to the same snapshot during refresh.
-        with self.cache.open("rb") as file:
-            stat = os.fstat(file.fileno())
-            version = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
-            if version == self.version:
-                return
-            if self.encoder is None:
-                self.encoder = Encoder(self.encoder_dir)
-            try:
-                with np.load(file, allow_pickle=False) as cache:
-                    if str(cache["encoder"].item()) != self.encoder.fingerprint:
-                        raise ValueError("BioCLIP gallery cache needs to be rebuilt with the current encoder.")
-                    entries = gallery_entries(json.loads(str(cache["manifest"].item())))
-                    vectors = cache["vectors"]
-            except (BadZipFile, EOFError) as exc:
-                raise ValueError("BioCLIP gallery cache is unreadable.") from exc
-            if (vectors.ndim != 2 or vectors.shape[0] != len(entries) or not np.isfinite(vectors).all()
-                    or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4)):
-                raise ValueError("BioCLIP gallery cache contains invalid reference vectors.")
-            self.entries = entries
-            self.vectors = vectors
-            self.files = {name: reference_file(self.gallery, name) for _, name, _ in entries}
-            self.version = version
+    def load_index(self, index):
+        try:
+            if index.suffix == ".npz":
+                with np.load(index, allow_pickle=False) as archive:
+                    encoder = str(archive["encoder"].item())
+                    manifest = json.loads(str(archive["manifest"].item()))
+                    rows = [reference_row(*entry) for entry in gallery_entries(manifest)]
+                    vectors = archive["vectors"]
+            else:
+                metadata = json.loads(index.read_text(encoding="utf-8"))
+                if metadata["schema"] != INDEX_SCHEMA:
+                    raise ValueError("Unsupported BioCLIP index version.")
+                encoder, rows, matrix = (metadata[key] for key in ("encoder", "references", "matrix"))
+                digest = matrix["sha256"]
+                expected_file = f"{index.stem}-{digest[:16]}.npz"
+                if (not re.fullmatch(r"[0-9a-f]{64}", digest) or matrix["file"] != expected_file
+                        or matrix["shape"] != [len(rows), EMBEDDING_DIM] or matrix["dtype"] != "float32"):
+                    raise ValueError("Invalid BioCLIP index matrix metadata.")
+                blob = index.with_name(expected_file).read_bytes()
+                if hashlib.sha256(blob).hexdigest() != digest:
+                    raise ValueError("BioCLIP index matrix checksum failed.")
+                with np.load(io.BytesIO(blob), allow_pickle=False) as archive:
+                    vectors = archive["vectors"]
+        except (BadZipFile, EOFError, KeyError, TypeError, AttributeError) as exc:
+            raise ValueError("BioCLIP index could not be read.") from exc
+        if encoder != self.encoder.fingerprint:
+            raise ValueError("Rebuild the BioCLIP index with the current encoder.")
+        if (not rows or vectors.shape != (len(rows), EMBEDDING_DIM) or vectors.dtype != np.float32
+                or not np.isfinite(vectors).all() or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4)):
+            raise ValueError("BioCLIP index has invalid or unnormalized vectors.")
+        return rows, vectors
 
     def match(self, raw, limit=3):
         with self.lock:
-            self.reload()
             vector = self.encoder.encode(raw)
-            scores = (self.vectors @ vector).clip(-1, 1)
-            entries = self.entries
+        return self.search(vector, limit)
+
+    def search(self, vector, limit=3):
+        scores = (self.vectors @ vector).clip(-1, 1)
         best = {}
-        for (item, name, credit), score in zip(entries, scores):
-            key = item["species_id"]
+        for row, score in zip(self.rows, scores):
+            key = row["species_id"]
             # Use the closest image of each species, and show that exact image to the user.
             if key not in best or score > best[key]["score"]:
-                best[key] = {field: item.get(field) for field in ("species_id", "zh_name", "en_name",
-                                                                 "scientific_name", "page_slug")}
-                best[key].update(score=float(score), ref_image_url=REFERENCE_PATH + name,
-                                 ref_credit=credit["credit"], ref_license=credit["license"],
-                                 ref_source_url=credit["source_url"])
+                best[key] = {field: row.get(field) for field in SPECIES_FIELDS}
+                best[key].update(score=float(score), ref_image_path=row["path"],
+                                 ref_image_url=REFERENCE_PATH + row["path"], ref_credit=row["credit"],
+                                 ref_license=row["license"], ref_source_url=row["source_url"])
         return sorted(best.values(), key=lambda row: -row["score"])[:limit]
 
     def image(self, name):
-        with self.lock:
-            self.reload()
-            path = self.files.get(name)
-        if path is not None:
-            return path.read_bytes(), IMAGE_TYPES[Path(name).suffix]
-
-
-def refresh(gallery, cache, encoder_dir):
-    gallery = gallery.resolve()
-    manifest = json.loads((gallery / "manifest.json").read_text(encoding="utf-8-sig"))
-    entries = gallery_entries(manifest)
-    encoder = Encoder(encoder_dir)
-    torch.set_num_threads(min(4, torch.get_num_threads()))
-    vectors = []
-    for _, name, _ in entries:
-        try:
-            vectors.append(encoder.encode(reference_file(gallery, name).read_bytes()))
-        except InvalidPhoto as exc:
-            raise ValueError(f"Could not encode {name}: {exc}") from exc
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    # Replacing the entire cache prevents requests from reading a partial update.
-    with tempfile.NamedTemporaryFile(dir=cache.parent, delete=False) as temp:
-        temp_path = Path(temp.name)
-    try:
-        with temp_path.open("wb") as file:
-            np.savez_compressed(file, encoder=encoder.fingerprint,
-                                manifest=json.dumps(manifest, ensure_ascii=False), vectors=np.stack(vectors))
-        temp_path.replace(cache)
-    finally:
-        temp_path.unlink(missing_ok=True)
-    return len(manifest["species"]), len(entries)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gallery", type=Path, default=DEFAULT_GALLERY)
-    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
-    parser.add_argument("--encoder", type=Path, default=DEFAULT_ENCODER)
-    args = parser.parse_args()
-    try:
-        species, images = refresh(args.gallery, args.cache, args.encoder)
-    except (OSError, ValueError, ImportError, RuntimeError) as exc:
-        parser.exit(1, f"BioCLIP cache build failed: {exc}\n")
-    print(f"BioCLIP gallery refreshed: {species} species, {images} images -> {args.cache}")
+        if name not in self.files:
+            return None
+        path, digest = self.files[name]
+        raw = path.read_bytes()
+        if digest and hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Reference image changed; rebuild the BioCLIP index.")
+        return raw, IMAGE_TYPES[Path(name).suffix]
 
 
 if __name__ == "__main__":
+    from build_bioclip_index import main
+
     main()

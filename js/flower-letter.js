@@ -1,0 +1,185 @@
+window.FF = window.FF || {};
+
+FF.flowerLetter = (() => {
+  const {text: t} = FF.language;
+  const width = 1080;
+  const height = 1560;
+  const serif = 'Georgia, "Noto Serif CJK SC", SimSun, "Microsoft YaHei", serif';
+  const ink = "#274435";
+  const muted = "#586b5d";
+  let selection = null;
+
+  function remember(keys, photo) {
+    selection = photo ? {keys: new Set(keys), photo} : null;
+  }
+
+  function reading(flower) {
+    const first = flower.culture.findIndex(row => row.excerpt);
+    if (first !== -1) {
+      const original = flower.culture[first];
+      const [, , , title = original.title, creator = original.creator] = flower.english.culture[first];
+      return {text: original.excerpt, citation: t(`${original.creator} · ${original.title}`, `${creator} · ${title}`),
+        url: original.url, quote: true};
+    }
+    const published = flower.published_excerpts?.[0];
+    if (published) return {text: published.excerpt, citation: `${published.author} · ${published.title} · PDF p. ${published.page_number}`,
+      url: published.source_url, quote: true};
+    const summary = flower.culture[0];
+    if (summary) {
+      const english = flower.english.culture[0];
+      return {text: t(summary.our_summary, english[2]), citation: t(`${summary.creator} · ${summary.title}`,
+        `${english[4] || summary.creator} · ${english[3] || summary.title}`), url: summary.url};
+    }
+    return {text: t(flower.flower_language.note?.zh || flower.note, flower.flower_language.note?.en || flower.english.note),
+      citation: flower.flower_language.source.title, url: flower.flower_language.source.url};
+  }
+
+  function loadPhoto(source) {
+    return new Promise((resolve, reject) => {
+      const photo = new Image();
+      photo.onload = () => resolve(photo);
+      photo.onerror = reject;
+      photo.src = source;
+    });
+  }
+
+  function lines(ctx, text, max, limit) {
+    const segmenter = new Intl.Segmenter("zh", {granularity: "word"});
+    const output = [];
+    for (const paragraph of String(text).trim().split(/\r?\n/)) {
+      let line = "";
+      for (const {segment} of segmenter.segment(paragraph)) {
+        const pieces = ctx.measureText(segment).width > max ? [...segment] : [segment];
+        for (const piece of pieces) {
+          if (line && ctx.measureText(line + piece).width > max) {
+            output.push(line.trimEnd());
+            line = "";
+          }
+          line += line ? piece : piece.trimStart();
+        }
+      }
+      if (line) output.push(line.trimEnd());
+    }
+    if (output.length > limit) {
+      output.length = limit;
+      let last = output.at(-1);
+      while (last && ctx.measureText(last + "…").width > max) last = [...last].slice(0, -1).join("");
+      output[limit - 1] = last + "…";
+    }
+    return output;
+  }
+
+  function draw(canvas, flower, photo, citation, source) {
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#faf5e8";
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "#b1a88d";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(34, 34, 1012, 1492);
+    ctx.textBaseline = "top";
+    const x = 82;
+    const content = 916;
+
+    function text(value, y, size, color = ink, limit = 1, style = "") {
+      ctx.font = `${style}${size}px ${serif}`;
+      ctx.fillStyle = color;
+      const wrapped = lines(ctx, value, content, limit);
+      const lineHeight = size * 1.28;
+      wrapped.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight));
+      return y + wrapped.length * lineHeight;
+    }
+
+    text("今日花笺  /  TODAY'S FLOWER LETTER", 80, 25, muted);
+    text(flower.zh, 128, 65);
+    text(flower.en, 216, 37);
+    text(flower.latin, 269, 34, muted, 1, "italic ");
+    const frame = {x, y: 334, w: content, h: 560};
+    const scale = Math.max(frame.w / photo.naturalWidth, frame.h / photo.naturalHeight);
+    const cropW = frame.w / scale, cropH = frame.h / scale;
+    ctx.drawImage(photo, (photo.naturalWidth - cropW) / 2, (photo.naturalHeight - cropH) / 2, cropW, cropH,
+      frame.x, frame.y, frame.w, frame.h);
+    if (source) {
+      text(`${source.credit} · ${source.license} · ${t("裁切", "cropped")}`, 910, 19, muted);
+      text(source.source, 937, 18, muted);
+    }
+    text(flower.flower_language.editorial ? t("花语 · 编者题句", "Flower meaning · Editorial") : t("花语", "Flower meaning"), 976, 24, muted);
+    text(t(flower.flower_language.zh, flower.flower_language.en), 1010, 38, ink, 2);
+    ctx.beginPath();
+    ctx.moveTo(x, 1117);
+    ctx.lineTo(x + content, 1117);
+    ctx.stroke();
+    text(citation.quote ? t("原文摘录", "From the source") : t("资料导读", "Reading note"), 1140, 24, muted);
+    const readingEnd = text(citation.text, 1177, 33, ink, 4);
+    text(citation.citation, readingEnd + 15, 24, muted, 2);
+    text("Floralia Library · 花与书页", 1460, 23, muted);
+  }
+
+  function link(text, address) {
+    const anchor = document.createElement("a");
+    anchor.href = address;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.textContent = text;
+    return anchor;
+  }
+
+  async function show(flower, options = {}) {
+    if (!flower || document.getElementById("flower-letter-dialog")) return;
+    const remembered = selection?.keys.has(flower.key) ? selection.photo : null;
+    const source = options.upload || remembered ? null : (options.reference || flower.profile_photo);
+    const citation = reading(flower);
+    const dialog = document.createElement("dialog");
+    dialog.id = "flower-letter-dialog";
+    dialog.className = "flower-letter-dialog";
+    dialog.setAttribute("aria-labelledby", "letter-heading");
+    dialog.innerHTML = `<div class="letter-header"><h3 id="letter-heading">${t("今日花笺", "Today's flower letter")}</h3>
+      <form method="dialog"><button class="btn-ghost" autofocus>${t("关闭", "Close")}</button></form></div>
+      <div class="letter-preview"><p role="status">${t("正在生成花笺…", "Preparing your flower letter…")}</p>
+      <canvas hidden aria-label="${t("花笺预览", "Flower letter preview")}"></canvas></div>
+      <div class="letter-controls"><a class="btn-primary letter-download" hidden>${t("下载 PNG", "Download PNG")}</a><div class="letter-sources"></div></div>`;
+    document.body.append(dialog);
+    dialog.showModal();
+    let url;
+    const closeOnNavigate = () => dialog.close();
+    window.addEventListener("hashchange", closeOnNavigate);
+    dialog.addEventListener("close", () => {
+      window.removeEventListener("hashchange", closeOnNavigate);
+      if (url) URL.revokeObjectURL(url);
+      dialog.remove();
+    }, {once: true});
+
+    const status = dialog.querySelector("[role=status]");
+    try {
+      let credit = source;
+      let image;
+      try { image = await loadPhoto(options.upload || remembered || source.path); }
+      catch {
+        credit = flower.profile_photo;
+        image = await loadPhoto(credit.path);
+      }
+      if (!dialog.isConnected) return;
+      const canvas = dialog.querySelector("canvas");
+      draw(canvas, flower, image, citation, credit);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error();
+      if (!dialog.isConnected) return;
+      const download = dialog.querySelector(".letter-download");
+      url = URL.createObjectURL(blob);
+      download.href = url;
+      download.download = `floralia-${flower.key}.png`;
+      const sources = dialog.querySelector(".letter-sources");
+      if (citation.url) sources.append(link(t("文字出处", "Text source"), citation.url));
+      if (credit?.source) sources.append(link(t("照片出处", "Photo source"), credit.source));
+      if (credit?.license_url) sources.append(link(credit.license, credit.license_url));
+      status.hidden = true;
+      canvas.hidden = false;
+      download.hidden = false;
+    } catch {
+      status.textContent = t("花笺生成失败，请重试。", "The flower letter could not be generated. Please try again.");
+    }
+  }
+
+  return {remember, show};
+})();

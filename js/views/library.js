@@ -28,7 +28,7 @@ FF.views.library = (function () {
     const note = meaning.note && t(meaning.note.zh, meaning.note.en);
     return `
       <aside class="folio-meaning" aria-label="${t("花语", "Flower meaning")}">
-        <span>${t("花语", "Flower meaning")}</span>
+        <span>${meaning.editorial ? t("花语 · 编者题句", "Flower meaning · Editorial") : t("花语", "Flower meaning")}</span>
         <p>${escapeHTML(t(meaning.zh, meaning.en))}</p>
         <details>
           <summary>${t("花语出处", "Source")}</summary>
@@ -328,6 +328,7 @@ FF.views.library = (function () {
               </details>` : ""}
             <div class="folio-actions">
               <button class="fav-toggle ${favOn ? "on" : ""}" id="fav-btn">${favorite(favOn)}</button>
+              <button class="btn-ghost" type="button" id="folio-letter">${t("生成今日花笺", "Make a flower letter")}</button>
               ${recognizable ? `<button class="btn-primary" id="identify-again">${t("上传照片识别", "Identify a photo")}<span class="arrow">&#8594;</span></button>` : ""}
             </div>
           </div>
@@ -351,6 +352,7 @@ FF.views.library = (function () {
     document.getElementById("identify-again")?.addEventListener("click", () => {
       location.hash = "#/identify";
     });
+    document.getElementById("folio-letter").addEventListener("click", () => FF.flowerLetter.show(f));
     if (evidenceAvailable) bindEvidence(f.key);
     window.scrollTo(0, 0);
   }

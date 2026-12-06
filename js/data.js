@@ -46,7 +46,9 @@ FF.data = { flowers: [
         "locator": "《华兹华斯诗集》第三卷，诗的首节与末节",
         "our_summary": "诗人写下湖边随风摇曳的金色水仙。独处时，重现于心的花景令他再次感到愉悦。",
         "scope": "作品中的 daffodils 是文学意象。",
-        "checked_on": "2026-11-18"
+        "checked_on": "2026-11-18",
+        "excerpt": "A host, of golden daffodils;\nBeside the lake, beneath the trees,\nFluttering and dancing in the breeze.",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -199,7 +201,22 @@ FF.data = { flowers: [
         "url": "https://www.rhs.org.uk/plants/4327/convallaria-majalis/details"
       }
     ],
-    "culture": [],
+    "culture": [
+      {
+        "kind": "诗歌",
+        "theme": "给铃兰的一首小诗",
+        "creator": "佚名",
+        "title": "A Little Girl to Her Flowers in Verse",
+        "url": "https://www.gutenberg.org/files/23404/23404-h/23404-h.htm",
+        "publisher": "Project Gutenberg",
+        "locator": "Lily of the Valley，首两行",
+        "excerpt": "Lowly Lily of the Vale,\nTo me you tell a useful tale:",
+        "excerpt_language": "en",
+        "our_summary": "这首儿童诗把贴近地面开放的铃兰写成会讲故事的花，并把它与谦逊连在一起。",
+        "scope": "作品使用铃兰英文通名。",
+        "checked_on": "2026-12-06"
+      }
+    ],
     "flower_language": {
       "zh": "愿幸福归来。",
       "en": "May happiness return.",
@@ -220,7 +237,15 @@ FF.data = { flowers: [
         "Oval to narrowly ovate leaves wider than the stalk",
         "Underground stems can form colonies"
       ],
-      "culture": []
+      "culture": [
+        [
+          "Poetry",
+          "A little verse for lily of the valley",
+          "In this children’s verse, the low-growing lily of the valley tells the speaker a story about modesty.",
+          "A Little Girl to Her Flowers in Verse",
+          "Anonymous"
+        ]
+      ]
     }
   },
   {
@@ -279,7 +304,9 @@ FF.data = { flowers: [
         "locator": "Practical uses for bluebells · From feathers to fashion",
         "our_summary": "英国国民信托记载，蓝铃花球茎里的黏性物质曾用来装订书籍。",
         "scope": "这条记载涉及英国蓝铃花在书籍装订中的历史用途。",
-        "checked_on": "2026-11-20"
+        "checked_on": "2026-11-20",
+        "excerpt": "glue for fixing feathers and arrows and for bookbinding",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -367,6 +394,20 @@ FF.data = { flowers: [
         "our_summary": "剑桥大学的文章介绍了藏红花干燥柱头的用途，包括香料、颜料和染料，并追溯了英格兰东部的种植加工史。",
         "scope": "这条记录涉及同属近缘种 Crocus sativus，植物栏的代表种为 C. vernus。",
         "checked_on": "2026-11-18"
+      },
+      {
+        "kind": "散文",
+        "theme": "一封提到藏红花的信",
+        "creator": "亚历山大·蒲柏",
+        "title": "Letter to Robert Harley",
+        "url": "https://www.cam.ac.uk/stories/saffron",
+        "publisher": "剑桥大学馆藏故事（转引）",
+        "locator": "馆藏故事转引约 1720 年代书信",
+        "excerpt": "I found my mother in want of saffron",
+        "excerpt_language": "en",
+        "our_summary": "蒲柏在信里说家母缺藏红花。剑桥大学把这封信放进藏红花的地方种植和使用史中。",
+        "scope": "写的是由 Crocus sativus 制成的香料。",
+        "checked_on": "2026-12-06"
       }
     ],
     "flower_language": {
@@ -398,6 +439,13 @@ FF.data = { flowers: [
           "Material culture",
           "A spice and a dye",
           "Cambridge traces the cultivation and uses of dried saffron stigmas. The spice comes from Crocus sativus, a relative of the spring crocus."
+        ],
+        [
+          "Letter",
+          "Saffron in a letter",
+          "Pope mentions that his mother needed saffron. Cambridge places this letter in the history of local saffron cultivation and use.",
+          "Letter to Robert Harley",
+          "Alexander Pope"
         ]
       ]
     }
@@ -441,12 +489,14 @@ FF.data = { flowers: [
         "theme": "伊里斯给海伦带来消息",
         "creator": "Homer",
         "title": "Iliad, Book III",
-        "publisher": "Theoi Classical Texts Library",
-        "url": "https://www.theoi.com/Text/HomerIliad3.html",
+        "publisher": "Dunyazad Digital Library · Samuel Butler 译本",
+        "url": "https://dunyazad-library.net/a/homer-butler--iliad.pdf#page=51",
         "locator": "第三卷第 121–138 行，A. T. Murray 英译",
         "our_summary": "伊里斯化作拉奥狄刻去见海伦，邀她观看墨涅拉俄斯与帕里斯的决斗。在这段史诗里，Iris 是传信者的名字。",
         "scope": "名字灵感：Iris 可以直接用作英文名，也可借传信意象给角色取名「花信」。",
-        "checked_on": "2026-11-19"
+        "checked_on": "2026-11-19",
+        "excerpt": "Meanwhile Iris went to Helen in the form of her sister-in-law",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -526,7 +576,9 @@ FF.data = { flowers: [
         "locator": "第二章 The Garden of Live Flowers",
         "our_summary": "爱丽丝走进花园，希望虎皮百合开口说话。花立刻回答她，为花园里一群会说话的植物拉开序幕。",
         "scope": "小说使用俗名 Tiger-lily。",
-        "checked_on": "2026-11-18"
+        "checked_on": "2026-11-18",
+        "excerpt": "“We can talk,” said the Tiger-lily: “when there’s anybody worth talking to.”",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -606,7 +658,9 @@ FF.data = { flowers: [
         "locator": "科尔内利乌斯向罗莎托付花名的一段，可检索 Rosa Barlœnsis",
         "our_summary": "科尔内利乌斯希望把小说中的黑郁金香叫作 Rosa Barlœnsis，把罗莎和自己的名字合在一起。",
         "scope": "名字灵感：可以沿用这段情节的构思，从两个人的名字各取一字，为作品或纪念物命名。",
-        "checked_on": "2026-11-19"
+        "checked_on": "2026-11-19",
+        "excerpt": "if I do not recognize the man, only the tulip, how shall I prove that it belongs to me?",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -680,7 +734,22 @@ FF.data = { flowers: [
         "url": "https://records.data.kew.org/occurrences/bcb33a11-063e-4729-addc-120b176594dc"
       }
     ],
-    "culture": [],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "花纹像棋盘的贝母",
+        "creator": "大卫·伍斯特",
+        "title": "Alpine Plants",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Alpine_plants_-_figures_and_descriptions_of_some_of_the_most_striking_and_beautiful_of_the_alpine_flowers_%28IA_alpineplantsfigu02woos%29.pdf#page=198",
+        "publisher": "Internet Archive 影印本",
+        "locator": "扫描第 198 页，Fritillaria meleagris 条",
+        "excerpt": "in allusion to the chequered flowers of most of the species",
+        "excerpt_language": "en",
+        "our_summary": "伍斯特用花被上深浅相间的斑格解释贝母属名字的来源，棋盘让这朵下垂的花有了一个好记的参照。",
+        "scope": "这是蛇头贝母的园艺与词源记录。",
+        "checked_on": "2026-12-06"
+      }
+    ],
     "flower_language": {
       "zh": "方格贝母，在旧花语中代表受迫害。",
       "en": "In old flower language, the chequered fritillary stands for persecution.",
@@ -701,7 +770,15 @@ FF.data = { flowers: [
         "A pink and purple checkerboard pattern is common",
         "Slender grey-green leaves"
       ],
-      "culture": []
+      "culture": [
+        [
+          "History of names",
+          "A fritillary with the pattern of a chessboard",
+          "Wooster relates the name to the chequered flowers. The pattern is an easy detail to look for on the hanging bloom.",
+          "Alpine Plants",
+          "David Wooster"
+        ]
+      ]
     }
   },
   {
@@ -748,7 +825,9 @@ FF.data = { flowers: [
         "locator": "首节第 1–4 行",
         "our_summary": "布莱克笔下的向日葵数着太阳的脚步，寻找旅程尽头的金色国度。诗里写出了它的倦意和向往。",
         "scope": "名字灵感：「向晴」可用作昵称或角色名，借的是诗中朝向光亮的意象。",
-        "checked_on": "2026-11-19"
+        "checked_on": "2026-11-19",
+        "excerpt": "Ah! sunflower, weary of time,\nWho countest the steps of the sun,",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -828,7 +907,9 @@ FF.data = { flowers: [
         "locator": "诗题副注及开头，1786 年 4 月",
         "our_summary": "彭斯从犁地时压倒一株小雏菊写起，把花被偶然损伤的处境与人的命运相联系。",
         "scope": "诗歌使用俗名 daisy，条目保留该用法。",
-        "checked_on": "2026-11-18"
+        "checked_on": "2026-11-18",
+        "excerpt": "Wee, modest, crimson-tippèd flow’r,",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -898,7 +979,22 @@ FF.data = { flowers: [
         "url": "https://invasions.si.edu/nemesis/chesreport/species_summary/tussilago%20farfara"
       }
     ],
-    "culture": [],
+    "culture": [
+      {
+        "kind": "散文",
+        "theme": "先露脸的是花",
+        "creator": "珍妮特·哈维·凯尔曼",
+        "title": "Flowers Shown to the Children",
+        "url": "https://www.gutenberg.org/files/40040/old/40040-h/40040-h.htm",
+        "publisher": "Project Gutenberg",
+        "locator": "Coltsfoot 条",
+        "excerpt": "The flowers come out before the leaves.",
+        "excerpt_language": "en",
+        "our_summary": "凯尔曼把观察款冬的顺序写得很直白，先见花，之后再找叶。",
+        "scope": "这里只引形态与物候。",
+        "checked_on": "2026-12-06"
+      }
+    ],
     "flower_language": {
       "zh": "愿公道终能伸张。",
       "en": "May justice prevail.",
@@ -919,7 +1015,15 @@ FF.data = { flowers: [
         "Short, scaly flower stalks",
         "Broad, toothed leaves and underground rhizomes"
       ],
-      "culture": []
+      "culture": [
+        [
+          "Nature writing",
+          "The flowers come first",
+          "Kelman gives young readers a simple observation to try: look for the yellow flowers before looking for leaves.",
+          "Flowers Shown to the Children",
+          "Janet Harvey Kelman"
+        ]
+      ]
     }
   },
   {
@@ -972,6 +1076,20 @@ FF.data = { flowers: [
         "our_summary": "在作品介绍中，蒲公英酒为小说人物保留了夏日。布拉德伯里借这个意象写童年记忆与季节更迭。",
         "scope": "小说素材属于文化记录。",
         "checked_on": "2026-11-18"
+      },
+      {
+        "kind": "诗歌",
+        "theme": "写给路边的寻常花",
+        "creator": "詹姆斯·拉塞尔·洛厄尔",
+        "title": "To the Dandelion",
+        "url": "https://poets.org/poem/dandelion-0",
+        "publisher": "Academy of American Poets",
+        "locator": "首句",
+        "excerpt": "Dear common flower, that grow’st beside the way,",
+        "excerpt_language": "en",
+        "our_summary": "洛厄尔直接称呼路边蒲公英，把寻常的野花当作可以交谈的对象。",
+        "scope": "诗用蒲公英通名。",
+        "checked_on": "2026-12-06"
       }
     ],
     "flower_language": {
@@ -1003,6 +1121,13 @@ FF.data = { flowers: [
           "Novel",
           "Bottling summer",
           "In Bradbury's novel, dandelion wine preserves something of summer and becomes a way to write about childhood and the seasons."
+        ],
+        [
+          "Poetry",
+          "An address to an ordinary roadside flower",
+          "Lowell addresses a common roadside dandelion directly, giving an ordinary flower the place of a companion.",
+          "To the Dandelion",
+          "James Russell Lowell"
         ]
       ]
     }
@@ -1051,7 +1176,9 @@ FF.data = { flowers: [
         "locator": "第五幕第一场，爱丽儿的歌",
         "our_summary": "爱丽儿唱到躺在黄花九轮草的铃形花里。莎士比亚用一朵小花写出精灵的尺度。",
         "scope": "植物名对应英文剧本的 cowslip。",
-        "checked_on": "2026-11-18"
+        "checked_on": "2026-11-18",
+        "excerpt": "Where the bee sucks, there suck I.\nIn a cowslip’s bell I lie.",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -1116,7 +1243,22 @@ FF.data = { flowers: [
         "url": "https://www.rhs.org.uk/plants/50360/ranunculus-acris/details"
       }
     ],
-    "culture": [],
+    "culture": [
+      {
+        "kind": "诗歌",
+        "theme": "毛茛与雏菊报春",
+        "creator": "玛丽·豪伊特",
+        "title": "Buttercups and Daisies",
+        "url": "https://www.homeschool.fit/poems/buttercups-and-daisies",
+        "publisher": "诗歌原文转载",
+        "locator": "首节",
+        "excerpt": "While the trees are leafless,\nWhile the fields are bare,\nButtercups and daisies\nSpring up here and there.",
+        "excerpt_language": "en",
+        "our_summary": "诗把黄花毛茛和雏菊并写，地面的小花比树木更早让人感到季节将变。",
+        "scope": "buttercup 为英文俗名。",
+        "checked_on": "2026-12-06"
+      }
+    ],
     "flower_language": {
       "zh": "金黄的毛茛，寄托生活丰足的愿望。",
       "en": "Golden buttercups carry a wish for abundance.",
@@ -1141,7 +1283,15 @@ FF.data = { flowers: [
         "Upright, hairy growth",
         "Palmately divided leaves"
       ],
-      "culture": []
+      "culture": [
+        [
+          "Poetry",
+          "Buttercups and daisies announce spring",
+          "The poem puts buttercups and daisies together as small signs of the changing season.",
+          "Buttercups and Daisies",
+          "Mary Howitt"
+        ]
+      ]
     }
   },
   {
@@ -1188,7 +1338,9 @@ FF.data = { flowers: [
         "locator": "第十卷，维纳斯与阿多尼斯结尾",
         "our_summary": "维纳斯使阿多尼斯的血化为花。英译本把花写作 Anemone，并描绘风很容易吹落花瓣。",
         "scope": "这一关联指银莲花的文学意象，植物栏另列林地银莲花作为代表。",
-        "checked_on": "2026-11-18"
+        "checked_on": "2026-11-18",
+        "excerpt": "the winds which give the flower its name, Anemone, shake it right down",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -1273,7 +1425,9 @@ FF.data = { flowers: [
         "locator": "第四幕第五场，奥菲利娅献花",
         "our_summary": "奥菲利娅在献花时明确把三色堇与思绪相联。这里的寓意来自特定的戏剧情节。",
         "scope": "剧本的 pansies 是历史俗名，现代园艺杂交类型仅为植物栏的代表。",
-        "checked_on": "2026-11-18"
+        "checked_on": "2026-11-18",
+        "excerpt": "And there is pansies, that’s for thoughts.",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -1476,7 +1630,22 @@ FF.data = { flowers: [
         "url": "https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/"
       }
     ],
-    "culture": [],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "早期花谱里的园艺绣球",
+        "creator": "威廉·柯蒂斯",
+        "title": "The Botanical Magazine, Vol. XIII",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/The_botanical_magazine%2C_or%2C_Flower-garden_displayed_..._-_by_William_Curtis._Volume_13%2C_1799_%28IA_s1id13292160%29.pdf#page=22",
+        "publisher": "Internet Archive 影印本",
+        "locator": "第 438 号条目，扫描第 22 页",
+        "excerpt": "whether the present plant exhibits the appearances belonging to it in a state of nature",
+        "excerpt_language": "en",
+        "our_summary": "早期花谱作者观察到园艺绣球特殊的花形，并追问这些特征在野生状态是否一样。",
+        "scope": "保留旧书的提问和园艺语境。",
+        "checked_on": "2026-12-06"
+      }
+    ],
     "flower_language": {
       "zh": "在英国旧花语里，绣球也寄意冷淡。",
       "en": "In Victorian flower language, a hydrangea can convey coldness.",
@@ -1502,7 +1671,15 @@ FF.data = { flowers: [
         "Large, petal-like parts are usually the sepals of sterile flowers"
       ],
       "comparison": "Photograph the complete cluster and nearby leaves. Bigleaf hydrangea has rounded or flatter heads and opposite, toothed leaves. Wisteria has hanging chains of pea flowers and pinnate leaves.",
-      "culture": []
+      "culture": [
+        [
+          "Garden history",
+          "A garden hydrangea in an early flower book",
+          "The old garden book asks which features of the cultivated plant might also be seen in the wild.",
+          "The Botanical Magazine, Vol. XIII",
+          "William Curtis"
+        ]
+      ]
     }
   },
   {
@@ -1671,7 +1848,9 @@ FF.data = { flowers: [
         "locator": "首段，渔人沿溪遇见桃花林到发现山口",
         "our_summary": "武陵渔人循溪而行，遇见夹岸桃林，沿着花林走到水源，才发现通向另一处村落的山洞。桃林把日常行路引向了故事中的隐居世界。",
         "scope": "桃林属于叙事场景，原文没有提供可核实的现代品种名。",
-        "checked_on": "2026-11-20"
+        "checked_on": "2026-11-20",
+        "excerpt": "忽逢桃花林，夹岸数百步。",
+        "excerpt_language": "zh-CN"
       }
     ],
     "flower_language": {
@@ -1872,12 +2051,14 @@ FF.data = { flowers: [
         "theme": "《鹧鸪天》如何写桂花的淡色与留香",
         "creator": "李清照",
         "title": "鹧鸪天（暗淡轻黄体性柔）",
-        "publisher": "香港教育大学图书馆收录文本",
-        "url": "https://www.lib.eduhk.hk/pure-data/pub/201721674/201721674_1.pdf",
+        "publisher": "全宋词电子本",
+        "url": "https://www.hfgcxx.com/upload/files/%E6%96%B0%E7%89%88%E6%95%B0%E9%98%85%E8%B5%84%E6%BA%90%E7%9B%98/%E6%96%87%E5%AD%A6/%E5%85%A8%E5%AE%8B%E8%AF%8D%EF%BC%88%E7%AC%AC%E5%85%AD%E9%83%A8%EF%BC%89.pdf#page=51",
         "locator": "附录三，在同名词作的声韵分析表中可对照上下片",
         "our_summary": "上片写桂花颜色浅淡，但香气留得住。下片让梅、菊与桂花相对照，抬高了桂花在秋日花木中的位置。",
         "scope": "这首词以桂花的香气来写它的风致。不同品种的实际花色见上方植物档案。",
-        "checked_on": "2026-11-20"
+        "checked_on": "2026-11-20",
+        "excerpt": "何须浅碧深红色，自是花中第一流。",
+        "excerpt_language": "zh-CN"
       },
       {
         "kind": "用物史",
@@ -1988,7 +2169,9 @@ FF.data = { flowers: [
         "locator": "《全唐诗》卷 365，第三、四句",
         "our_summary": "诗的前半以芍药和荷花作衬托，后半称赞牡丹的姿色，并让读者看到花开时京城赏花的热闹。",
         "scope": "「国色」是诗中的赞语，和现代园艺分类各有语境。",
-        "checked_on": "2026-11-20"
+        "checked_on": "2026-11-20",
+        "excerpt": "唯有牡丹真国色，花开时节动京城。",
+        "excerpt_language": "zh-CN"
       }
     ],
     "flower_language": {
@@ -2075,7 +2258,9 @@ FF.data = { flowers: [
         "locator": "《全唐诗》卷 183，全诗四句",
         "our_summary": "春日花蔓攀在高树上。诗人先写攀援的藤，再从密叶里的鸟声和风里的花香写出人在树下的感受。",
         "scope": "诗中紫藤的姿态可和植物档案对读，古诗也保留自己的文学语境。",
-        "checked_on": "2026-11-20"
+        "checked_on": "2026-11-20",
+        "excerpt": "紫藤挂云木，花蔓宜阳春。",
+        "excerpt_language": "zh-CN"
       }
     ],
     "flower_language": {
@@ -2166,7 +2351,9 @@ FF.data = { flowers: [
         "locator": "第二幕第二场，朱丽叶谈名字的独白",
         "our_summary": "朱丽叶借蔷薇改名后仍有香气来质问，家族的姓氏为何要决定他们的关系。",
         "scope": "原文用 rose，按蔷薇属的文学意象收录。",
-        "checked_on": "2026-11-25"
+        "checked_on": "2026-11-25",
+        "excerpt": "What’s in a name? That which we call a rose",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -2251,12 +2438,14 @@ FF.data = { flowers: [
         "theme": "东篱采菊",
         "creator": "陶渊明",
         "title": "《饮酒（其五）》",
-        "publisher": "学习强国 · 原诗",
-        "url": "https://article.xuexi.cn/html/13395986728056917107.html",
+        "publisher": "中国古诗文精读",
+        "url": "https://www.classicalchineseliterature.org/article.php?article=%E9%A3%B2%E9%85%92%EF%BC%88%E5%85%B6%E4%BA%94%EF%BC%89&lang=ct",
         "locator": "其五，东篱与南山两句",
         "our_summary": "诗人从篱下采菊写到举目见南山，以这段日常动作表现闲居的自在。",
         "scope": "诗中只称菊，品种及现代分类未详。",
-        "checked_on": "2026-11-25"
+        "checked_on": "2026-11-25",
+        "excerpt": "采菊东篱下，悠然见南山。",
+        "excerpt_language": "zh-CN"
       }
     ],
     "flower_language": {
@@ -2346,6 +2535,20 @@ FF.data = { flowers: [
         "our_summary": "福州的窨制工艺让茶叶吸收鲜茉莉花的香气。当地种花、制茶和用花窨香的技术连在一起。",
         "scope": "条目讲述作为工艺原料的鲜花。",
         "checked_on": "2026-11-25"
+      },
+      {
+        "kind": "宋诗",
+        "theme": "一枝茉莉清香满室",
+        "creator": "刘克庄",
+        "title": "茉莉",
+        "url": "https://www.shidianguji.com/zh/book/SDZJ0262/chapter/1jqw38fs5qb6i",
+        "publisher": "识典古籍 · 分门纂类唐宋时贤千家诗选",
+        "locator": "茉莉篇前两句",
+        "excerpt": "一卉能令一室香，炎天尤觉玉肌凉。",
+        "excerpt_language": "zh-CN",
+        "our_summary": "诗用满室香气和盛夏的凉意写茉莉，突出的感受是清香。",
+        "scope": "诗中使用茉莉通名。",
+        "checked_on": "2026-12-06"
       }
     ],
     "flower_language": {
@@ -2378,6 +2581,13 @@ FF.data = { flowers: [
           "Fuzhou jasmine tea is made by allowing tea leaves to absorb the scent of fresh jasmine blossoms. The process links cultivation and tea-making.",
           "Fuzhou Jasmine and Tea Culture System",
           "Food and Agriculture Organization"
+        ],
+        [
+          "Song poetry",
+          "Jasmine scent filling a room",
+          "The verse describes a jasmine filling a room with fragrance and bringing a sense of coolness on a hot day.",
+          "茉莉",
+          "Liu Kezhuang"
         ]
       ]
     }
@@ -2435,7 +2645,9 @@ FF.data = { flowers: [
         "locator": "《全唐诗》卷227，《江头四咏》之《栀子》",
         "our_summary": "杜甫从栀子的果与枝写到移栽江边的景象。一株栀子让视线从雨露中的枝叶转到江波。",
         "scope": "诗中称栀子，使用历史名称。",
-        "checked_on": "2026-11-25"
+        "checked_on": "2026-11-25",
+        "excerpt": "栀子比众木，人间诚未多。",
+        "excerpt_language": "zh-CN"
       }
     ],
     "flower_language": {
@@ -2526,7 +2738,9 @@ FF.data = { flowers: [
         "locator": "第三卷，Florence Earle Coates 的同名诗",
         "our_summary": "诗以问答写牵牛花短暂的开放，让花说出为何愿为一个清晨尽力盛开。",
         "scope": "原诗的 morning-glory 是通名，未指定物种。",
-        "checked_on": "2026-11-25"
+        "checked_on": "2026-11-25",
+        "excerpt": "Was it worth while to paint so fair\nThy every leaf—to vein with faultless art",
+        "excerpt_language": "en"
       }
     ],
     "flower_language": {
@@ -2559,6 +2773,1003 @@ FF.data = { flowers: [
           "The poem uses a conversation with a short-lived flower to ask how a brief life can still be complete. The English common name is broader than the species here.",
           "The Morning-Glory",
           "Florence Earle Coates"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 31,
+    "key": "cosmos-bipinnatus",
+    "zh": "波斯菊",
+    "en": "Garden cosmos",
+    "aliases": [
+      "秋英"
+    ],
+    "latin": "Cosmos bipinnatus",
+    "profile_photo": {
+      "path": "assets/botany/cosmos-bipinnatus.webp",
+      "credit": "Seth G. Breeding",
+      "source": "https://www.inaturalist.org/photos/23657659",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
+    "family": "菊科",
+    "genus": "秋英属",
+    "traits": [
+      "叶深裂成细线状",
+      "花头多单生于细长花梗，黄心外有粉、白或紫红色舌状花"
+    ],
+    "habitat": "原产墨西哥一带，常栽在全日照、排水良好的花坛。",
+    "season": "多从夏季持续开到秋季。",
+    "note": "这里指二回羽状分裂叶的波斯菊，辨识时可结合叶形。",
+    "sources": [
+      {
+        "title": "Cosmos bipinnatus",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/cosmos-bipinnatus/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "种子目录里的淡粉色黎明",
+        "creator": "Young 种子目录编者",
+        "title": "Spring catalogue, 1903",
+        "publisher": "Internet Archive 影印本",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Spring_catalogue_-_1903_%28IA_CAT31286367%29.pdf#page=38",
+        "locator": "印刷第 34 页，Cosmos · Dawn",
+        "excerpt": "white with a delicate tint of rose at the base of the petals",
+        "excerpt_language": "en",
+        "our_summary": "这本种子目录把一种花瓣基部晕粉的波斯菊叫作 Dawn，并把花色和早花特点写进同一条目录。",
+        "scope": "目录描述的是一个园艺类型。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "愿你自在盛开。",
+      "en": "May you bloom at your own pace.",
+      "source": {
+        "title": "Spring catalogue, 1903",
+        "publisher": "Internet Archive 影印本",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Spring_catalogue_-_1903_%28IA_CAT31286367%29.pdf#page=38"
+      },
+      "locator": "Cosmos · Dawn",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "english": {
+      "family": "Asteraceae",
+      "habitat": "Native to Mexico and nearby areas, it is grown in sunny, well-drained beds.",
+      "season": "Typically blooms from summer into autumn.",
+      "note": "This folio covers garden cosmos. Check the finely divided leaves alongside the flowers.",
+      "traits": [
+        "Leaves are divided into fine, threadlike segments",
+        "Slender stalks carry single heads with yellow disks and pink, white or magenta rays"
+      ],
+      "culture": [
+        [
+          "Garden history",
+          "A blush of dawn in a seed catalogue",
+          "The catalogue calls a pale cosmos with a rose tint at the base of its rays Dawn. It describes both the colour and the early flowering habit.",
+          "Spring catalogue, 1903",
+          "Young seed catalogue editors"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 32,
+    "key": "zinnia-elegans",
+    "zh": "百日草",
+    "en": "Common zinnia",
+    "aliases": [
+      "百日菊"
+    ],
+    "latin": "Zinnia elegans",
+    "profile_photo": {
+      "path": "assets/botany/zinnia-elegans.webp",
+      "credit": "Ricard Busquets Reverte",
+      "source": "https://www.inaturalist.org/photos/249715219",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 333
+    },
+    "family": "菊科",
+    "genus": "百日菊属",
+    "traits": [
+      "叶对生，片形宽，叶面常显粗糙",
+      "枝端头状花序直立，花色多，栽培品种有单瓣和重瓣"
+    ],
+    "habitat": "原产墨西哥，适合日照充足和排水良好的花坛。",
+    "season": "夏季至秋季开花，温暖地区花期较长。",
+    "note": "本页的百日草指 Zinnia elegans，花色和重瓣程度因品种而异。",
+    "sources": [
+      {
+        "title": "Zinnia elegans",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/zinnia-elegans/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "花语词典里留给远方朋友的一枝花",
+        "creator": "凯特·格林纳威",
+        "title": "Language of Flowers",
+        "publisher": "Project Gutenberg",
+        "url": "https://www.gutenberg.org/files/31591/31591-h/31591-h.htm",
+        "locator": "Zinnia 条",
+        "excerpt": "Thoughts of absent friends.",
+        "excerpt_language": "en",
+        "our_summary": "格林纳威把百日草连到对不在身边的朋友的想念。这是一种借花递送心意的维多利亚时代读法。",
+        "scope": "旧花语按英文通名收录。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "想念远方的朋友。",
+      "en": "Thinking of friends far away.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Zinnia"
+    },
+    "english": {
+      "family": "Asteraceae",
+      "habitat": "Native to Mexico, it favours sunny, well-drained garden beds.",
+      "season": "It flowers from summer into autumn, often longer in warm climates.",
+      "note": "The species here is Zinnia elegans. Colour and petal count vary by cultivar.",
+      "traits": [
+        "Rough-textured, relatively broad leaves grow in opposite pairs",
+        "Upright heads occur in many colours, with single and double forms"
+      ],
+      "culture": [
+        [
+          "History of use",
+          "For friends who are far away",
+          "Greenaway associates zinnia with remembering friends who are absent, one example of the Victorian practice of sending a message through a flower.",
+          "Language of Flowers",
+          "Kate Greenaway"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 33,
+    "key": "antirrhinum-majus",
+    "zh": "金鱼草",
+    "en": "Common snapdragon",
+    "aliases": [],
+    "latin": "Antirrhinum majus",
+    "profile_photo": {
+      "path": "assets/botany/antirrhinum-majus.webp",
+      "credit": "Jamie O'Neill",
+      "source": "https://www.inaturalist.org/photos/619226915",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
+    "family": "车前科",
+    "genus": "金鱼草属",
+    "traits": [
+      "花成直立的穗状花序",
+      "花冠上下分唇，侧看像闭合的嘴"
+    ],
+    "habitat": "常栽于向阳、排水良好的花坛，较喜欢温和凉爽的天气。",
+    "season": "常在春季至初夏开花，花期受播种时间和当地气候影响。",
+    "note": "颜色差异很大，辨认时优先看二唇形花冠和整枝花序。",
+    "sources": [
+      {
+        "title": "Antirrhinum majus",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/antirrhinum-majus/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "散文",
+        "theme": "能张开嘴的花",
+        "creator": "凯特·格林纳威（回忆）",
+        "title": "Kate Greenaway",
+        "publisher": "Project Gutenberg",
+        "url": "https://www.gutenberg.org/files/49041/49041-h/49041-h.htm",
+        "locator": "第二章，回忆童年花园",
+        "excerpt": "There was the snapdragon, which opened and shut its mouth",
+        "excerpt_language": "en",
+        "our_summary": "格林纳威在回忆花园时提到，金鱼草像一张小嘴。传记作者保留了她从孩子的角度观察花朵的叙述。",
+        "scope": "作品用的是园艺通名。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "切莫自负。",
+      "en": "A reminder against presumption.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Snapdragon · Presumption"
+    },
+    "english": {
+      "family": "Plantaginaceae",
+      "habitat": "Often grown in sunny, freely draining beds, it favours mild, cool weather.",
+      "season": "Often flowers from spring into early summer, depending on sowing time and climate.",
+      "note": "Colour varies widely. Check the two lips and the shape of the flower spike.",
+      "traits": [
+        "The flowers rise on upright spikes",
+        "The two-lipped corolla resembles a closed mouth in profile"
+      ],
+      "culture": [
+        [
+          "Memoir",
+          "The flower that could open its mouth",
+          "In a childhood recollection preserved by her biographers, Greenaway remembers the snapdragon as a little mouth that could open and close.",
+          "Kate Greenaway",
+          "Kate Greenaway (recollection)"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 34,
+    "key": "catharanthus-roseus",
+    "zh": "长春花",
+    "en": "Madagascar periwinkle",
+    "aliases": [
+      "日日春"
+    ],
+    "latin": "Catharanthus roseus",
+    "profile_photo": {
+      "path": "assets/botany/catharanthus-roseus.webp",
+      "credit": "Ethan",
+      "source": "https://www.inaturalist.org/photos/221784030",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
+    "family": "夹竹桃科",
+    "genus": "长春花属",
+    "traits": [
+      "叶对生，深绿有光泽，主脉常较浅",
+      "五裂花冠平展，中央常见不同颜色的花眼"
+    ],
+    "habitat": "原产马达加斯加，常见于温暖、日照充足的花坛。",
+    "season": "天气温暖时可持续开花，怕冷地区常在夏秋观赏。",
+    "note": "旧书中的 Vinca rosea 是长春花的旧名。英文 periwinkle 也可指其他植物。",
+    "sources": [
+      {
+        "title": "Catharanthus roseus",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/catharanthus-roseus/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "十八世纪花谱里的马达加斯加长春花",
+        "creator": "威廉·柯蒂斯",
+        "title": "The Botanical Magazine, Vol. VII",
+        "publisher": "Project Gutenberg",
+        "url": "https://www.gutenberg.org/cache/epub/23579/pg23579-images.html",
+        "locator": "第 248 号条目，Vinca rosea",
+        "excerpt": "Vinca Rosea. Madagascar Periwinkle.",
+        "excerpt_language": "en",
+        "our_summary": "这部旧花谱把它记为 Vinca rosea。并读现代园艺档案，可以看到同一种花的学名如何改变。",
+        "scope": "摘录为原书条目标题。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "愿你的日子常有新花。",
+      "en": "May your days keep bringing new flowers.",
+      "source": {
+        "title": "The Botanical Magazine, Vol. VII",
+        "publisher": "Project Gutenberg",
+        "url": "https://www.gutenberg.org/cache/epub/23579/pg23579-images.html"
+      },
+      "locator": "Vinca rosea 条及植物档案",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "english": {
+      "family": "Apocynaceae",
+      "habitat": "Native to Madagascar and widely grown in warm, sunny beds.",
+      "season": "It blooms for a long period in warm weather, commonly in summer and autumn in cooler regions.",
+      "note": "Vinca rosea is an older name for this species. The common name periwinkle also refers to other plants.",
+      "traits": [
+        "Glossy opposite leaves often have a pale midrib",
+        "Five spreading corolla lobes often surround a contrasting eye"
+      ],
+      "culture": [
+        [
+          "Garden history",
+          "The Madagascar periwinkle in an eighteenth-century flower book",
+          "Curtis lists it under Vinca rosea. The historical entry and the modern plant profile show how the scientific name has changed.",
+          "The Botanical Magazine, Vol. VII",
+          "William Curtis"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 35,
+    "key": "hibiscus-syriacus",
+    "zh": "木槿",
+    "en": "Rose of Sharon",
+    "aliases": [
+      "舜华"
+    ],
+    "latin": "Hibiscus syriacus",
+    "profile_photo": {
+      "path": "assets/botany/hibiscus-syriacus.webp",
+      "credit": "Laura Mae",
+      "source": "https://www.inaturalist.org/photos/46043852",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
+    "family": "锦葵科",
+    "genus": "木槿属",
+    "traits": [
+      "落叶灌木，叶缘有齿，叶片常见浅裂",
+      "花多在叶腋，单瓣型常见明显花心及雄蕊柱"
+    ],
+    "habitat": "常见于有日照的庭院、篱边及绿地，能耐一定半阴。",
+    "season": "主要在夏季至初秋开花。",
+    "note": "只看花形时容易和其他木槿属花卉混淆，宜核对叶形和枝条。",
+    "sources": [
+      {
+        "title": "Hibiscus syriacus",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/hibiscus-syriacus/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "诗歌",
+        "theme": "《诗经》里如木槿的容颜",
+        "creator": "《诗经》佚名",
+        "title": "郑风·有女同车",
+        "publisher": "古今图书集成影印本",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/NLC892-411999021002-93841_%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90_%E7%AC%AC3713%E5%86%8A.pdf#page=8",
+        "locator": "扫描第 8 页所录首章首句，「舜」按传统注释作木槿",
+        "excerpt": "有女同车，颜如舜华。",
+        "excerpt_language": "zh-CN",
+        "our_summary": "诗写同车女子的容颜，取舜华作比。传统注释把舜解为木槿，因而这一句也让木槿成为形容容色的古典意象。",
+        "scope": "遵循古注的植物意象，古书通名不按现代品种细分。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "愿你明丽如初。",
+      "en": "May your delicate beauty stay bright.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Hibiscus · Delicate beauty（属级花语）"
+    },
+    "english": {
+      "family": "Malvaceae",
+      "habitat": "Grown in sunny gardens and hedges, with some tolerance of partial shade.",
+      "season": "It flowers mainly from summer into early autumn.",
+      "note": "Its flowers can resemble other hibiscuses. Check leaves and branches as well.",
+      "traits": [
+        "A deciduous shrub with toothed, often shallowly lobed leaves",
+        "Flowers grow in leaf axils. Single forms often show a contrasting centre and staminal column"
+      ],
+      "culture": [
+        [
+          "Poetry",
+          "A face compared to a hibiscus flower",
+          "The poem compares the face of a woman riding in the carriage to shun blossoms, traditionally read as hibiscus.",
+          "郑风·有女同车",
+          "Anonymous, Book of Songs"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 36,
+    "key": "impatiens-balsamina",
+    "zh": "凤仙花",
+    "en": "Garden balsam",
+    "aliases": [
+      "指甲花",
+      "指甲草"
+    ],
+    "latin": "Impatiens balsamina",
+    "profile_photo": {
+      "path": "assets/botany/impatiens-balsamina.webp",
+      "credit": "Michael Meiring",
+      "source": "https://www.inaturalist.org/photos/108503669",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 377
+    },
+    "family": "凤仙花科",
+    "genus": "凤仙花属",
+    "traits": [
+      "叶片狭长，边缘有锯齿",
+      "花着生于叶腋，花形左右对称，常见粉、白、红等色"
+    ],
+    "habitat": "常栽在温暖、湿润而排水良好的花坛。",
+    "season": "夏季至秋季开花。",
+    "note": "凤仙花可结合花在叶腋的位置和细长的锯齿叶辨识。",
+    "sources": [
+      {
+        "title": "Impatiens balsamina",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/impatiens-balsamina/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "旧时用凤仙染指甲",
+        "creator": "屈大均",
+        "title": "广东新语",
+        "publisher": "维基文库",
+        "url": "https://zh.wikisource.org/wiki/廣東新語/卷27",
+        "locator": "卷二十七，凤仙条",
+        "excerpt": "婦女以花及莖葉包染指甲，亦稱指甲草。",
+        "excerpt_language": "zh-CN",
+        "our_summary": "屈大均记录了用凤仙的花和茎叶给指甲染色的旧俗，也解释了「指甲草」这个俗名。",
+        "scope": "记的是旧俗。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "别碰我，我有自己的性子。",
+      "en": "Touch me not, says the balsam.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Balsam, Red · Touch me not"
+    },
+    "english": {
+      "family": "Balsaminaceae",
+      "habitat": "Grown in warm beds with moist, well-drained soil.",
+      "season": "It flowers from summer into autumn.",
+      "note": "Check for axillary flowers and narrow toothed leaves.",
+      "traits": [
+        "Narrow leaves have toothed edges",
+        "Flowers sit in the leaf axils, with bilateral symmetry and pink, white or red forms"
+      ],
+      "culture": [
+        [
+          "History of use",
+          "Garden balsam as a nail dye",
+          "Qu Dajun describes an old custom of staining fingernails with garden balsam, explaining one of the plant’s folk names.",
+          "广东新语",
+          "Qu Dajun"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 37,
+    "key": "jacaranda-mimosifolia",
+    "zh": "蓝花楹",
+    "en": "Blue jacaranda",
+    "aliases": [],
+    "latin": "Jacaranda mimosifolia",
+    "profile_photo": {
+      "path": "assets/botany/jacaranda-mimosifolia.webp",
+      "credit": "lunarjade",
+      "source": "https://www.inaturalist.org/photos/471313398",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 357
+    },
+    "family": "紫葳科",
+    "genus": "蓝花楹属",
+    "traits": [
+      "叶多为细密的二回羽状复叶",
+      "蓝紫色管状花成大簇着生于枝端"
+    ],
+    "habitat": "原产南美洲部分地区，常作为暖地的行道树和庭院树。",
+    "season": "多在当地春末至夏初形成集中花期。",
+    "note": "开花时可用蓝紫色花簇和细碎复叶一起核对。",
+    "sources": [
+      {
+        "title": "Jacaranda mimosifolia",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/jacaranda-mimosifolia/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "诗歌",
+        "theme": "比勒陀利亚的蓝花楹花季",
+        "creator": "悉尼·里奇菲尔德",
+        "title": "In Jacaranda Time",
+        "publisher": "New Contree（转引）",
+        "url": "https://newcontree.org.za/index.php/nc/article/download/34/34#page=1",
+        "locator": "1929 年作品，见论文第 60 页所引开头",
+        "excerpt": "Jacaranda Blue,\nFresh with morning dew.",
+        "excerpt_language": "en",
+        "our_summary": "里奇菲尔德写给比勒陀利亚的作品从晨露与蓝花楹的颜色写起。花季也成了城市生活可以辨认的一段时节。",
+        "scope": "这里引用论文所载的开头两行。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "愿你记得满树紫蓝的季节。",
+      "en": "May you remember the season of blue blossoms.",
+      "source": {
+        "title": "In Jacaranda Time",
+        "publisher": "New Contree（转引）",
+        "url": "https://newcontree.org.za/index.php/nc/article/download/34/34#page=1"
+      },
+      "locator": "In Jacaranda Time 开篇",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "english": {
+      "family": "Bignoniaceae",
+      "habitat": "Native to parts of South America, it is grown as a street and garden tree in warm climates.",
+      "season": "The main display is often in local late spring or early summer.",
+      "note": "Identify it by combining the blue-violet clusters with the finely divided leaves.",
+      "traits": [
+        "Finely divided compound leaves have a fernlike appearance",
+        "Blue-violet tubular flowers grow in large terminal clusters"
+      ],
+      "culture": [
+        [
+          "Poetry",
+          "Jacaranda season in Pretoria",
+          "Richfield opens this work dedicated to Pretoria with the colour of the tree and the morning dew, tying flowering to the life of the city.",
+          "In Jacaranda Time",
+          "Sydney Richfield"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 38,
+    "key": "lagerstroemia-indica",
+    "zh": "紫薇",
+    "en": "Crape myrtle",
+    "aliases": [
+      "百日红"
+    ],
+    "latin": "Lagerstroemia indica",
+    "profile_photo": {
+      "path": "assets/botany/lagerstroemia-indica.webp",
+      "credit": "no rights reserved",
+      "source": "https://www.inaturalist.org/photos/528987090",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "width": 500,
+      "height": 375
+    },
+    "family": "千屈菜科",
+    "genus": "紫薇属",
+    "traits": [
+      "树皮常光滑并呈片状剥落",
+      "花瓣边缘皱曲，粉、红或紫色小花密集成圆锥花序"
+    ],
+    "habitat": "常作向阳庭院和道路绿化的小乔木或灌木。",
+    "season": "花多在夏季至初秋开放。",
+    "note": "园艺上存在同属杂交种，照片只见花时可保留属级判断。",
+    "sources": [
+      {
+        "title": "Lagerstroemia indica",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/lagerstroemia-indica/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "唐诗",
+        "theme": "不占春风的紫薇",
+        "creator": "杜牧",
+        "title": "紫薇花",
+        "publisher": "维基文库 · 广群芳谱",
+        "url": "https://zh.wikisource.org/wiki/廣羣芳譜/卷038",
+        "locator": "卷三十八所录《紫薇花》前两句",
+        "excerpt": "晓迎秋露一枝新，不占园中最上春。",
+        "excerpt_language": "zh-CN",
+        "our_summary": "杜牧从秋露中一枝新花写起，把紫薇放在园中最盛的春光之外。晚一些开放，也有晚开的好处。",
+        "scope": "古人的花名保留其园林语境。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "不争春，也能自在开。",
+      "en": "There is time to bloom beyond spring.",
+      "source": {
+        "title": "紫薇花",
+        "publisher": "维基文库 · 广群芳谱",
+        "url": "https://zh.wikisource.org/wiki/廣羣芳譜/卷038"
+      },
+      "locator": "杜牧《紫薇花》",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "english": {
+      "family": "Lythraceae",
+      "habitat": "A small tree or shrub commonly planted in sunny gardens and streets.",
+      "season": "Generally flowers from summer through early autumn.",
+      "note": "Garden hybrids occur. A photo of the flowers alone may support a genus-level identification.",
+      "traits": [
+        "Smooth bark often flakes in patches",
+        "Crinkled pink, red or purple flowers crowd into large panicles"
+      ],
+      "culture": [
+        [
+          "Tang poetry",
+          "A flower that comes after spring",
+          "Du Mu starts with a fresh branch in autumn dew and gives a late-flowering plant a moment beyond the height of spring.",
+          "紫薇花",
+          "Du Mu"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 39,
+    "key": "lonicera-japonica",
+    "zh": "忍冬（金银花）",
+    "en": "Japanese honeysuckle",
+    "aliases": [
+      "忍冬",
+      "金银花",
+      "金银藤"
+    ],
+    "latin": "Lonicera japonica",
+    "profile_photo": {
+      "path": "assets/botany/lonicera-japonica.webp",
+      "credit": "Gianni Del Bufalo bygdb",
+      "source": "https://www.inaturalist.org/photos/40757047",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 500,
+      "height": 375
+    },
+    "family": "忍冬科",
+    "genus": "忍冬属",
+    "traits": [
+      "茎缠绕，叶对生",
+      "长管形花常成对，初白后黄，可同时看到两种花色"
+    ],
+    "habitat": "常见于林缘、灌丛和篱边，能攀附其他植物。",
+    "season": "通常春末至夏季开花。",
+    "note": "金银花在不同语境里可能泛指近缘植物，本页特指忍冬。",
+    "sources": [
+      {
+        "title": "Lonicera japonica",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/lonicera-japonica/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "金银藤的名字从哪里来",
+        "creator": "李时珍",
+        "title": "本草纲目",
+        "publisher": "维基文库",
+        "url": "https://zh.wikisource.org/wiki/本草綱目/草之七#忍冬",
+        "locator": "忍冬条·释名",
+        "excerpt": "其花長瓣垂須，黃白相半，而藤左纏。",
+        "excerpt_language": "zh-CN",
+        "our_summary": "李时珍用黄白相间的花色和缠绕的藤来解释金银藤等别名。对照同一枝上的花色，还能看到两个花期阶段。",
+        "scope": "摘录为旧书的释名和形态描述。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "愿这份情意真挚而长久。",
+      "en": "May this devotion be generous and enduring.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Honeysuckle · Generous and devoted affection"
+    },
+    "english": {
+      "family": "Caprifoliaceae",
+      "habitat": "It climbs through shrubs, hedges and woodland edges.",
+      "season": "It usually flowers from late spring into summer.",
+      "note": "The name honeysuckle covers many plants. This folio is about Lonicera japonica.",
+      "traits": [
+        "Twining stems carry opposite leaves",
+        "Paired tubular flowers age from white to yellow, so both colours may appear together"
+      ],
+      "culture": [
+        [
+          "History of use",
+          "Where the name gold-and-silver vine comes from",
+          "Li Shizhen explains names for honeysuckle through its yellow and white flowers and the direction of the twining stems.",
+          "本草纲目",
+          "Li Shizhen"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 40,
+    "key": "lycoris-radiata",
+    "zh": "石蒜",
+    "en": "Red spider lily",
+    "aliases": [
+      "红花石蒜",
+      "彼岸花"
+    ],
+    "latin": "Lycoris radiata",
+    "profile_photo": {
+      "path": "assets/botany/lycoris-radiata.webp",
+      "credit": "no rights reserved",
+      "source": "https://www.inaturalist.org/photos/602986500",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "width": 500,
+      "height": 375
+    },
+    "family": "石蒜科",
+    "genus": "石蒜属",
+    "traits": [
+      "花葶顶端簇生红花，花被片向后翻卷",
+      "雄蕊细长伸出，开花时通常看不见基生叶"
+    ],
+    "habitat": "常见于林缘、坡地和花园的半阴环境。",
+    "season": "多在夏末至秋季抽花葶。",
+    "note": "本页指红花石蒜，多种同属植物也有花叶错时的性状。",
+    "sources": [
+      {
+        "title": "Lycoris radiata",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/lycoris-radiata/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "旧本草里花叶错时的观察",
+        "creator": "李时珍（古籍转录）",
+        "title": "本草纲目·石蒜",
+        "publisher": "识典古籍 · 古今图书集成",
+        "url": "https://www.shidianguji.com/zh/book/GJTS20/chapter/1lp7rgldee4he",
+        "locator": "石蒜条，节录本草所记花叶时序",
+        "excerpt": "開花後乃生葉，葉花不相見。",
+        "excerpt_language": "zh-CN",
+        "our_summary": "古籍把开花和长叶分开记录，「叶花不相见」来自可直接观察的季节现象。",
+        "scope": "用的是古籍形态记述。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "纵隔一季，也有重逢。",
+      "en": "Even a season apart can end in reunion.",
+      "source": {
+        "title": "本草纲目·石蒜",
+        "publisher": "识典古籍 · 古今图书集成",
+        "url": "https://www.shidianguji.com/zh/book/GJTS20/chapter/1lp7rgldee4he"
+      },
+      "locator": "石蒜条的花叶时序",
+      "editorial": true,
+      "note": {
+        "zh": "这句花语是本页编者据所列材料写的题句。",
+        "en": "This flower meaning is an editorial line inspired by the cited reading."
+      }
+    },
+    "english": {
+      "family": "Amaryllidaceae",
+      "habitat": "It grows at woodland edges, on slopes, and in partially shaded gardens.",
+      "season": "Flower stalks usually emerge from late summer into autumn.",
+      "note": "This folio covers red spider lily. Several relatives also produce flowers and leaves at different times.",
+      "traits": [
+        "A bare stalk carries a cluster of red flowers with recurved tepals",
+        "Long stamens extend beyond the flowers, which usually appear without basal leaves"
+      ],
+      "culture": [
+        [
+          "History of use",
+          "An old observation about flowers and leaves",
+          "The historical source notes that leaves grow after flowering. The separate timing of flowers and leaves is a visible botanical observation.",
+          "本草纲目·石蒜",
+          "Li Shizhen (quoted in a later compilation)"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 41,
+    "key": "mirabilis-jalapa",
+    "zh": "紫茉莉",
+    "en": "Four o'clock flower",
+    "aliases": [
+      "夜饭花"
+    ],
+    "latin": "Mirabilis jalapa",
+    "profile_photo": {
+      "path": "assets/botany/mirabilis-jalapa.webp",
+      "credit": "Giovanni Brivio",
+      "source": "https://www.inaturalist.org/photos/601589431",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 375,
+      "height": 500
+    },
+    "family": "紫茉莉科",
+    "genus": "紫茉莉属",
+    "traits": [
+      "叶对生，片形多宽卵形而叶尖较尖",
+      "漏斗形花可呈黄、白、粉等色，也有杂色"
+    ],
+    "habitat": "常栽在有光照的庭院和花坛，温暖地区可多年生。",
+    "season": "夏秋开花，常在傍晚或较弱光线时开放。",
+    "note": "名字带茉莉，分类上属于紫茉莉科。",
+    "sources": [
+      {
+        "title": "Mirabilis jalapa",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/mirabilis-jalapa/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "用物史",
+        "theme": "种植日记里的一朵晚花",
+        "creator": "托马斯·杰斐逊",
+        "title": "Garden Book",
+        "publisher": "Thomas Jefferson Foundation · Monticello",
+        "url": "https://www.monticello.org/encyclopedia/four-oclock",
+        "locator": "园艺档案 Four O’Clock 引 1767 年 7 月记录",
+        "excerpt": "Mirabilis just opened, very clever.",
+        "excerpt_language": "en",
+        "our_summary": "蒙蒂塞洛的档案保存了这则短短的开花记录。作者记下花刚刚开放的时刻，把一朵寻常的庭院花留在了日记里。",
+        "scope": "档案页面明确关联 Four O’Clock。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "有些心意，到傍晚才开口。",
+      "en": "Some thoughts only open at dusk.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Marvel of Peru · Timidity"
+    },
+    "english": {
+      "family": "Nyctaginaceae",
+      "habitat": "Grown in bright gardens and beds, and perennial in mild climates.",
+      "season": "It flowers in summer and autumn, often opening in the evening or under low light.",
+      "note": "Despite its Chinese name, it belongs to the four-o’clock family.",
+      "traits": [
+        "Opposite leaves are often broadly oval with pointed tips",
+        "Funnel-shaped blooms may be yellow, white, pink or patterned"
+      ],
+      "culture": [
+        [
+          "Garden history",
+          "An evening flower in a garden diary",
+          "The Monticello archive preserves this brief note on a flower opening. A moment in an ordinary garden becomes a dated observation.",
+          "Garden Book",
+          "Thomas Jefferson"
+        ]
+      ]
+    }
+  },
+  {
+    "class_id": null,
+    "order": 42,
+    "key": "tropaeolum-majus",
+    "zh": "旱金莲",
+    "en": "Garden nasturtium",
+    "aliases": [
+      "金莲花（园艺俗名）"
+    ],
+    "latin": "Tropaeolum majus",
+    "profile_photo": {
+      "path": "assets/botany/tropaeolum-majus.webp",
+      "credit": "Murray NZ",
+      "source": "https://www.inaturalist.org/photos/27101374",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "width": 499,
+      "height": 500
+    },
+    "family": "旱金莲科",
+    "genus": "旱金莲属",
+    "traits": [
+      "叶近圆形，叶柄接近叶片中央，叶脉向外放射",
+      "花有细长的距，常见橙、黄或红色"
+    ],
+    "habitat": "原产南美洲，在日照充足且排水良好的花园常见。",
+    "season": "常在生长季开花，持续时间受气候和播种期影响。",
+    "note": "可结合盾状叶和花后方明显的距来辨认。",
+    "sources": [
+      {
+        "title": "Tropaeolum majus",
+        "publisher": "北卡罗来纳州立大学推广服务",
+        "url": "https://plants.ces.ncsu.edu/plants/tropaeolum-majus/"
+      }
+    ],
+    "culture": [
+      {
+        "kind": "散文",
+        "theme": "从五月一直开到霜降的花园",
+        "creator": "伊丽莎白·冯·阿尼姆",
+        "title": "Elizabeth and Her German Garden",
+        "publisher": "Cornell University 扫描本",
+        "url": "https://pi.math.cornell.edu/~hatcher/Other/elizabeth.pdf#page=107",
+        "locator": "印刷第 106 页，规划花园的段落",
+        "excerpt": "I want it to be a succession of glories from May till the frosts",
+        "excerpt_language": "en",
+        "our_summary": "作者希望花园从五月到落霜一重接一重地开花。她在这段后半句把旱金莲和万寿菊列作自己想要多种的花。",
+        "scope": "原文使用园艺通名 nasturtiums。",
+        "checked_on": "2026-12-06"
+      }
+    ],
+    "flower_language": {
+      "zh": "把热烈的心意献给故乡。",
+      "en": "A bright tribute to the place you call home.",
+      "source": {
+        "title": "Kate Greenaway · Language of Flowers (1884)",
+        "publisher": "Biodiversity Heritage Library",
+        "url": "https://www.biodiversitylibrary.org/item/269449"
+      },
+      "locator": "Nasturtium · Patriotism"
+    },
+    "english": {
+      "family": "Tropaeolaceae",
+      "habitat": "Native to South America and often grown in sunny, well-drained gardens.",
+      "season": "It blooms through the growing season, with timing shaped by climate and sowing.",
+      "note": "Check the shield-shaped leaves and the distinct spur behind the flower.",
+      "traits": [
+        "Nearly round leaves have a stalk attached near the centre and radiating veins",
+        "Orange, yellow or red flowers have a long, slender spur"
+      ],
+      "culture": [
+        [
+          "Garden writing",
+          "A garden to last until frost",
+          "In the same sentence, the narrator singles out nasturtiums and marigolds for a garden planned to keep flowering until frost.",
+          "Elizabeth and Her German Garden",
+          "Elizabeth von Arnim"
         ]
       ]
     }

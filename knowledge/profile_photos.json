@@ -267,5 +267,113 @@
     "source": "https://www.inaturalist.org/photos/749820140",
     "taxon": "Wisteria sinensis",
     "width": 500
+  },
+  "cosmos-bipinnatus": {
+    "credit": "Seth G. Breeding",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/15825331",
+    "source": "https://www.inaturalist.org/photos/23657659",
+    "taxon": "Cosmos bipinnatus",
+    "width": 375
+  },
+  "zinnia-elegans": {
+    "credit": "Ricard Busquets Reverte",
+    "height": 333,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/145390048",
+    "source": "https://www.inaturalist.org/photos/249715219",
+    "taxon": "Zinnia elegans",
+    "width": 500
+  },
+  "antirrhinum-majus": {
+    "credit": "Jamie O'Neill",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/340288910",
+    "source": "https://www.inaturalist.org/photos/619226915",
+    "taxon": "Antirrhinum majus",
+    "width": 500
+  },
+  "catharanthus-roseus": {
+    "credit": "Ethan",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/130414995",
+    "source": "https://www.inaturalist.org/photos/221784030",
+    "taxon": "Catharanthus roseus",
+    "width": 375
+  },
+  "hibiscus-syriacus": {
+    "credit": "Laura Mae",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/29499688",
+    "source": "https://www.inaturalist.org/photos/46043852",
+    "taxon": "Hibiscus syriacus",
+    "width": 500
+  },
+  "impatiens-balsamina": {
+    "credit": "Michael Meiring",
+    "height": 377,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/67194740",
+    "source": "https://www.inaturalist.org/photos/108503669",
+    "taxon": "Impatiens balsamina",
+    "width": 500
+  },
+  "jacaranda-mimosifolia": {
+    "credit": "lunarjade",
+    "height": 357,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/262348246",
+    "source": "https://www.inaturalist.org/photos/471313398",
+    "taxon": "Jacaranda mimosifolia",
+    "width": 500
+  },
+  "lagerstroemia-indica": {
+    "credit": "no rights reserved",
+    "height": 375,
+    "license": "cc0",
+    "observation": "https://www.inaturalist.org/observations/293914972",
+    "source": "https://www.inaturalist.org/photos/528987090",
+    "taxon": "Lagerstroemia indica",
+    "width": 500
+  },
+  "lonicera-japonica": {
+    "credit": "Gianni Del Bufalo bygdb",
+    "height": 375,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/26257574",
+    "source": "https://www.inaturalist.org/photos/40757047",
+    "taxon": "Lonicera japonica",
+    "width": 500
+  },
+  "lycoris-radiata": {
+    "credit": "no rights reserved",
+    "height": 375,
+    "license": "cc0",
+    "observation": "https://www.inaturalist.org/observations/332279448",
+    "source": "https://www.inaturalist.org/photos/602986500",
+    "taxon": "Lycoris radiata",
+    "width": 500
+  },
+  "mirabilis-jalapa": {
+    "credit": "Giovanni Brivio",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/331600317",
+    "source": "https://www.inaturalist.org/photos/601589431",
+    "taxon": "Mirabilis jalapa",
+    "width": 375
+  },
+  "tropaeolum-majus": {
+    "credit": "Murray NZ",
+    "height": 500,
+    "license": "cc-by",
+    "observation": "https://www.inaturalist.org/observations/17766363",
+    "source": "https://www.inaturalist.org/photos/27101374",
+    "taxon": "Tropaeolum majus",
+    "width": 499
   }
 }

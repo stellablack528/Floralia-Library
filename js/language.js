@@ -23,6 +23,7 @@ FF.language = (() => {
 })();
 
 FF.recognition = (() => {
-  const keys = new Set(FF.browserInference.enabled ? FF.browserInference.categories : window.FF_LOCAL_MODEL?.classKeys || []);
+  const bloomKeys = FF.browserInference.enabled ? FF.browserInference.categories : window.FF_LOCAL_MODEL?.classKeys || [];
+  const keys = new Set([...bloomKeys, ...(window.FF_LOCAL_MODEL?.referenceKeys || [])]);
   return { supports: key => keys.has(key), count: keys.size };
 })();

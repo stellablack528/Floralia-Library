@@ -1,7 +1,7 @@
-/* FP32 ONNX inference on the device, enabled explicitly on the loopback preview. */
+/* FP32 ONNX inference on the device. */
 FF.browserInference = (() => {
   const enabled = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)
-    && new URLSearchParams(location.search).get("inference") === "browser";
+    && (window.FF_LOCAL_MODEL?.browserOnnx || new URLSearchParams(location.search).get("inference") === "browser");
   const modelName = "Floralia Bloom 25 · ONNX";
   const maxBytes = 10 * 1024 * 1024;
   const coefficientScale = 2 ** 22;
