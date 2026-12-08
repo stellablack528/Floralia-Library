@@ -16,7 +16,22 @@ DEFAULT_DB = ROOT / "data" / "knowledge" / "floralia.sqlite3"
 KNOWLEDGE_DIR = ROOT / "knowledge"
 SCHEMA = Path(__file__).with_name("knowledge_schema.sql")
 TRANSLATION_SCHEMA = Path(__file__).with_name("evidence_translations.sql")
-SCHEMA_VERSION = 3
+UNIFIED_SCHEMA = Path(__file__).with_name("unified_knowledge.sql")
+SCHEMA_VERSION = 4
+PROVENANCE_TYPES = {"original_quote", "editorial_summary"}
+
+
+class EvidenceCitationError(ValueError):
+    pass
+
+
+def validate_evidence_citation(record: dict) -> None:
+    if not (record.get("title") or "").strip():
+        raise EvidenceCitationError("通过审核需要填写来源作品名。")
+    if type(record.get("page_number")) is not int or record["page_number"] < 1:
+        raise EvidenceCitationError("通过审核需要明确的 PDF 页码。")
+    if record.get("provenance_type") not in PROVENANCE_TYPES:
+        raise EvidenceCitationError("通过审核需要标明原典原文或项目整理。")
 
 # SQL identifiers only come from these definitions. Values are bound separately.
 # Primary keys stay stable when records are edited.
@@ -27,10 +42,11 @@ EDITABLE = {
     ),
     "sources": ("source_id", "url title publisher"),
     "cultural_entries": (
-        "entry_id", "class_key source_id kind theme creator locator summary scope checked_on",
+        "entry_id", "class_key source_id kind theme creator locator summary scope checked_on excerpt "
+        "excerpt_language citation_title citation_publisher provenance_type location_verified folio_position translation_json",
     ),
     "documents": ("document_id", "original_name local_path title author publication_year source_url"),
-    "document_evidence": ("evidence_id", "class_key parse_id page_number topic excerpt content origin review_status"),
+    "document_evidence": ("evidence_id", "class_key parse_id page_number topic excerpt content origin review_status provenance_type"),
 }
 
 
@@ -58,8 +74,11 @@ def initialize(path: Path = DEFAULT_DB) -> None:
             version = 2
         if version == 2:
             expand_flower_classes(db)
-        elif version != SCHEMA_VERSION:
-            raise ValueError(f"当前数据库版本 {version}，需要版本 {SCHEMA_VERSION}")
+        if db.execute("PRAGMA user_version").fetchone()[0] == 3:
+            upgrade_unified_schema(db)
+        current = db.execute("PRAGMA user_version").fetchone()[0]
+        if current != SCHEMA_VERSION:
+            raise ValueError(f"当前数据库版本 {current}，需要版本 {SCHEMA_VERSION}")
 
 
 def expand_flower_classes(db: sqlite3.Connection) -> None:
@@ -67,7 +86,7 @@ def expand_flower_classes(db: sqlite3.Connection) -> None:
     try:
         with db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION:
+            if db.execute("PRAGMA user_version").fetchone()[0] != 2:
                 return
             db.execute("""CREATE TABLE flower_classes_next (
                 class_key TEXT PRIMARY KEY,
@@ -83,6 +102,26 @@ def expand_flower_classes(db: sqlite3.Connection) -> None:
             if db.execute("PRAGMA foreign_key_check").fetchone():
                 raise ValueError("花卉类别迁移后发现无效的数据库关联")
             db.execute("PRAGMA user_version = 3")
+    finally:
+        db.execute("PRAGMA foreign_keys = ON")
+
+
+def upgrade_unified_schema(db: sqlite3.Connection) -> None:
+    db.execute("PRAGMA foreign_keys = OFF")
+    try:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("PRAGMA user_version").fetchone()[0] != 3:
+                return
+            statement = ""
+            for line in UNIFIED_SCHEMA.read_text(encoding="utf-8").splitlines(keepends=True):
+                statement += line
+                if sqlite3.complete_statement(statement):
+                    db.execute(statement)
+                    statement = ""
+            if db.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("知识库迁移发现无效的数据库关联")
+            db.execute("PRAGMA user_version = 4")
     finally:
         db.execute("PRAGMA foreign_keys = ON")
 
@@ -113,6 +152,8 @@ class KnowledgeStore:
             allowed.add("sha256")
         if not values or values.keys() - allowed:
             raise ValueError(f"无法添加这些字段到 {table}")
+        if table == "document_evidence" and values.get("review_status") == "approved":
+            self.validate_approval(values)
         columns = ", ".join(values)
         placeholders = ", ".join("?" for _ in values)
         cursor = self.db.execute(
@@ -128,8 +169,14 @@ class KnowledgeStore:
         key, fields = EDITABLE[table]
         if not values or values.keys() - set(fields.split()):
             raise ValueError(f"无法修改 {table} 的这些字段")
-        if table == "document_evidence" and values.keys() - {"review_status"}:
-            values.setdefault("review_status", "pending")
+        if table == "document_evidence":
+            if values.get("review_status") == "approved":
+                existing = self.get(table, record_id)
+                if not existing:
+                    return False
+                self.validate_approval({**existing, **values})
+            elif values.keys() - {"review_status"}:
+                values.setdefault("review_status", "pending")
         assignments = ", ".join(f"{field} = ?" for field in values)
         return self.db.execute(
             f"UPDATE {table} SET {assignments} WHERE {key} = ?", (*values.values(), record_id)
@@ -138,6 +185,11 @@ class KnowledgeStore:
     def delete(self, table: str, record_id: int | str) -> bool:
         key, _ = EDITABLE[table]
         return self.db.execute(f"DELETE FROM {table} WHERE {key} = ?", (record_id,)).rowcount == 1
+
+    def validate_approval(self, evidence: dict) -> None:
+        row = self.db.execute("""SELECT d.title FROM document_parses p JOIN documents d USING (document_id)
+                                 WHERE p.parse_id = ?""", (evidence.get("parse_id"),)).fetchone()
+        validate_evidence_citation({**evidence, "title": row["title"] if row else None})
 
     def set_botanical_sources(self, class_key: str, source_ids: list[int]) -> None:
         if self.get("botanical_profiles", class_key) is None:
@@ -175,14 +227,15 @@ class KnowledgeStore:
                    WHERE b.class_key = ? ORDER BY s.source_id""", (class_key,)
             )
         flower["culture"] = self.rows(
-            """SELECT e.*, s.url, s.title, s.publisher
+            """SELECT e.*, s.url, coalesce(e.citation_title, s.title) AS title,
+                      coalesce(e.citation_publisher, s.publisher) AS publisher
                FROM cultural_entries e JOIN sources s USING (source_id)
-               WHERE e.class_key = ? ORDER BY e.entry_id""", (class_key,)
+               WHERE e.class_key = ? ORDER BY e.folio_position IS NULL, e.folio_position, e.entry_id""", (class_key,)
         )
         flower["document_evidence"] = self.source_evidence(class_key)
         return flower
 
-    def source_evidence(self, class_key: str, review_status: str = "verified") -> list[dict]:
+    def source_evidence(self, class_key: str, review_status: str = "approved") -> list[dict]:
         return self.rows(
             """SELECT e.*, d.document_id, d.original_name, d.title, d.author,
                       d.publication_year, d.source_url,
@@ -193,7 +246,7 @@ class KnowledgeStore:
                LEFT JOIN evidence_translations t ON t.evidence_id = e.evidence_id AND t.source_excerpt = e.excerpt
                WHERE e.class_key = ? AND e.origin = 'source_statement'
                  AND (e.review_status = ? OR
-                      (? = 'translations' AND t.status = 'pending' AND e.review_status IN ('pending', 'verified')))
+                      (? = 'translations' AND t.status = 'pending' AND e.review_status IN ('pending', 'approved')))
                ORDER BY e.evidence_id""", (review_status, review_status, class_key, review_status, review_status)
         )
 
@@ -203,7 +256,7 @@ class KnowledgeStore:
                FROM document_evidence e LEFT JOIN evidence_translations t
                    ON t.evidence_id = e.evidence_id AND t.source_excerpt = e.excerpt
                WHERE e.evidence_id = ? AND e.class_key = ? AND e.origin = 'source_statement'
-                 AND e.review_status IN ('pending', 'verified')""", (evidence_id, class_key)
+                 AND e.review_status IN ('pending', 'approved')""", (evidence_id, class_key)
         )), None)
 
     def save_translation_draft(self, evidence_id, excerpt, translation, model_id):
@@ -250,7 +303,8 @@ class KnowledgeStore:
         if not self.db.in_transaction:
             self.db.execute("BEGIN IMMEDIATE")
         existing = self.rows("SELECT class_id, class_key FROM flower_classes ORDER BY class_id")
-        if [(row["class_id"], row["class_key"]) for row in existing] != expected[:len(existing)]:
+        model_rows = existing[:len(expected)]
+        if [(row["class_id"], row["class_key"]) for row in model_rows] != expected[:len(model_rows)]:
             raise ValueError("数据库的类别映射与初始化数据不一致")
         pending = classes[len(existing):]
         if not pending:
@@ -273,7 +327,7 @@ class KnowledgeStore:
                VALUES (:class_id, :key, :name_zh, :name_en, :scientific_name, :scientific_name_note)""",
             pending,
         )
-        pending_keys = {row["key"] for row in pending}
+        pending_keys = [row["key"] for row in pending]
         for class_key in pending_keys:
             profile = profiles[class_key]
             values = {key: profile[key] for key in EDITABLE["botanical_profiles"][1].split() if key != "traits_json"}
@@ -346,7 +400,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Floralia SQLite 知识库")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("init", help="创建数据库并首次导入现有知识库")
+    commands.add_parser("init", help="创建或升级统一知识库")
     commands.add_parser("flowers", help="列出所有花卉类别").add_argument("--query", default="")
     commands.add_parser("flower", help="读取已关联的书页内容").add_argument("class_key")
     commands.add_parser("documents", help="列出已入库文献").add_argument("--query", default="")
@@ -354,11 +408,15 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.command == "init":
-            initialize(args.db)
+            from migrate_unified_db import DEFAULT_PREVIEW, migrate
+
+            preview = (DEFAULT_PREVIEW if args.db.resolve() == DEFAULT_DB.resolve() and DEFAULT_PREVIEW.is_file()
+                       else None)
+            result = {"database": str(args.db.resolve()), **migrate(args.db, preview=preview)}
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return
         with open_store(args.db) as store:
-            if args.command == "init":
-                result = {"database": str(args.db.resolve()), "seeded": store.seed(), "flower_count": len(store.list_flowers())}
-            elif args.command == "flowers":
+            if args.command == "flowers":
                 result = store.list_flowers(args.query)
             elif args.command == "flower":
                 result = store.flower(args.class_key)

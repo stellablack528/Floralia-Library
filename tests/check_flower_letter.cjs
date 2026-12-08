@@ -7,10 +7,12 @@ const base = process.argv[2] || "http://127.0.0.1:8518";
 const field = process.argv[3] || "data/raw/floralia-p1";
 const lily = "assets/samples/lily-of-the-valley/photo.jpg";
 const cosmos = path.join(field, "photos/cosmos/755541335.jpg");
+const closeCosmos = path.join(field, "photos/cosmos/754718379.jpg");
 const fern = path.join(field, "photos/fern/769253734.jpg");
 
 async function upload(page, file, deep = false) {
   await page.goto(`${base}/#/identify`);
+  await page.locator("#guest-btn, #file-input, #rechoose").first().waitFor({state: "attached"});
   if (await page.locator("#guest-btn").isVisible()) await page.locator("#guest-btn").click();
   if (await page.locator("#rechoose").isVisible()) await page.locator("#rechoose").click();
   await page.locator("#file-input").setInputFiles(file);
@@ -39,7 +41,16 @@ async function downloadLetter(page, button, slug) {
 async function main() {
   const browser = await chromium.launch({channel: process.env.FLORALIA_BROWSER_CHANNEL || "msedge"});
   try {
+    const manifest = JSON.parse(await fs.readFile("data/bioclip_gallery/manifest.json", "utf8"));
     const page = await browser.newPage();
+    const health = await (await page.request.get(`${base}/api/health`)).json();
+    assert.equal(health.ok, true);
+    assert.equal(health.data.indexed_species_count, manifest.species.length);
+    assert.match(health.data.index_digest, /^[a-f0-9]{64}$/);
+    assert.equal(health.data.modules.bioclip_multimodal, true);
+    const missing = await page.request.get(`${base}/api/missing`);
+    assert.equal(missing.status(), 404);
+    assert.deepEqual(await missing.json(), {ok: false, data: null, error: {code: 404, message: "Not Found"}});
     const posts = [];
     const errors = [];
     page.on("request", request => {
@@ -48,6 +59,7 @@ async function main() {
     page.on("pageerror", error => errors.push(error.message));
     await upload(page, lily);
     assert.deepEqual(posts, []);
+    assert.ok((await page.locator(".engine-status").textContent()).includes(String(health.data.scope_count)));
     assert.match(await page.locator("#result-area .demo-note").last().textContent(), /ONNX/);
     await downloadLetter(page, page.locator("[data-letter-key='lily-of-the-valley']"), "lily-of-the-valley");
 
@@ -67,10 +79,15 @@ async function main() {
     await upload(page, fern);
     assert.deepEqual(posts.splice(0), ["/api/bioclip"]);
     const refusal = page.locator("[data-reference-rejected]");
-    assert.match(await refusal.textContent(), /37/);
+    assert.ok((await refusal.textContent()).includes(String(health.data.scope_count)));
     assert.equal(await page.locator("#result-area [data-letter-key]").count(), 0);
 
-    const manifest = JSON.parse(await fs.readFile("data/bioclip_gallery/manifest.json", "utf8"));
+    await upload(page, closeCosmos);
+    assert.deepEqual(posts.splice(0), ["/api/bioclip"]);
+    await page.locator("[data-reference-ambiguous]").waitFor({state: "visible"});
+    assert.equal(await page.locator(".reference-match[open] [data-reference-traits]").count(), 2);
+    assert.equal(await page.locator("#result-area [data-letter-key]").count(), 0);
+
     const linked = await page.evaluate(() => FF.data.flowers.map(f => [f.key, f.latin,
       f.culture.some(r => r.excerpt) || !!f.published_excerpts?.some(r => r.excerpt)]));
     const cards = new Map(linked.map(([key, latin, hasExcerpt]) => [key, {latin, hasExcerpt}]));
@@ -94,8 +111,14 @@ async function main() {
     await upload(fallback, lily);
     await python;
     assert.equal(await fallback.locator("[data-letter-key='lily-of-the-valley']").isVisible(), true);
+
+    const offline = await browser.newPage();
+    await offline.route("**/api/health", route => route.abort());
+    await upload(offline, lily);
+    assert.match(await offline.locator(".engine-status").textContent(), /Bloom 25/);
+    assert.equal(await offline.locator("#deep-gallery").count(), 0);
     assert.deepEqual(errors, []);
-    console.log("ONNX priority, automatic and opt-in BioCLIP, refusal, 12 folios and PNG download verified.");
+    console.log("Health, offline Bloom, BioCLIP routing, rejection, ambiguous pair, folios and PNG verified.");
   } finally {
     await browser.close();
   }

@@ -358,20 +358,26 @@ python src/build_bioclip_index.py
 python src/serve_floralia.py --port 8513
 ```
 
-打开 [本机识花台](http://127.0.0.1:8513/#/identify) 后，服务会检查本机 ONNX 资源。资源齐备时由浏览器先计算 Bloom 25，失败时可由本机 Python 服务处理。当 Bloom 首选低于 `0.85` 或勾选「深度图库检索」时，浏览器会把照片交给同一台电脑上的 BioCLIP 服务。最高相似度低于 `0.55` 时显示「暂未确认物种」和形态参考。两个门槛是试用参数，可通过 `--bloom-route-min`、`--bioclip-min-score` 调整。
+打开 [本机识花台](http://127.0.0.1:8513/#/identify) 后，网页通过 `GET /api/health` 探测本机服务。接口返回 `status`、索引 SHA-256、物种和参考图数量、生效阈值、CPU 线程数，以及 BioCLIP、Grad-CAM、浏览器 ONNX 和本机翻译服务的可用状态。主页服务离线时，静态页面可用已准备的本地 ONNX 资源运行 Bloom 25，静态页面未安装模型时可试用铃兰实测回放。
+
+识别门槛在 [config/routing.json](config/routing.json) 配置，启动时读取。`bloom_route_min` 低分或用户主动勾选会触发本机图库检索。`T_abs` 是图库最低确认分，`T_margin` 是达到确认分时前两名的最小分差。分差不足会并排提示两种花的辨识特征。可使用 `--routing` 指定另一份配置。
+
+BioCLIP 将标准视图和中心放大视图批量编码，平均后重新做 L2 归一化。候选分数为 `0.75 × 参考图最大余弦相似度 + 0.25 × 物种文本原型余弦相似度`，供图库核对。早期图像索引仍可读取，重跑建库命令后即可启用文本原型。JSON 接口统一使用 `ok`、`data`、`error` 三个字段。成功的参考图片请求返回图片数据，失败仍返回 JSON。
 
 从候选打开「查看书页」，可以核对原文和出处。点「生成今日花笺」浏览预览，再点「下载 PNG」。花笺在浏览器合成，沿用本次上传的照片或书页配图。
 
-用一张已随仓库提供的图片测 CPU 耗时。命令会先预热，再分别计时读取并编码照片、向量检索与排序。
+用一张已随仓库提供的图片测双尺度 CPU 耗时。Windows/Linux x86-64 的本机环境用 OpenVINO FP32 加速查询图像编码，OpenVINO 无法初始化时会使用 PyTorch FP32。计时前会完成模型加载、编译和预热。命令输出实际后端，分别计时解码加编码、向量检索加排序。默认查询中位数超过 500 ms 会返回非零退出码。[OpenVINO CPU 线程说明](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/cpu-device/performance-hint-and-thread-scheduling.html)
 
 ```powershell
 python src/benchmark_bioclip_index.py data/bioclip_gallery/cosmos-bipinnatus/23657659.jpg --repeats 20
 ```
 
+本机用 P1 波斯菊实拍图测了 20 次。4 个 CPU 线程、40 张参考图、OpenVINO FP32 下，查询中位数为 249.2 ms，P95 为 266.7 ms。在线路径还有 HTTP 和页面渲染开销。
+
 ### P1 · 文献摘录与实拍对照
 
 1. **验收公开摘录。** 在静态预览打开[雪滴花书页](http://127.0.0.1:8512/#/library/snowdrop)，滑到「文献摘录」。核对 Jane Loudon 的原文和中文整理，点「查看原文」定位到 PDF 第 20 页。该书页同时保留植物档案、花语和文学条目。
-2. **更新公开摘录。** 在本机审核后，按知识库说明传入 SQLite 路径和本次要公开的全部摘录 ID。导出只读数据库，生成可提交的 `knowledge/published_excerpts.json` 和 `js/data.js`。重新运行 `python src/sync_web_cards.py` 可用已提交的快照重建网页。刷新静态预览就能看到更新。[发布命令与撤回方式](docs/knowledge.md#发布已审核的文献摘录)
+2. **发布书页。** 在本机书页打开「审核文献摘录」，核对并通过后点击「发布更新到书页」。也可以运行 `python src/sync_web_cards.py`。发布程序从统一的 SQLite 主库生成 `js/data.js`，校验识别类别对应的书页，并列出定位待核对的旧资料。刷新网页即可查看新内容。[合流与发布说明](docs/knowledge.md#发布已审核的文献摘录)
 3. **查看或复跑实拍验收。** 报告包含修订后的 147 张样本、分组与逐类结果。85 张旧类实拍上，Bloom 25 首选正确 75 张，Bloom 30 为 72 张。具备本机 `locked-v2.json`、图片及权重时，可按报告命令重跑。公开源码提供评估代码和汇总报告。[P1 实拍验收报告](docs/field-evaluation.md)
 
 ---

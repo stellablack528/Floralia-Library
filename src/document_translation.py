@@ -25,6 +25,21 @@ class TranslationError(RuntimeError):
     pass
 
 
+def translation_available(port=DEFAULT_PORT):
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=0.35)
+    try:
+        connection.request("GET", "/v1/models")
+        response = connection.getresponse()
+        if response.status != 200:
+            return False
+        models = json.loads(response.read(32768)).get("data", [])
+        return any(isinstance(model, dict) and model.get("id") == MODEL for model in models)
+    except (OSError, http.client.HTTPException, ValueError, TypeError, AttributeError):
+        return False
+    finally:
+        connection.close()
+
+
 def translate(excerpt, port=DEFAULT_PORT):
     if not excerpt.strip() or len(excerpt) > MAX_EXCERPT:
         raise TranslationError(f"请选择不超过 {MAX_EXCERPT} 字符的原文摘录。")

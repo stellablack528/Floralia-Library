@@ -8,23 +8,30 @@ import json
 import logging
 import mimetypes
 import sqlite3
+from contextlib import contextmanager
+from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, unquote, urlsplit
 
+import torch
+
 from bioclip_gallery import DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, DEFAULT_INDEX, REFERENCE_PATH, ReferenceGallery
 from document_import import MAX_PDF_BYTES, DocumentImports, ImportBusy
-from document_translation import DEFAULT_PORT, MAX_TRANSLATION, MODEL as TRANSLATION_MODEL, TranslationError, translate
-from flower_catalog import catalog
+from document_translation import DEFAULT_PORT, MAX_TRANSLATION, MODEL as TRANSLATION_MODEL, TranslationError
+from document_translation import translate, translation_available
 from floralia_model import MAX_UPLOAD_BYTES, ROOT, InvalidPhoto, grad_cam, identify, load_model, model_identity
-from knowledge_store import DEFAULT_DB, initialize, open_store
+from knowledge_store import DEFAULT_DB, EvidenceCitationError, open_store
+from migrate_unified_db import DEFAULT_PREVIEW, migrate
+from sync_web_cards import CatalogValidationError, publish
 
 
 MARKER = "<!-- floralia-local-model -->"
 EVIDENCE_PATH = "/api/evidence/"
 IMPORT_PATH = "/api/document-imports"
 BIOCLIP_PATH = "/api/bioclip"
+PUBLISH_PATH = "/api/admin/publish"
 BROWSER_MODELS = ROOT / "models/browser-trial"
 BROWSER_ASSETS = {
     "bloom25.json": "application/json",
@@ -33,8 +40,41 @@ BROWSER_ASSETS = {
     "runtime/dist/ort-wasm-simd-threaded.mjs": "text/javascript",
     "runtime/dist/ort-wasm-simd-threaded.wasm": "application/wasm",
 }
-DEFAULT_REFERENCE_MIN = 0.55
-DEFAULT_BLOOM_ROUTE_MIN = 0.85
+DEFAULT_ROUTING = ROOT / "config/routing.json"
+CPU_THREADS = 4
+INFERENCE_LOCK = Lock()
+
+
+class InferenceBusy(RuntimeError):
+    pass
+
+
+@contextmanager
+def inference_slot():
+    if not INFERENCE_LOCK.acquire(timeout=4):
+        raise InferenceBusy("本机识花正在处理其他照片，请稍后重试。")
+    try:
+        yield
+    finally:
+        INFERENCE_LOCK.release()
+
+
+def load_routing(path, overrides=None):
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))
+    keys = {"bloom_route_min", "T_abs", "T_margin"}
+    if not isinstance(raw, dict) or raw.keys() != keys:
+        raise ValueError("routing.json must contain bloom_route_min, T_abs and T_margin.")
+    thresholds = {**raw, **(overrides or {})}
+    if any(type(score) not in (int, float) or not 0 <= score <= 1 for score in thresholds.values()):
+        raise ValueError("Routing thresholds must be finite numbers between 0 and 1.")
+    return thresholds
+
+
+def reference_decision(candidates, routing):
+    rejected = not candidates or candidates[0]["score"] < routing["T_abs"]
+    margin = candidates[0]["score"] - candidates[1]["score"] if len(candidates) >= 2 else None
+    return {"reference_rejected": rejected, "score_margin": margin,
+            "ambiguous_pair": not rejected and margin is not None and margin < routing["T_margin"]}
 
 
 def png_data_uri(image):
@@ -48,47 +88,91 @@ def evidence_version(record):
 
 
 def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_port=DEFAULT_PORT,
-                gallery=None, gallery_unavailable=False, reference_min=DEFAULT_REFERENCE_MIN,
-                bloom_route_min=DEFAULT_BLOOM_ROUTE_MIN):
+                gallery=None, gallery_unavailable=False, routing=None, catalog_index=None):
+    routing = load_routing(DEFAULT_ROUTING) if routing is None else routing
     index = (web / "index.html").read_text(encoding="utf-8")
     if index.count(MARKER) != 1:
         raise ValueError("Local model configuration marker is missing from index.html.")
     model_id, model_name = model_identity(classes)
     config = {"name": model_name, "maxBytes": MAX_UPLOAD_BYTES, "classKeys": [flower["key"] for flower in classes]}
     config["referenceGallery"] = gallery is not None or gallery_unavailable
-    config["bloomRouteMin"] = bloom_route_min
     config["browserOnnx"] = all((BROWSER_MODELS / name).is_file() for name in BROWSER_ASSETS)
     config["referenceKeys"] = sorted({row["page_slug"] for row in gallery.rows if row.get("page_slug")}) if gallery else []
     scope_size = len(set(config["classKeys"][:25] if config["browserOnnx"] else config["classKeys"])
                      | set(config["referenceKeys"]))
     page = index.replace(MARKER, f"<script>window.FF_LOCAL_MODEL = {json.dumps(config)};</script>").encode("utf-8")
-    lock = Lock()
     translation_lock = Lock()
+    publish_lock = Lock()
     imports = DocumentImports(knowledge_db)
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     allowed_origins = {f"http://{host}" for host in allowed_hosts}
-    flower_keys = {flower["key"] for flower in catalog()}
+    with open_store(knowledge_db) as store:
+        flower_keys = {row["class_key"] for row in store.rows("SELECT class_key FROM folio_details")}
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, code, body, content_type):
+            self.response_started = True
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
-            self.wfile.write(body)
+            if self.command != "HEAD":
+                self.wfile.write(body)
 
         def json_reply(self, code, value):
-            self.reply(code, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+            if code < 400:
+                response = {"ok": True, "data": value, "error": None}
+            else:
+                message = value.get("error") or HTTPStatus(code).phrase
+                response = {"ok": False, "data": None, "error": {"code": code, "message": message}}
+            self.reply(code, json.dumps(response, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+        def api_request(self):
+            path = unquote(getattr(self, "path", "")).partition("?")[0]
+            return path == "/api" or path.startswith("/api/")
+
+        def send_error(self, code, message=None, explain=None):
+            if self.api_request():
+                self.json_reply(code, {"error": message})
+            else:
+                super().send_error(code, message, explain)
+
+        def dispatch(self, handler):
+            self.response_started = False
+            try:
+                handler()
+            except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                return
+            except Exception:
+                logging.exception("Local request failed")
+                if not self.response_started:
+                    self.send_error(500)
+
+        def get_health(self):
+            self.json_reply(200, {
+                "status": "ok" if gallery else "degraded",
+                "scope_count": scope_size,
+                "index_digest": gallery.digest if gallery else None,
+                "indexed_species_count": len(gallery.groups) if gallery else 0,
+                "indexed_reference_count": len(gallery.rows) if gallery else 0,
+                "bioclip_query_backend": gallery.encoder.query_backend if gallery else None,
+                "routing": routing,
+                "cpu_threads": torch.get_num_threads(),
+                "modules": {"grad_cam": model is not None, "browser_onnx": config["browserOnnx"],
+                            "bioclip": gallery is not None,
+                            "bioclip_multimodal": gallery is not None and gallery.text_vectors is not None,
+                            "translation": translation_available(translation_port)},
+            })
 
         def reference_result(self, raw):
             if gallery is None:
                 return {"reference_unavailable": True}
-            candidates = gallery.match(raw)
-            return {"reference_candidates": candidates, "reference_min_score": reference_min,
-                    "reference_rejected": not candidates or candidates[0]["score"] < reference_min,
-                    "scope_count": scope_size}
+            with inference_slot():
+                candidates = gallery.match(raw)
+            return {"reference_candidates": candidates, "reference_min_score": routing["T_abs"],
+                    "scope_count": scope_size, **reference_decision(candidates, routing)}
 
         def import_pdf(self, query):
             options = parse_qs(query)
@@ -157,8 +241,10 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if class_key not in flower_keys:
                 self.json_reply(404, {"error": "找不到这页花卉资料。"})
                 return
-            status = parse_qs(query, keep_blank_values=True).get("status", ["verified"])
-            if status not in (["verified"], ["pending"], ["translations"]):
+            status = parse_qs(query, keep_blank_values=True).get("status", ["approved"])
+            if status == ["verified"]:
+                status = ["approved"]
+            if status not in (["approved"], ["pending"], ["translations"]):
                 self.json_reply(400, {"error": "请选择有效的审核状态。"})
                 return
             try:
@@ -166,7 +252,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 if knowledge_db.is_file():
                     with open_store(knowledge_db) as store:
                         records = store.source_evidence(class_key, status[0])
-                if status != ["verified"]:
+                if status != ["approved"]:
                     records = [{**record, "version": evidence_version(record)} for record in records]
             except (sqlite3.Error, ValueError):
                 logging.exception("Could not read the knowledge database")
@@ -207,7 +293,11 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if payload is None:
                 return
             record_id, decision, version = (payload.get(key) for key in ("evidence_id", "decision", "version"))
-            if decision not in ("verified", "rejected") or not isinstance(version, str) or len(version) != 64:
+            if decision == "verified":
+                decision = "approved"
+            title = payload.get("title", "")
+            if (decision not in ("approved", "rejected") or not isinstance(version, str) or len(version) != 64
+                    or not isinstance(title, str) or len(title.strip()) > 300):
                 self.json_reply(400, {"error": "审核请求格式有误。"})
                 return
 
@@ -219,7 +309,12 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                                      if record["evidence_id"] == record_id), None)
                     updated = matching is not None and evidence_version(matching) == version
                     if updated:
+                        if decision == "approved" and not (matching["title"] or "").strip() and title.strip():
+                            store.update("documents", matching["document_id"], title=title.strip())
                         store.update("document_evidence", record_id, review_status=decision)
+            except EvidenceCitationError as exc:
+                self.json_reply(422, {"error": str(exc)})
+                return
             except (sqlite3.Error, ValueError):
                 logging.exception("Could not save the evidence review")
                 self.json_reply(503, {"error": "暂时无法保存审核结果。"})
@@ -228,6 +323,22 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 self.json_reply(409, {"error": "这条摘录已更新，请重新读取后核对。"})
                 return
             self.json_reply(200, {"evidence_id": record_id, "review_status": decision})
+
+        def publish_catalog(self):
+            if self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
+                self.json_reply(403, {"error": "请从本机审核页面发起发布。"})
+                return
+            try:
+                with publish_lock:
+                    result = publish(knowledge_db, web / "js/data.js", catalog_index, assets_root=web)
+            except CatalogValidationError as exc:
+                self.json_reply(422, {"error": str(exc)})
+                return
+            except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+                logging.exception("Could not publish the SQLite catalog")
+                self.json_reply(503, {"error": "暂时无法发布书页，请检查本机知识库和索引。"})
+                return
+            self.json_reply(200, result)
 
         def translate_evidence(self, class_key):
             payload = self.evidence_request(class_key)
@@ -295,6 +406,9 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             self.json_reply(200, {"status": decision})
 
         def do_GET(self):
+            self.dispatch(self.get)
+
+        def get(self):
             if self.headers.get("Host") not in allowed_hosts:
                 self.json_reply(403, {"error": "识别服务仅限本机访问。"})
                 return
@@ -305,6 +419,9 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 return
             if path == "/api/model":
                 self.json_reply(200, {"model_id": model_id, "model_name": model_name, "class_count": len(classes)})
+                return
+            if path == "/api/health":
+                self.get_health()
                 return
             if path.startswith("/models/browser-trial/"):
                 name = path.removeprefix("/models/browser-trial/")
@@ -350,16 +467,22 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             self.reply(200, local.read_bytes(), kind)
 
         def do_POST(self):
+            self.dispatch(self.post)
+
+        def post(self):
             route = urlsplit(self.path)
             evidence_path = unquote(route.path)
             import_path = evidence_path == IMPORT_PATH or evidence_path.startswith(IMPORT_PATH + "/")
-            if (route.path not in {"/api/identify", "/api/grad-cam", BIOCLIP_PATH}
+            if (route.path not in {"/api/identify", "/api/grad-cam", BIOCLIP_PATH, PUBLISH_PATH}
                     and not evidence_path.startswith(EVIDENCE_PATH) and not import_path):
                 self.send_error(404)
                 return
             origin = self.headers.get("Origin")
             if self.headers.get("Host") not in allowed_hosts or (origin and origin not in allowed_origins):
                 self.json_reply(403, {"error": "识别服务仅限本机访问。"})
+                return
+            if route.path == PUBLISH_PATH:
+                self.publish_catalog()
                 return
             if import_path:
                 if origin != f"http://{self.headers.get('Host')}":
@@ -408,7 +531,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 if reference_only:
                     result = self.reference_result(raw)
                 else:
-                    with lock:
+                    with inference_slot():
                         if class_id is None:
                             result = identify(raw, model, classes)
                         else:
@@ -422,10 +545,13 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             except InvalidPhoto as exc:
                 self.json_reply(400, {"error": str(exc)})
                 return
+            except InferenceBusy as exc:
+                self.json_reply(429, {"error": str(exc)})
+                return
             except RuntimeError:
                 logging.exception("Local model request failed for %s", route.path)
                 if reference_only:
-                    self.json_reply(503, {"reference_unavailable": True})
+                    self.json_reply(503, {"error": "本机 BioCLIP 图库暂不可用。"})
                     return
                 message = "本次热力图生成失败，请重试。" if class_id is not None else "本次识别失败，请重试。"
                 self.json_reply(500, {"error": message})
@@ -434,10 +560,13 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 if not reference_only:
                     raise
                 logging.exception("BioCLIP reference matching unavailable")
-                self.json_reply(503, {"reference_unavailable": True})
+                self.json_reply(503, {"error": "本机 BioCLIP 图库暂不可用。"})
                 return
             if reference_only:
-                self.json_reply(503 if result.get("reference_unavailable") else 200, result)
+                if result.get("reference_unavailable"):
+                    self.json_reply(503, {"error": "本机 BioCLIP 图库暂不可用。"})
+                else:
+                    self.json_reply(200, result)
                 return
             if class_id is None and parse_qs(route.query).get("bloom_only") != ["1"] and (gallery or gallery_unavailable):
                 try:
@@ -459,20 +588,27 @@ def main():
     parser.add_argument("--bioclip-gallery", type=Path, default=DEFAULT_GALLERY)
     parser.add_argument("--bioclip-index", "--bioclip-cache", type=Path, help="BioCLIP JSON index metadata")
     parser.add_argument("--bioclip-encoder", type=Path, default=DEFAULT_ENCODER)
-    parser.add_argument("--bioclip-min-score", type=float, default=DEFAULT_REFERENCE_MIN)
-    parser.add_argument("--bloom-route-min", type=float, default=DEFAULT_BLOOM_ROUTE_MIN)
+    parser.add_argument("--routing", type=Path, default=DEFAULT_ROUTING)
+    parser.add_argument("--bioclip-min-score", type=float)
+    parser.add_argument("--bloom-route-min", type=float)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("端口应在 1 到 65535 之间。")
     if not 1 <= args.translation_port <= 65535 or args.translation_port == args.port:
         parser.error("翻译服务需要独立的有效端口。")
-    if not (0 <= args.bioclip_min_score <= 1 and 0 <= args.bloom_route_min <= 1):
-        parser.error("识花门槛应在 0 到 1 之间。")
+    try:
+        overrides = {key: value for key, value in {"T_abs": args.bioclip_min_score,
+                                                   "bloom_route_min": args.bloom_route_min}.items() if value is not None}
+        routing = load_routing(args.routing, overrides)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    torch.set_num_threads(CPU_THREADS)
+    torch.set_num_interop_threads(1)
     web = ROOT / "web" if (ROOT / "web/index.html").is_file() else ROOT
     model, classes = load_model(args.checkpoint)
-    initialize(args.knowledge_db)
-    with open_store(args.knowledge_db) as store:
-        store.seed()
+    preview = (DEFAULT_PREVIEW if args.knowledge_db.resolve() == DEFAULT_DB.resolve() and DEFAULT_PREVIEW.is_file()
+               else None)
+    migrate(args.knowledge_db, web / "js/data.js", preview)
     gallery = None
     gallery_unavailable = False
     index = args.bioclip_index or (DEFAULT_INDEX if DEFAULT_INDEX.is_file() else DEFAULT_CACHE)
@@ -481,14 +617,16 @@ def main():
     if args.bioclip_index or index.is_file():
         try:
             gallery = ReferenceGallery(args.bioclip_gallery, index, args.bioclip_encoder)
+            gallery.prepare()
             print(f"BioCLIP index loaded: {len(gallery.rows)} reference photos", flush=True)
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as exc:
             logging.warning("BioCLIP index unavailable at startup: %s", exc)
+            gallery = None
             gallery_unavailable = True
     with ThreadingHTTPServer(("127.0.0.1", args.port),
                              handler_for(web, model, classes, args.port, args.knowledge_db,
-                                         args.translation_port, gallery, gallery_unavailable, args.bioclip_min_score,
-                                         args.bloom_route_min)) as server:
+                                         args.translation_port, gallery, gallery_unavailable, routing,
+                                         index if index.suffix == ".json" else None)) as server:
         print(f"{model_identity(classes)[1]} · http://127.0.0.1:{args.port}/", flush=True)
         server.serve_forever()
 

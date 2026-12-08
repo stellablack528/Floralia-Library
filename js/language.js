@@ -23,7 +23,10 @@ FF.language = (() => {
 })();
 
 FF.recognition = (() => {
-  const bloomKeys = FF.browserInference.enabled ? FF.browserInference.categories : window.FF_LOCAL_MODEL?.classKeys || [];
-  const keys = new Set([...bloomKeys, ...(window.FF_LOCAL_MODEL?.referenceKeys || [])]);
-  return { supports: key => keys.has(key), count: keys.size };
+  function keys() {
+    const local = FF.localService.model;
+    const bloom = FF.browserInference.enabled ? FF.browserInference.categories : local?.classKeys || [];
+    return new Set([...bloom, ...(local?.referenceGallery ? local.referenceKeys : [])]);
+  }
+  return {supports: key => keys().has(key), get count() { return keys().size; }};
 })();

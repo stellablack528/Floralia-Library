@@ -211,6 +211,7 @@ a { color: var(--forest); }
 .reference-photos figcaption { margin-top: .25rem; color: var(--muted); text-align: center; font-size: .78rem; }
 .deep-gallery-option { display: block; margin-top: .8rem; color: var(--forest); }
 .deep-gallery-option input { accent-color: var(--forest); }
+.engine-status { margin: .65rem 0 0; color: var(--muted); font-size: .85rem; }
 .bloom-alternatives { margin-top: .75rem; }
 .bloom-alternatives summary { color: var(--forest); cursor: pointer; }
 .letter-result { margin-top: .8rem; }

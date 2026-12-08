@@ -12,31 +12,32 @@
 | `knowledge/extra_folios.json` | 独立书页的花名、别名、植物档案和文化出处，以书页代号索引。 |
 | `knowledge/folio_english.json` | 英文植物档案和对应的阅读摘要。 |
 | `knowledge/flower_language.json` | 每种花的一句中英花语、出处位置和必要的名称或品种说明。 |
-| `knowledge/profile_photos.json` | 30 张实拍图的学名、摄影者、原图、许可证及尺寸。 |
-| `src/sync_web_cards.py` | 按已裁定的类别生成网页数据，同时核对中英文记录、出处位置和链接。 |
+| `knowledge/profile_photos.json` | 42 张实拍图的学名、摄影者、原图、许可证及尺寸。 |
+| `data/knowledge/floralia.sqlite3` | 书页、文化条目、文献摘录和审核状态的主库。 |
+| `js/data.js` | SQLite 导出的静态网页书页数据。 |
+| `src/sync_web_cards.py` | 从主库生成网页数据，校验双语条目、引文和识别书页。 |
 
 在项目根目录运行 `python src/sync_web_cards.py` 即可更新书页数据。资料馆支持按花名、学名、作品名和文化关键词搜索。花卉类别保留数据集的原始含义，书页明确标注“代表植物”。例如番红花页展示 *Crocus vernus*，文化栏把剑桥大学的香料史明确关联到同属的 *C. sativus*。文学及民俗摘要注明作品或传统的语境。
 
-扩展资料馆时，在 `extra_folios.json` 和 `folio_english.json` 增加同一书页代号的内容。已纳入模型的代号在 `src/flower_catalog.py` 指定。识别范围由本机已加载的模型确定。SQLite 文献摘录和审核覆盖 30 个类别，可在使用 25 类权重时为新增书页登记文献。
+现有知识 JSON 用于首次建库和保留原始整理记录。合流后，书页编辑和文献审核写入 SQLite，静态站读取发布后的 `js/data.js`。已纳入 Bloom 的类别编号由 `src/flower_catalog.py` 指定。42 张书页都能在本机登记和审核文献。
 
 ## 植物档案照片
 
 每页配一张该页代表植物的开花实拍。按原图记录核对学名、摄影者和照片本身的授权，书页图注直接链接到原图页及对应的许可证。iNaturalist 照片的观测链接也保留在来源清单中，用于追溯植物识别记录。[iNaturalist 照片授权说明](https://help.inaturalist.org/en/support/solutions/articles/151000169918) · [Wikimedia Commons 春番红花原图](https://commons.wikimedia.org/wiki/File:Crocus_vernus.jpg)
 
-`assets/botany/` 存放缩放并转换成 WebP 的网页副本。这些照片按各图标示的许可证分发。带 `NC` 的图片仅可非商业使用，带 `SA` 的缩放副本沿用原图许可证。项目代码的 MIT 许可证与照片授权分别适用。更换配图时同时更新来源清单和同代号的 WebP，再执行 `python src/sync_web_cards.py`。
+`assets/botany/` 存放缩放并转换成 WebP 的网页副本。这些照片按各图标示的许可证分发。带 `NC` 的图片仅可非商业使用，带 `SA` 的缩放副本沿用原图许可证。项目代码的 MIT 许可证与照片授权分别适用。更换配图时同时更新主库中的署名和许可字段及同代号的 WebP，再执行 `python src/sync_web_cards.py`。
 
 ## 发布已审核的文献摘录
 
-在本机书页完成原文审核后，从本机数据库明确选择这一版要公开的全部摘录 ID。以下以本机库里的雪滴花记录为例。每个库的摘录 ID 独立分配，可从本机审核记录或数据库查询核对 ID。
+在本机版打开任意书页的「审核文献摘录」，核对来源作品、PDF 页码和原文后通过审核，再点击「发布更新到书页」。界面显示书页、文化记录及已发布摘录数量。刷新即可查看最新版。命令行执行相同的发布流程。
 
 ```powershell
-python src/sync_web_cards.py --evidence-db data/knowledge/floralia.sqlite3 --publish-evidence 1
 python src/sync_web_cards.py
 ```
 
-第一条命令以只读方式访问 SQLite，生成 `knowledge/published_excerpts.json` 和 `js/data.js`。需要发布多条时，在 `--publish-evidence` 后列出要保留的全部 ID。程序校验书页、原文、整理、作者、作品、PDF 页码和公开 HTTPS 链接。原文摘录必须已经通过审核，译文独立通过审核后才会一并导出。第二条命令从已提交的快照重建网页，适合没有 SQLite 原始库的公开源码。公开书页的「文献摘录」会显示出处；PDF 链接会定位到对应的文件页。
+程序只读主库。文献中的摘录达到 `approved` 才会发布，译文单独审核。新通过的摘录必须具有来源作品名、确定的 PDF 页码和出处类型。旧文化记录中待核对的定位会逐条打印警告。Bloom 25 或 BioCLIP 缺少对应书页时，发布失败并保留上一版文件。首次建库使用现有书页和已公开的历史摘录作为迁移资料。已合流的主库直接使用已有数据。
 
-撤回单条时，重新导出其余准备公开的 ID。`--clear-evidence` 可清空全部公开摘录。已部署的页面会在新生成的数据发布后更新。导出会保留已有双语档案和文学记录。引文的公开范围及来源许可仍由策展时核对。
+需要撤回摘录时，将其在主库的审核状态改为待审或退回，然后重新发布。已部署的静态站会在部署新版 `js/data.js` 后更新。
 
 ## 资料收录裁定
 

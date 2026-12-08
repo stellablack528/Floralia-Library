@@ -6,14 +6,12 @@ FF.views.documentImport = (function () {
   const endpoint = "/api/document-imports";
 
   async function request(url, options) {
-    const response = await fetch(url, options);
-    const data = await response.json();
-    if (!response.ok) throw new Error(t(data.error || "本机服务暂时无法处理请求。", "The local service could not complete the request."));
-    return data;
+    try { return await FF.localService.request(url, options); }
+    catch (error) { throw new Error(t(error.message, "The local service could not complete the request.")); }
   }
 
   function render() {
-    if (!window.FF_LOCAL_MODEL) {
+    if (!FF.localService.model) {
       location.replace("#/library");
       return;
     }
@@ -67,7 +65,7 @@ FF.views.documentImport = (function () {
     const status = document.getElementById("save-status");
     const book = document.getElementById("import-book");
     save.elements.flower.add(new Option(t("选择花卉", "Select a flower"), ""));
-    for (const entry of FF.data.flowers.filter(flower => flower.class_id !== null)) {
+    for (const entry of FF.data.flowers) {
       save.elements.flower.add(new Option(t(entry.zh, entry.en), entry.key));
     }
     let job;

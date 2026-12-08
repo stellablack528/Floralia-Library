@@ -18,4 +18,4 @@
 python src/build_bioclip_index.py --evaluation-manifest data/raw/floralia-p1/locked-v2.json
 ```
 
-索引写入本机 `models/bioclip/`。`index.json` 记录编码器校验值、矩阵文件名与 SHA-256，以及按矩阵行顺序排列的照片元数据。带摘要的 `.npz` 文件只存 `vectors`，每行对应一张参考照片，数据为 L2 归一化后的 512 维 `float32` 特征。更新后重启本机识花服务，使它加载同一批索引文件。每张照片的许可见图库清单。[参考图库清单](manifest.json)
+索引写入本机 `models/bioclip/`。`index.json` 记录编码器校验值、矩阵文件名与 SHA-256、按矩阵行排列的照片元数据，以及文本原型对应的 `text_species` 顺序。带摘要的 `.npz` 文件保存逐图的 `vectors` 与逐物种的 `text_vectors`，两者都是 L2 归一化后的 512 维 `float32` 特征。文本提示词同时用拉丁学名和 `en_name`。重新建库后重启本机服务。每张照片的许可见图库清单。[参考图库清单](manifest.json)

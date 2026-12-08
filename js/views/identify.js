@@ -7,10 +7,7 @@ window.FF = window.FF || {};
 FF.views = FF.views || {};
 
 FF.views.identify = (function () {
-  const browserModel = FF.browserInference.enabled ? FF.browserInference : null;
-  const localModel = window.FF_LOCAL_MODEL;
-  const canUpload = browserModel || localModel;
-  const canSearchGallery = localModel?.referenceGallery;
+  let browserModel, localModel, canUpload, canSearchGallery;
   const {text: t} = FF.language;
   const flowerName = flower => t(`${flower.zh} · ${flower.en}`, flower.en);
   let requestVersion = 0;
@@ -28,6 +25,11 @@ FF.views.identify = (function () {
   }
 
   function shell() {
+    const health = FF.localService.health;
+    const status = canSearchGallery ? t(`本机全花谱引擎已连接（${health.scope_count} 种）`, `Local flower engine connected (${health.scope_count} flowers)`)
+      : localModel ? t("本机 Bloom 已连接，参考图库暂不可用", "Local Bloom connected · reference gallery unavailable")
+      : browserModel ? t("本机服务未连接 · 浏览器 Bloom 25", "Local service offline · Browser Bloom 25")
+      : t("本机服务未连接 · 铃兰样例回放", "Local service offline · Recorded lily sample");
     return `
       <div class="page">
         <img class="hero-vine" src="assets/floral-header.webp" alt="">
@@ -35,6 +37,7 @@ FF.views.identify = (function () {
           <div class="page-kicker">${t("FLOWER &amp; FOLIO · 识花台", "FLOWER &amp; FOLIO · IDENTIFY")}</div>
           <h2>${canUpload ? t("从一张花的照片开始", "Identify a flower from a photo") : t("从一张铃兰照片开始", "Explore a lily-of-the-valley photo")}</h2>
           <p class="lede">${canUpload ? t(`拍照或上传照片，查看候选和书页。当前花谱覆盖 ${FF.recognition.count} 种。`, `Take or upload a photo to find candidates and their folios. Current scope: ${FF.recognition.count} flowers.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
+          <p class="engine-status" role="status">${status}</p>
         </div>
         <div class="identify-grid">
           <div class="panel">
@@ -91,22 +94,26 @@ FF.views.identify = (function () {
     return `<section class="reference-panel" aria-labelledby="reference-heading">
       <h4 id="reference-heading">${result.reference_rejected ? t("暂未确认物种", "Species unconfirmed") : t("BioCLIP 参考图库候选", "BioCLIP reference matches")}</h4>
       ${result.reference_rejected ? `<p class="demo-note" data-reference-rejected>${t(`暂未在当前 ${result.scope_count || FF.recognition.count} 种花谱中确认。以下为形态最接近的参考。`, `No confirmed match in the current ${result.scope_count || FF.recognition.count}-flower collection. These are the closest visual references.`)}</p>` : ""}
+      ${result.ambiguous_pair ? `<p class="demo-note" data-reference-ambiguous>${t("前两名形态相近。请对照下方两张参考图和辨识特征。", "The first two candidates are close. Compare both reference photos and their field marks.")}</p>` : ""}
       <p class="cam-caption">${t("按图库内照片相似度排序，请对照花瓣、花蕊和叶片核验。", "Ranked by image similarity within the gallery. Compare the petals, flower centers and leaves.")}</p>
       ${candidates.map((candidate, index) => {
         const name = t(candidate.zh_name, candidate.en_name || candidate.zh_name);
         const folio = candidate.page_slug && FF.data.byKey(candidate.page_slug);
         const source = candidate.ref_source_url;
-        return `<details class="reference-match" data-species="${escapeText(candidate.species_id)}"${index === 0 ? " open" : ""}>
+        const fieldMarks = folio && result.ambiguous_pair && index < 2
+          ? t(folio.traits, folio.english.traits).slice(0, 2).join(" · ") : "";
+        return `<details class="reference-match" data-species="${escapeText(candidate.species_id)}"${index === 0 || (index === 1 && result.ambiguous_pair) ? " open" : ""}>
           <summary><strong>${escapeText(name)}</strong> <i>${escapeText(candidate.scientific_name)}</i>
-            <span class="reference-score">${t("图像相似度", "Image similarity")} ${Number(candidate.score).toFixed(3)}</span></summary>
+            <span class="reference-score">${t("图库匹配分数", "Gallery score")} ${Number(candidate.score).toFixed(3)}</span></summary>
           <div class="reference-photos">
             <figure><img src="${escapeText(uploadSrc)}" alt="${t("你上传的照片", "Your uploaded photo")}"><figcaption>${t("你的照片", "Your photo")}</figcaption></figure>
             <figure><img src="${escapeText(candidate.ref_image_url)}" alt="${escapeText(t(`${name}参考图`, `Reference photo of ${name}`))}"><figcaption>${t("核对对照图", "Reference photo")}</figcaption></figure>
           </div>
+          ${fieldMarks ? `<p class="cam-caption" data-reference-traits>${escapeText(fieldMarks)}</p>` : ""}
           <p class="cam-caption">${escapeText(candidate.ref_credit)} · ${escapeText(candidate.ref_license.toUpperCase())}
             <a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${t("原图出处", "Photo source")}</a></p>
           <p class="cam-caption">${folio ? `<a href="#/library/${encodeURIComponent(folio.key)}">${t("查看书页", "Open folio")}</a>` : t("此花种暂未收录完整书页。", "A full folio is not available for this species yet.")}</p>
-          ${folio && !result.reference_rejected && index === 0 ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(folio.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
+          ${folio && !result.reference_rejected && !result.ambiguous_pair && index === 0 ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(folio.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
         </details>`;
       }).join("")}
     </section>`;
@@ -136,7 +143,7 @@ FF.views.identify = (function () {
       </div>
       ${!result.low_score && (!result.reference_candidates?.length || result.reference_rejected) ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(first.flower.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
       <div class="demo-note" style="margin-top:1rem;">${label}${t(` · 支持 ${result.class_count} 类。`, ` · ${result.class_count} supported categories.`)}${result.low_score ? t(" 第一候选分数较低，请核对候选或换一张照片。", " The leading score is low. Check the candidates or try another photo.") : ""}</div>
-      ${replay ? replayHeatmap() : localModel ? camPanel(ranked) : ""}`;
+      ${replay ? replayHeatmap() : FF.localService.health?.modules.grad_cam ? camPanel(ranked) : ""}`;
     const showFolded = result.reference_candidates?.length && (result.low_score || !result.reference_rejected);
     return `${replay ? `<p class="demo-note">${t("实测结果回放 · 已预先用 Bloom 25 计算", "Recorded result · Computed in advance with Bloom 25")}</p>` : ""}
       ${referencePanel(result, uploadSrc)}
@@ -196,11 +203,9 @@ FF.views.identify = (function () {
         for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
         output.textContent = t(`正在生成「${button.textContent}」的热力图…`, `Generating the heatmap for ${button.textContent}…`);
         try {
-          const response = await fetch(`/api/grad-cam?class_id=${classId}`, {
+          const result = await FF.localService.request(`/api/grad-cam?class_id=${classId}`, {
             method: "POST", headers: { "Content-Type": file.type }, body: file
           });
-          const result = await response.json();
-          if (!response.ok) throw new Error(t(result.error || "热力图生成失败，请重试。", "Could not generate the heatmap. Please retry."));
           if (!active()) return;
           if (result.class_id !== classId || ![result.input_image, result.overlay_image].every(value =>
             typeof value === "string" && value.startsWith("data:image/png;base64,"))) {
@@ -227,7 +232,7 @@ FF.views.identify = (function () {
     for (const button of document.querySelectorAll("[data-letter-key]")) {
       button.addEventListener("click", () => FF.flowerLetter.show(FF.data.byKey(button.dataset.letterKey), {upload}));
     }
-    if (file && localModel) bindCam(file, version);
+    if (file && FF.localService.health?.modules.grad_cam) bindCam(file, version);
   }
 
   function handleFile(file) {
@@ -264,13 +269,8 @@ FF.views.identify = (function () {
     area.innerHTML = analyzingState();
     button.disabled = true;
     try {
-      const post = path => fetch(path, {method: "POST", headers: {"Content-Type": file.type}, body: file});
-      const predictOnService = async () => {
-        const response = await post("/api/identify?bloom_only=1");
-        const result = await response.json();
-        if (!response.ok) throw new Error(t(result.error || "识别失败，请重试。", "Could not identify this photo. Try a clear, single JPG, PNG, or WebP image."));
-        return result;
-      };
+      const post = path => FF.localService.request(path, {method: "POST", headers: {"Content-Type": file.type}, body: file});
+      const predictOnService = () => post("/api/identify?bloom_only=1");
       let result;
       try { result = browserModel ? await browserModel.recognize(file) : await predictOnService(); }
       catch (error) {
@@ -279,13 +279,11 @@ FF.views.identify = (function () {
         result = await predictOnService();
       }
       if (!active()) return;
-      if (canSearchGallery) result.low_score ||= result.candidates[0]?.score < localModel.bloomRouteMin;
+      if (canSearchGallery) result.low_score = result.candidates[0]?.score < localModel.bloomRouteMin;
       if (canSearchGallery && (deep || result.low_score)) {
         area.querySelector(".analyzing p").textContent = t("正在核对参考图库…", "Checking the reference gallery…");
         try {
-          const response = await post("/api/bioclip");
-          if (!response.ok) throw new Error();
-          Object.assign(result, await response.json());
+          Object.assign(result, await post("/api/bioclip"));
         } catch {
           result.reference_unavailable = true;
         }
@@ -296,7 +294,7 @@ FF.views.identify = (function () {
       }
       if (!active()) return;
       area.innerHTML = resultState(ranked, result, false, upload);
-      const references = result.reference_rejected ? [] : (result.reference_candidates || []);
+      const references = result.reference_rejected || result.ambiguous_pair ? [] : (result.reference_candidates || []);
       const first = FF.data.byKey(references[0]?.page_slug) || (!result.low_score ? ranked[0].flower : null);
       if (first) FF.store.addHistory({ key: first.key, zh: first.zh, en: first.en, source: "identify" });
       FF.flowerLetter.remember([...references.map(row => row.page_slug), ...(!result.low_score ? ranked.map(row => row.flower.key) : [])], upload);
@@ -335,6 +333,10 @@ FF.views.identify = (function () {
   }
 
   function render() {
+    browserModel = FF.browserInference.enabled ? FF.browserInference : null;
+    localModel = FF.localService.model;
+    canUpload = browserModel || localModel;
+    canSearchGallery = localModel?.referenceGallery;
     document.getElementById("view").innerHTML = shell();
     if (canUpload) renderUploadArea();
     else renderReplay();

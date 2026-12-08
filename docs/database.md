@@ -1,6 +1,6 @@
 # Floralia SQLite 数据库
 
-数据库文件为 `data/knowledge/floralia.sqlite3`，基础表由 `src/knowledge_schema.sql` 创建。版本 2 增加译文表。版本 3 在事务内升级类别表并核对外键，服务在启动时追加新类别。已有文献、摘录、审核状态、译文和人工修改保留原值。依赖 Python 3.12 自带的 `sqlite3`，新建连接开启外键检查，库启用 WAL。本地运行库放在 Git 忽略目录。建表、导入脚本和原始知识 JSON 可重建初始库，后续录入和修改随本地库保存。表使用 STRICT 模式并校验 JSON 数组。[SQLite 外键](https://sqlite.org/foreignkeys.html) · [STRICT 表](https://sqlite.org/stricttables.html) · [WAL](https://sqlite.org/wal.html)
+数据库文件为 `data/knowledge/floralia.sqlite3`。版本 4 将 42 张双语书页及历史审核库合入主库。已有记录保留，摘录的 `verified` 状态迁移为 `approved`，译文沿用原来的独立审核状态。运行库放在 Git 忽略目录，后续录入和人工修改随本地库保存。依赖 Python 3.12 自带的 `sqlite3`，新建连接开启外键检查，库启用 WAL。[SQLite 外键](https://sqlite.org/foreignkeys.html) · [WAL](https://sqlite.org/wal.html)
 
 ## 表名和关系
 
@@ -8,9 +8,10 @@
 | --- | --- | --- |
 | `flower_classes` | `class_key`，`class_id` 唯一 | 保留 Flower17 的 0–16 和 Bloom 25 的 17–24，追加 Bloom 30 的 25–29。 |
 | `botanical_profiles` | `class_key` | 每类一份代表植物档案，含科属、特征、生境、花期和适用范围。 |
+| `folio_details` | `class_key` | 书页顺序、可空的模型类别号、英文植物档案、配图和花语。 |
 | `sources` | `source_id` | 网页出处登记，URL 唯一。 |
 | `botanical_sources` | `class_key` + `source_id` | 一份植物档案可以引用多个出处。 |
-| `cultural_entries` | `entry_id` | 某类花的文学、绘画或民俗条目，含作者、出处、定位和核对日期。 |
+| `cultural_entries` | `entry_id` | 文化记录、来源定位、原文与整理摘要和英译。没有书页顺序的旧记录留存于库内。 |
 | `documents` | `document_id`，`sha256` 唯一 | 文献原名、路径、题名、作者、出版年和来源 URL。 |
 | `document_parses` | `parse_id` | 一份文献可以多次解析，分别保存时间、MinerU 版本、档位和结果目录。 |
 | `document_pages` | `parse_id` + `page_number` | 一次解析找到的原文页码。由 MinerU 的 `page_idx` 加一得到，可保留跳页。 |
@@ -30,7 +31,7 @@
 
 CRUD 支持表为 `botanical_profiles`、`sources`、`cultural_entries`、`documents` 和 `document_evidence`。Flower17 类别编号由初始化数据固定，解析与页码由导入入口管理。已被档案或文化条目引用的出处受外键保护。代表植物特征写入 `traits_json` 时使用 JSON 字符串数组，读取整张书页时返回 `traits` 数组。
 
-文献登记按原件 SHA-256 去重，同一次解析重复导入返回相同 ID。新一次运行使用独立目录。数据库保存文件位置和页码索引。OCR 提取结果可被录入为 `source_statement`（原文陈述）或 `inference`（推断），两者的审核状态均默认为 `pending`。证据内容修改后默认回到待审状态。书页查询只返回 `verified` 的原文陈述，审核入口仍可查询包括推断在内的全部记录。录入证据需要摘录、整理内容和本次解析中真实存在的页码。
+文献登记按原件 SHA-256 去重，同一次解析重复导入返回相同 ID。录入证据需要摘录、整理内容和本次解析中存在的页码，状态默认 `pending`。证据内容修改后默认回到待审状态。通过审核时校验作品名、页码以及 `original_quote` 或 `editorial_summary` 标识。书页发布只使用 `approved` 的来源材料。
 
 ## Windows 运行方式
 
@@ -43,9 +44,14 @@ CRUD 支持表为 `botanical_profiles`、`sources`、`cultural_entries`、`docum
 .\.venv\Scripts\python.exe src\knowledge_store.py import-mineru "某次解析输出的完整目录"
 ~~~
 
-`init` 导入 30 类及各自的植物档案和文化记录。对现有库只补齐缺少的类别，保留已经产生的编辑。`--db` 支持在子命令前指定其它 SQLite 文件，适合测试。
+`init` 初始化或升级主库。若旧审核库仍位于默认预览路径，初始化时会自动合流。也可以手动指定来源，重复执行会复用已经合流的数据。
 
-本机书页的「审核文献摘录」可查看 SQLite 中已审核和待审核的摘录，核对原文与中文整理并保存决定。审核按打开时读到的证据版本保存，证据若已变更需要重新核对。本机和静态网页的「文学典故与用物史」读取由 `knowledge/` 按收录标准生成的条目。[资料收录裁定](knowledge.md#资料收录裁定)
+~~~powershell
+python src/migrate_unified_db.py --preview-db data/knowledge/p1-p2-preview/review.sqlite3
+python src/sync_web_cards.py
+~~~
+
+本机书页可以保存审核决定并通过 `POST /api/admin/publish` 重新生成网页数据。审核按打开时读到的证据版本保存，证据若已变更需要重新核对。[发布步骤](knowledge.md#发布已审核的文献摘录)
 
 ## 雪滴花样例
 

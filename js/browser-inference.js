@@ -1,7 +1,7 @@
 /* FP32 ONNX inference on the device. */
 FF.browserInference = (() => {
-  const enabled = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)
-    && (window.FF_LOCAL_MODEL?.browserOnnx || new URLSearchParams(location.search).get("inference") === "browser");
+  const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
+  let enabled = loopback && (window.FF_LOCAL_MODEL?.browserOnnx || new URLSearchParams(location.search).get("inference") === "browser");
   const modelName = "Floralia Bloom 25 · ONNX";
   const maxBytes = 10 * 1024 * 1024;
   const coefficientScale = 2 ** 22;
@@ -9,6 +9,16 @@ FF.browserInference = (() => {
     .sort((a, b) => a.class_id - b.class_id).map(flower => flower.key);
   const asset = path => new URL(`models/browser-trial/${path}`, document.baseURI).href;
   let loading;
+
+  async function probe() {
+    if (!loopback || enabled) return;
+    try {
+      const response = await fetch(asset("bloom25.json"), {method: "HEAD", signal: AbortSignal.timeout(1000)});
+      enabled = response.ok && response.headers.get("Content-Type")?.includes("application/json");
+    } catch {
+      enabled = false;
+    }
+  }
 
   async function fetchAsset(path) {
     const response = await fetch(asset(path));
@@ -122,5 +132,5 @@ FF.browserInference = (() => {
     return {model_name: modelName, class_count: classes.length, low_score: candidates[0].score < model.meta.lowScore, candidates};
   }
 
-  return {enabled, modelName, maxBytes, categories, ready, preprocess, logits, recognize};
+  return {get enabled() { return enabled; }, probe, modelName, maxBytes, categories, ready, preprocess, logits, recognize};
 })();

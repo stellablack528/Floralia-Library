@@ -73,5 +73,6 @@ class DocumentImportTest(unittest.TestCase):
                 document, = store.list_documents()
                 self.assertEqual("", document["local_path"])
                 self.assertEqual(1, document["parse_count"])
-                self.assertTrue(store.update("document_evidence", result["evidence_id"], review_status="verified"))
+                store.update("documents", record["document_id"], title="Botany sample")
+                self.assertTrue(store.update("document_evidence", result["evidence_id"], review_status="approved"))
                 self.assertEqual(excerpt, store.source_evidence(class_key)[0]["excerpt"])

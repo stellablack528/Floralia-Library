@@ -70,5 +70,5 @@ window.FF = window.FF || {};
     }
   });
 
-  FF.router.start();
+  Promise.all([FF.localService.probe(), FF.browserInference.probe()]).then(() => FF.router.start());
 })();

@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from bioclip_gallery import DEFAULT_ENCODER, DEFAULT_GALLERY, DEFAULT_INDEX, EMBEDDING_DIM, INDEX_SCHEMA
-from bioclip_gallery import Encoder, gallery_entries, reference_file, reference_row
+from bioclip_gallery import Encoder, gallery_entries, reference_file, reference_row, valid_vectors
 from floralia_model import InvalidPhoto, read_photo
 
 
@@ -48,6 +48,8 @@ def validate(gallery, evaluation_manifests):
     rows = []
     for item, name, credit in gallery_entries(manifest):
         row = reference_row(item, name, credit)
+        if not isinstance(row["en_name"], str) or not row["en_name"].strip():
+            raise ValueError(f"{name}: en_name is required for the BioCLIP prompt.")
         for field in ("source_id", "photographer_id"):
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f"{name}: {field} is required.")
@@ -119,16 +121,18 @@ def build(gallery, index, encoder_dir, rows):
         except InvalidPhoto as exc:
             raise ValueError(f"Could not encode {row['path']}: {exc}") from exc
     matrix = np.stack(vectors).astype(np.float32, copy=False)
-    if matrix.shape != (len(rows), EMBEDDING_DIM):
+    if not valid_vectors(matrix, len(rows)):
         raise ValueError("Expected 512-dimensional BioCLIP ViT-B/16 embeddings.")
+    species = {row["species_id"]: row for row in rows}
+    text_vectors = encoder.encode_species(list(species.values()))
     with io.BytesIO() as buffer:
-        np.savez_compressed(buffer, vectors=matrix)
+        np.savez_compressed(buffer, vectors=matrix, text_vectors=text_vectors)
         blob = buffer.getvalue()
     digest = hashlib.sha256(blob).hexdigest()
     matrix_file = f"{index.stem}-{digest[:16]}.npz"
     metadata = {"schema": INDEX_SCHEMA, "encoder": encoder.fingerprint,
                 "matrix": {"file": matrix_file, "sha256": digest, "shape": list(matrix.shape), "dtype": "float32"},
-                "references": rows}
+                "references": rows, "text_species": list(species)}
     index.parent.mkdir(parents=True, exist_ok=True)
     # Publish the metadata after the immutable matrix so existing metadata remains usable on failure.
     write_atomically(index.with_name(matrix_file), blob)

@@ -178,5 +178,5 @@ class DocumentImports:
                 return {**existing[0], "duplicate": True}
             evidence_id = store.add("document_evidence", class_key=class_key, parse_id=registered["parse_id"],
                                     page_number=job["page"], topic=topic, excerpt=excerpt,
-                                    content=summary or "待补充", origin="source_statement")
+                                    content=summary or "待补充", origin="source_statement", provenance_type="original_quote")
             return {"evidence_id": evidence_id, "review_status": "pending", "duplicate": False}

@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import logging
 import re
 from pathlib import Path
 from threading import Lock
@@ -11,6 +12,7 @@ from zipfile import BadZipFile
 
 import numpy as np
 import torch
+from torch.nn.functional import normalize
 
 from floralia_model import ROOT, read_photo
 
@@ -21,8 +23,10 @@ DEFAULT_CACHE = ROOT / "models/bioclip/gallery.npz"  # Index format used by 82b6
 DEFAULT_ENCODER = ROOT / "models/bioclip/encoder"
 REFERENCE_PATH = "/api/bioclip/reference/"
 SCHEMA = 1
-INDEX_SCHEMA = 1
+INDEX_SCHEMA = 2
 EMBEDDING_DIM = 512
+IMAGE_WEIGHT = 0.75
+CROP_SCALE = 0.8
 SPECIES_FIELDS = ("species_id", "zh_name", "en_name", "scientific_name", "page_slug")
 IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -96,9 +100,9 @@ class Encoder:
         fingerprint.update(config.read_bytes())
         self.fingerprint = fingerprint.hexdigest()
         self.model = None
+        self.query_runtime = None
 
-    def encode(self, raw):
-        photo = read_photo(raw)
+    def load(self):
         if self.model is None:
             import open_clip
 
@@ -107,19 +111,91 @@ class Encoder:
                 precision="fp32", require_pretrained=True,
             )
             self.model.eval()
+
+    @property
+    def query_backend(self):
+        return "openvino-fp32" if self.query_runtime is not None else "pytorch-fp32"
+
+    def prepare_query(self, dual_scale):
+        if self.query_runtime is not None:
+            return
+        self.load()
+        if not dual_scale:
+            return
+        try:
+            import openvino as ov
+
+            size = self.model.visual.image_size
+            height, width = (size, size) if isinstance(size, int) else size
+            shape = [2, 3, height, width]
+            with torch.inference_mode():
+                graph = ov.convert_model(self.model.visual, example_input=torch.zeros(shape), share_weights=False)
+            graph.reshape(shape)
+            compiled = ov.Core().compile_model(graph, "CPU", {
+                "INFERENCE_NUM_THREADS": torch.get_num_threads(), "NUM_STREAMS": 1,
+                "PERFORMANCE_HINT": "LATENCY", "INFERENCE_PRECISION_HINT": "f32",
+            })
+            self.query_runtime = compiled.create_infer_request()
+            self.model = None
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            logging.warning("BioCLIP is using PyTorch FP32 on CPU. OpenVINO initialization: %s", exc)
+
+    def encode(self, raw, *, dual_scale=False):
+        photo = read_photo(raw)
+        accelerated = dual_scale and self.query_runtime is not None
+        if not accelerated:
+            self.load()
+        images = [photo]
+        if dual_scale:
+            # Crop the same central square that CenterCrop would see, at 80% of its side.
+            side = max(1, round(min(photo.size) * CROP_SCALE))
+            left, top = (photo.width - side) // 2, (photo.height - side) // 2
+            images.append(photo.crop((left, top, left + side, top + side)))
+        batch = torch.stack([self.preprocess(image) for image in images])
         with torch.inference_mode():
-            vector = self.model.encode_image(self.preprocess(photo).unsqueeze(0), normalize=True)[0].numpy()
+            if accelerated:
+                features = torch.from_numpy(self.query_runtime.infer([batch.numpy()])[0])
+            else:
+                features = self.model.encode_image(batch)
+            vector = normalize(normalize(features, dim=1).mean(dim=0), dim=0).numpy()
         if not np.isfinite(vector).all() or not np.isclose(np.linalg.norm(vector), 1, atol=1e-4):
-            raise RuntimeError("BioCLIP returned an invalid reference vector.")
+            raise RuntimeError("BioCLIP returned an invalid image vector.")
         return vector
+
+    def encode_species(self, species):
+        import open_clip
+
+        self.load()
+        tokenizer = open_clip.get_tokenizer("ViT-B-16")
+        prompts = []
+        for row in species:
+            latin, common = row["scientific_name"], row["en_name"]
+            prompts.extend((f"a photograph of the flowering plant {latin} ({common}).",
+                            f"a close-up photograph of a {common} flower, {latin}."))
+        with torch.inference_mode():
+            vectors = [self.model.encode_text(tokens, normalize=True) for tokens in tokenizer(prompts).split(32)]
+            result = normalize(torch.cat(vectors).reshape(len(species), 2, EMBEDDING_DIM).mean(dim=1), dim=1).numpy()
+        if not valid_vectors(result, len(species)):
+            raise RuntimeError("BioCLIP returned invalid text prototypes.")
+        return result
+
+
+def valid_vectors(vectors, count):
+    return (count > 0 and vectors.shape == (count, EMBEDDING_DIM) and vectors.dtype == np.float32
+            and np.isfinite(vectors).all() and np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4))
 
 
 class ReferenceGallery:
     def __init__(self, gallery, index, encoder):
         self.encoder = Encoder(encoder)
         self.lock = Lock()
-        self.rows, self.vectors = self.load_index(index)
+        self.rows, self.vectors, self.text_vectors, self.digest = self.load_index(index)
         self.vectors.flags.writeable = False
+        self.groups = {}
+        for row_index, row in enumerate(self.rows):
+            self.groups.setdefault(row["species_id"], []).append(row_index)
+        if self.text_vectors is not None:
+            self.text_vectors.flags.writeable = False
         self.files = {}
         gallery = gallery.resolve()
         for row in self.rows:
@@ -130,16 +206,19 @@ class ReferenceGallery:
             self.files[path] = (reference_file(gallery, path), row.get("sha256"))
 
     def load_index(self, index):
+        text_vectors = None
         try:
             if index.suffix == ".npz":
-                with np.load(index, allow_pickle=False) as archive:
+                blob = index.read_bytes()
+                digest = hashlib.sha256(blob).hexdigest()
+                with np.load(io.BytesIO(blob), allow_pickle=False) as archive:
                     encoder = str(archive["encoder"].item())
                     manifest = json.loads(str(archive["manifest"].item()))
                     rows = [reference_row(*entry) for entry in gallery_entries(manifest)]
                     vectors = archive["vectors"]
             else:
                 metadata = json.loads(index.read_text(encoding="utf-8"))
-                if metadata["schema"] != INDEX_SCHEMA:
+                if metadata["schema"] not in (1, INDEX_SCHEMA):
                     raise ValueError("Unsupported BioCLIP index version.")
                 encoder, rows, matrix = (metadata[key] for key in ("encoder", "references", "matrix"))
                 digest = matrix["sha256"]
@@ -152,32 +231,45 @@ class ReferenceGallery:
                     raise ValueError("BioCLIP index matrix checksum failed.")
                 with np.load(io.BytesIO(blob), allow_pickle=False) as archive:
                     vectors = archive["vectors"]
+                    if metadata["schema"] == INDEX_SCHEMA:
+                        species = list(dict.fromkeys(row["species_id"] for row in rows))
+                        text_vectors = archive["text_vectors"]
+                        if metadata["text_species"] != species or not valid_vectors(text_vectors, len(species)):
+                            raise ValueError("BioCLIP text prototypes do not match the reference species.")
         except (BadZipFile, EOFError, KeyError, TypeError, AttributeError) as exc:
             raise ValueError("BioCLIP index could not be read.") from exc
         if encoder != self.encoder.fingerprint:
             raise ValueError("Rebuild the BioCLIP index with the current encoder.")
-        if (not rows or vectors.shape != (len(rows), EMBEDDING_DIM) or vectors.dtype != np.float32
-                or not np.isfinite(vectors).all() or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4)):
+        if not valid_vectors(vectors, len(rows)):
             raise ValueError("BioCLIP index has invalid or unnormalized vectors.")
-        return rows, vectors
+        return rows, vectors, text_vectors, digest
+
+    def encode_query(self, raw):
+        return self.encoder.encode(raw, dual_scale=self.text_vectors is not None)
+
+    def prepare(self):
+        self.encoder.prepare_query(self.text_vectors is not None)
 
     def match(self, raw, limit=3):
         with self.lock:
-            vector = self.encoder.encode(raw)
-        return self.search(vector, limit)
+            return self.search(self.encode_query(raw), limit)
 
     def search(self, vector, limit=3):
-        scores = (self.vectors @ vector).clip(-1, 1)
-        best = {}
-        for row, score in zip(self.rows, scores):
-            key = row["species_id"]
-            # Use the closest image of each species, and show that exact image to the user.
-            if key not in best or score > best[key]["score"]:
-                best[key] = {field: row.get(field) for field in SPECIES_FIELDS}
-                best[key].update(score=float(score), ref_image_path=row["path"],
-                                 ref_image_url=REFERENCE_PATH + row["path"], ref_credit=row["credit"],
-                                 ref_license=row["license"], ref_source_url=row["source_url"])
-        return sorted(best.values(), key=lambda row: -row["score"])[:limit]
+        image_scores = (self.vectors @ vector).clip(-1, 1)
+        text_scores = (self.text_vectors @ vector).clip(-1, 1) if self.text_vectors is not None else None
+        candidates = []
+        for species_index, indices in enumerate(self.groups.values()):
+            best = indices[int(np.argmax(image_scores[indices]))]
+            row = self.rows[best]
+            image_score = float(image_scores[best])
+            text_score = float(text_scores[species_index]) if text_scores is not None else None
+            score = image_score if text_score is None else IMAGE_WEIGHT * image_score + (1 - IMAGE_WEIGHT) * text_score
+            candidate = {field: row.get(field) for field in SPECIES_FIELDS}
+            candidate.update(score=score, image_score=image_score, text_score=text_score,
+                             ref_image_path=row["path"], ref_image_url=REFERENCE_PATH + row["path"],
+                             ref_credit=row["credit"], ref_license=row["license"], ref_source_url=row["source_url"])
+            candidates.append(candidate)
+        return sorted(candidates, key=lambda row: -row["score"])[:limit]
 
     def image(self, name):
         if name not in self.files:

@@ -1,14 +1,145 @@
-[
-  {
-    "evidence_id": 1,
-    "class_key": "snowdrop",
-    "topic": "重瓣雪滴花",
-    "excerpt": "the double flower is a garden variety",
-    "content": "Loudon 写道，普通雪滴花的重瓣型是一个园艺品种。",
-    "author": "Jane Loudon",
-    "title": "The Ladies’ Flower-Garden of Ornamental Bulbous Plants",
-    "source_url": "https://dafflibrary.org/wp-content/uploads/Narcissus-The-ladies-flower-garden-of-oramental-bulbous-plants-Mrs.-Loudon-1841.pdf",
-    "page_number": 20,
-    "publication_year": 1841
-  }
-]
+{
+  "documents": [
+    {
+      "document_id": 1,
+      "sha256": "084204132ab3d6398ee6c04789daa78f3a586119cbb2b7ff524e66b8afed3abe",
+      "original_name": "Loudon-1841-Narcissus-and-Snowdrop.pdf",
+      "local_path": "",
+      "title": "The Ladies’ Flower-Garden of Ornamental Bulbous Plants",
+      "author": "Jane Loudon",
+      "publication_year": 1841,
+      "source_url": "https://dafflibrary.org/wp-content/uploads/Narcissus-The-ladies-flower-garden-of-oramental-bulbous-plants-Mrs.-Loudon-1841.pdf",
+      "created_at": "2026-11-19 13:03:54"
+    },
+    {
+      "document_id": 2,
+      "sha256": "8a3197530def26b448d8fa37ade64bd0305fa9ef2e47aa165b3b8a64069a16c8",
+      "original_name": "Greenaway-1884-Language-of-Flowers.pdf",
+      "local_path": "",
+      "title": "Language of Flowers",
+      "author": "Kate Greenaway",
+      "publication_year": 1884,
+      "source_url": "https://archive.org/download/languageflowers00gree/languageflowers00gree.pdf",
+      "created_at": "2026-11-19 13:32:17"
+    }
+  ],
+  "document_parses": [
+    {
+      "parse_id": 1,
+      "document_id": 1,
+      "parsed_at": "2026-11-19T13:00:57.709318+00:00",
+      "mineru_version": "4.2.3",
+      "tier": "basic",
+      "device": "cpu",
+      "output_dir": "published-baseline/1"
+    },
+    {
+      "parse_id": 2,
+      "document_id": 2,
+      "parsed_at": "2026-11-19T13:28:58.250995+00:00",
+      "mineru_version": "4.2.3",
+      "tier": "basic",
+      "device": "cpu",
+      "output_dir": "published-baseline/2"
+    },
+    {
+      "parse_id": 3,
+      "document_id": 2,
+      "parsed_at": "2026-11-19T13:29:09.713303+00:00",
+      "mineru_version": "4.2.3",
+      "tier": "basic",
+      "device": "cpu",
+      "output_dir": "published-baseline/3"
+    },
+    {
+      "parse_id": 4,
+      "document_id": 2,
+      "parsed_at": "2026-11-19T13:29:18.377791+00:00",
+      "mineru_version": "4.2.3",
+      "tier": "basic",
+      "device": "cpu",
+      "output_dir": "published-baseline/4"
+    }
+  ],
+  "document_pages": [
+    {
+      "parse_id": 1,
+      "page_number": 20
+    },
+    {
+      "parse_id": 2,
+      "page_number": 27
+    },
+    {
+      "parse_id": 3,
+      "page_number": 43
+    },
+    {
+      "parse_id": 4,
+      "page_number": 45
+    }
+  ],
+  "document_evidence": [
+    {
+      "evidence_id": 1,
+      "class_key": "snowdrop",
+      "parse_id": 1,
+      "page_number": 20,
+      "topic": "重瓣雪滴花",
+      "excerpt": "the double flower is a garden variety",
+      "content": "Loudon 写道，普通雪滴花的重瓣型是一个园艺品种。",
+      "origin": "source_statement",
+      "review_status": "approved",
+      "provenance_type": "original_quote"
+    },
+    {
+      "evidence_id": 3,
+      "class_key": "iris",
+      "parse_id": 2,
+      "page_number": 27,
+      "topic": "鸢尾像一封口信",
+      "excerpt": "Iris — Message.",
+      "content": "格林纳威的花语书把鸢尾和「消息」联系在一起，像是托一朵花带句话。",
+      "origin": "source_statement",
+      "review_status": "approved",
+      "provenance_type": "original_quote"
+    },
+    {
+      "evidence_id": 4,
+      "class_key": "tulip",
+      "parse_id": 4,
+      "page_number": 45,
+      "topic": "红郁金香用来表白",
+      "excerpt": "Tulip, Red — Declaration of love.",
+      "content": "在格林纳威的花语书里，红郁金香代表「爱的告白」。原书按颜色分列，这一条说的是红色郁金香。",
+      "origin": "source_statement",
+      "review_status": "approved",
+      "provenance_type": "original_quote"
+    },
+    {
+      "evidence_id": 5,
+      "class_key": "sunflower",
+      "parse_id": 3,
+      "page_number": 43,
+      "topic": "高矮向日葵的两种花语",
+      "excerpt": "Sunflower, Dwarf — Adoration.\nSunflower, Tall — Haughtiness.",
+      "content": "格林纳威的花语书把矮秆向日葵写作「爱慕」，把高秆向日葵写作「傲慢」。在这本书里，同是向日葵，寓意也会随高矮而变。",
+      "origin": "source_statement",
+      "review_status": "approved",
+      "provenance_type": "original_quote"
+    },
+    {
+      "evidence_id": 6,
+      "class_key": "snowdrop",
+      "parse_id": 3,
+      "page_number": 43,
+      "topic": "雪滴花代表希望",
+      "excerpt": "Snowdrop — Hope.",
+      "content": "在格林纳威的花语书里，雪滴花代表「希望」。",
+      "origin": "source_statement",
+      "review_status": "approved",
+      "provenance_type": "original_quote"
+    }
+  ],
+  "evidence_translations": []
+}

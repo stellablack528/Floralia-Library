@@ -20,7 +20,7 @@ FF.views.library = (function () {
     if (!FF.language.english) return flower.culture;
     return flower.culture.map((record, index) => {
       const [kind, theme, summary, title = record.title, creator = record.creator] = flower.english.culture[index];
-      return {...record, kind, theme, title, creator, our_summary: summary, scope: "", locator: ""};
+      return {...record, kind, theme, title, creator, our_summary: summary, scope: ""};
     });
   }
 
@@ -53,13 +53,15 @@ FF.views.library = (function () {
   }
 
   function cultureHTML(record) {
+    const original = record.provenance_type ? record.provenance_type === "original_quote" : Boolean(record.excerpt);
     return `
       <article class="folio-culture">
         <h4>${escapeHTML(record.theme)}</h4>
         <p class="folio-text">${escapeHTML(record.kind)} · ${escapeHTML(record.creator)} · ${escapeHTML(record.title)}</p>
-        ${record.excerpt ? `
-          <p class="folio-evidence-label">${t("原文摘录", "Original excerpt")}</p>
+        ${original ? `
+          <p class="folio-evidence-label">${t("原典原文", "Original source quotation")}</p>
           <blockquote class="folio-excerpt" lang="${escapeHTML(record.excerpt_language || "zh-CN")}">${escapeHTML(record.excerpt)}</blockquote>` : ""}
+        <p class="folio-evidence-label">${t("项目整理", "Editorial summary")}</p>
         <p class="folio-text">${escapeHTML(record.our_summary)}</p>
         ${record.scope ? `<p class="folio-text">${escapeHTML(record.scope)}</p>` : ""}
         <p class="folio-text">${sourceLink(record)}${record.locator ? ` · ${escapeHTML(record.locator)}` : ""}</p>
@@ -84,7 +86,8 @@ FF.views.library = (function () {
     return `
       <article class="folio-culture folio-evidence">
         <h3>${escapeHTML(record.topic)}</h3>
-        <p class="folio-evidence-label">${t("原文摘录", "Original excerpt")}</p>
+        <p class="folio-evidence-label">${record.provenance_type === "editorial_summary"
+          ? t("项目整理", "Editorial summary") : t("原典原文", "Original source quotation")}</p>
         <blockquote>${escapeHTML(record.excerpt)}</blockquote>
         <p class="folio-evidence-label">${t("中文整理", "Chinese notes")}</p>
         <p class="folio-text">${escapeHTML(record.content)}</p>
@@ -102,7 +105,9 @@ FF.views.library = (function () {
           <p class="folio-text evidence-translation">${escapeHTML(record.translation)}</p>` : status === "published" ? "" : `
           <button class="btn-ghost translate-evidence" type="button" data-evidence-id="${escapeHTML(record.evidence_id)}">${t("生成中文译文", "Generate Chinese translation")}</button>`}
         ${status === "pending" ? `<form class="evidence-actions" data-evidence-id="${escapeHTML(record.evidence_id)}" data-version="${escapeHTML(record.version)}">
-          <button class="btn-primary" type="submit" value="verified">${t("通过摘录", "Approve excerpt")}</button>
+          ${!record.title?.trim() ? `<label>${t("来源作品名（通过审核时必填）", "Source title (required for approval)")}
+            <input name="title" type="text" maxlength="300" /></label>` : ""}
+          <button class="btn-primary" type="submit" value="approved">${t("通过摘录", "Approve excerpt")}</button>
           <button class="btn-ghost" type="submit" value="rejected">${t("不通过", "Reject excerpt")}</button>
         </form>` : ""}
       </article>`;
@@ -117,16 +122,14 @@ FF.views.library = (function () {
     const url = `/api/evidence/${encodeURIComponent(classKey)}`;
     const reads = new WeakMap();
 
-    async function loadRecords(container, status = "verified") {
+    async function loadRecords(container, status = "approved") {
       const request = {};
       reads.set(container, request);
       const latest = () => container.isConnected && reads.get(container) === request;
       try {
-        const response = await fetch(url + "?status=" + status);
-        if (!response.ok) throw new Error();
-        const { records } = await response.json();
+        const {records} = await FF.localService.request(url + "?status=" + status);
         if (latest()) {
-          const emptyMessages = { verified: t("暂无已审核的文献摘录。", "No approved excerpts yet."), pending: t("暂无待审核的摘录。", "No excerpts await review."),
+          const emptyMessages = { approved: t("暂无已审核的文献摘录。", "No approved excerpts yet."), pending: t("暂无待审核的摘录。", "No excerpts await review."),
             translations: t("暂无待审核的译文。", "No translations await review.") };
           container.innerHTML = records.length ? records.map(record => evidenceHTML(record, status)).join("") : emptyMessages[status];
         }
@@ -140,15 +143,14 @@ FF.views.library = (function () {
     }
 
     async function post(action, data) {
-      const response = await fetch(url + action, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        if (response.status === 409) await refreshReview();
-        throw new Error(t(result.error || "暂时无法保存，请重试。", "The local service could not save the changes."));
+      try {
+        return await FF.localService.request(url + action, {
+          method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)
+        });
+      } catch (error) {
+        if (error.status === 409) await refreshReview();
+        throw new Error(t(error.message, "The local service could not save the changes."));
       }
-      return result;
     }
 
     review.addEventListener("toggle", () => {
@@ -189,10 +191,11 @@ FF.views.library = (function () {
       try {
         await post(isTranslation ? "/review-translation" : "", {
           evidence_id: Number(form.dataset.evidenceId), version: form.dataset.version, decision,
+          title: isTranslation ? undefined : form.elements.title?.value,
           translation: isTranslation ? form.elements.translation.value : undefined
         });
         const item = isTranslation ? "译文" : "摘录";
-        feedback.textContent = decision === "verified" ? t(`${item}已通过审核。`, "Review approved.") : t(`${item}已退回。`, "Review rejected.");
+        feedback.textContent = decision !== "rejected" ? t(`${item}已通过审核。`, "Review approved.") : t(`${item}已退回。`, "Review rejected.");
         await Promise.all([loadRecords(published), refreshReview()]);
       } catch (error) {
         feedback.textContent = error instanceof TypeError ? t("无法连接本机服务，请重试。", "Cannot reach the local service.") : error.message;
@@ -201,6 +204,24 @@ FF.views.library = (function () {
     }
     pending.addEventListener("submit", submitReview);
     translations.addEventListener("submit", submitReview);
+
+    document.getElementById("publish-catalog").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      feedback.textContent = t("正在发布书页…", "Publishing the folios…");
+      try {
+        const result = await FF.localService.request("/api/admin/publish", {method: "POST"});
+        const {folios, culture, published_excerpts: excerpts, locator_warnings: warnings} = result;
+        feedback.textContent = t(
+          `已发布 ${folios} 张书页、${culture} 条文化资料和 ${excerpts} 条已审核摘录。${warnings.length ? `另有 ${warnings.length} 条旧资料定位待核对。` : ""}刷新页面即可查看。`,
+          `Published ${folios} folios, ${culture} cultural records and ${excerpts} approved excerpts.${warnings.length ? ` ${warnings.length} legacy citations still need a locator check.` : ""} Reload to see the updated pages.`
+        );
+      } catch (error) {
+        feedback.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
 
   /* ---------- 列表 ---------- */
@@ -214,17 +235,18 @@ FF.views.library = (function () {
         <div class="zh">${escapeHTML(t(f.zh, f.en))}</div>
         <div class="en">${escapeHTML(t(f.en, f.latin))}</div>
         ${record ? `<div class="speak">${escapeHTML(record.kind)} · ${escapeHTML(record.theme)}</div>` : ""}
-        ${window.FF_LOCAL_MODEL && !FF.recognition.supports(f.key) ? `<div class="speak">${statusLabel()}</div>` : ""}
+        ${FF.localService.model && !FF.recognition.supports(f.key) ? `<div class="speak">${statusLabel()}</div>` : ""}
       </a>`;
   }
 
   function renderList() {
+    const local = FF.localService.model;
     document.getElementById("view").innerHTML = `
       <div class="page">
         <div class="page-kicker">${t("THE HERBARIUM · 花卉资料馆", "THE HERBARIUM")}</div>
         <h2>${t("花之书", "Flower Library")}</h2>
-        <p class="lede">${t(`资料馆收录 ${FF.data.flowers.length} 页。${window.FF_LOCAL_MODEL ? `其中 ${FF.recognition.count} 类可拍照识别。` : ""}`, `${FF.data.flowers.length} flower folios. ${window.FF_LOCAL_MODEL ? `${FF.recognition.count} categories supported by photo identification.` : "Browse plant profiles, literature and historical uses."}`)}</p>
-        ${window.FF_LOCAL_MODEL ? `<p><a class="btn-ghost import-link" href="#/documents/import">${t("导入 PDF 文献", "Import a PDF")}</a></p>` : ""}
+        <p class="lede">${t(`资料馆收录 ${FF.data.flowers.length} 页。${local ? `其中 ${FF.recognition.count} 类可拍照识别。` : ""}`, `${FF.data.flowers.length} flower folios. ${local ? `${FF.recognition.count} categories supported by photo identification.` : "Browse plant profiles, literature and historical uses."}`)}</p>
+        ${local ? `<p><a class="btn-ghost import-link" href="#/documents/import">${t("导入 PDF 文献", "Import a PDF")}</a></p>` : ""}
         <div class="lib-toolbar">
           <div class="lib-search">
             <span class="glyph">&#9906;</span>
@@ -260,7 +282,7 @@ FF.views.library = (function () {
     const f = FF.data.byKey(params.key);
     if (!f) { location.hash = "#/library"; return; }
     const recognizable = FF.recognition.supports(f.key);
-    const evidenceAvailable = window.FF_LOCAL_MODEL && f.class_id !== null;
+    const evidenceAvailable = Boolean(FF.localService.model);
 
     /* 浏览记录：同一朵花 10 分钟内不重复记录 */
     const hist = FF.store.history();
@@ -283,7 +305,7 @@ FF.views.library = (function () {
             <h2 class="folio-name">${escapeHTML(name)}</h2>
             <div class="folio-latin">${t("代表植物", "Representative species")} · ${escapeHTML(f.latin)}</div>
             <div class="folio-en">${escapeHTML(t(`${f.en} · ${f.family} · ${f.genus}`, `${profile.family} · ${f.latin.split(" ")[0]}`))}</div>
-            ${window.FF_LOCAL_MODEL && !recognizable ? `<p class="folio-text">${statusLabel()}</p>` : ""}
+            ${FF.localService.model && !recognizable ? `<p class="folio-text">${statusLabel()}</p>` : ""}
             ${flowerLanguageHTML(f.flower_language)}
             <nav class="folio-jump" aria-label="${t("书页目录", "Folio sections")}">
               <button type="button" data-section="folio-botany">${botany}</button>
@@ -319,6 +341,7 @@ FF.views.library = (function () {
               <details id="evidence-review" class="evidence-review">
                 <summary>${t("审核文献摘录", "Review excerpts")}</summary>
                 <p class="folio-text">${t("打开原文，核对摘录、页码和中文整理后再提交。", "Open the source and check the excerpt, page number and notes before approving.")}</p>
+                <button id="publish-catalog" class="btn-primary" type="button">${t("发布更新到书页", "Publish folio updates")}</button>
                 <p id="evidence-feedback" class="folio-text" role="status"></p>
                 <div id="evidence-pending" class="folio-text">${t("正在读取待审核的摘录…", "Loading excerpts for review…")}</div>
                 <div class="folio-label">${t("待审核译文", "Translations for review")}</div>
