@@ -41,6 +41,46 @@ def provenance(row):
     }
 
 
+def evaluation_records(path):
+    """Validate manifest metadata against the actual image files."""
+    records = json.loads(path.read_text(encoding="utf-8-sig"))
+    if isinstance(records, dict):
+        records = records.get("photos")
+    if not isinstance(records, list) or not records:
+        raise ValueError(f"{path}: expected a nonempty list of evaluation photos.")
+    directory = path.parent.resolve()
+    used = defaultdict(set)
+    for number, photo in enumerate(records, 1):
+        context = f"{path}, row {number}"
+        if not isinstance(photo, dict):
+            raise ValueError(f"{context}: expected a photo metadata object.")
+        ids = provenance(photo)
+        if not all(ids.values()) or not re.fullmatch(r"[0-9a-f]{64}", ids["sha256"]):
+            raise ValueError(f"{context}: missing source, photographer or photo SHA-256.")
+        name = photo.get("path")
+        if not isinstance(name, str) or not name:
+            raise ValueError(f"{context}: missing photo path.")
+        image = (directory / name).resolve()
+        if not image.is_relative_to(directory) or not image.is_file():
+            raise ValueError(f"{context}: invalid photo path: {name}")
+        with image.open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        if digest != ids["sha256"]:
+            raise ValueError(f"{context}: actual photo SHA-256 does not match manifest.")
+        for field, value in ids.items():
+            if field != "photographer_id" and value in used[field]:
+                raise ValueError(f"{context}: repeated {field}: {value}")
+            used[field].add(value)
+    return records, dict(used)
+
+
+def require_disjoint(left, right, *, context):
+    for field in ("source_id", "source_url", "photographer_id", "sha256"):
+        shared = sorted(left.get(field, set()) & right.get(field, set()))
+        if shared:
+            raise ValueError(f"{context}: overlap on {field} ({len(shared)}): {', '.join(shared[:5])}")
+
+
 def validate(gallery, evaluation_manifests):
     manifest = json.loads((gallery / "manifest.json").read_text(encoding="utf-8-sig"))
     refs_by_species = defaultdict(list)
@@ -79,20 +119,8 @@ def validate(gallery, evaluation_manifests):
             raise ValueError(f"{species}: supply at least two views and two lighting conditions.")
 
     for evaluation in evaluation_manifests:
-        records = json.loads(evaluation.read_text(encoding="utf-8-sig"))
-        if isinstance(records, dict):
-            records = records.get("photos")
-        if not isinstance(records, list) or not records:
-            raise ValueError(f"{evaluation}: expected a nonempty list of evaluation photos.")
-        for number, photo in enumerate(records, 1):
-            if not isinstance(photo, dict):
-                raise ValueError(f"{evaluation}, row {number}: expected a photo metadata object.")
-            ids = provenance(photo)
-            if not all(ids.values()) or not re.fullmatch(r"[0-9a-f]{64}", ids["sha256"]):
-                raise ValueError(f"{evaluation}, row {number}: missing source, photographer or photo SHA-256.")
-            for field, value in ids.items():
-                if value in used[field]:
-                    raise ValueError(f"{evaluation}, row {number}: evaluation photo overlaps gallery on {field}: {value}")
+        _, ids = evaluation_records(evaluation)
+        require_disjoint(used, ids, context=f"Gallery vs {evaluation}")
     return rows
 
 

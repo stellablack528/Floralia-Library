@@ -49,7 +49,7 @@ Rather than ending with a classification label, Floralia aims to invite further 
 - **用物史**：了解花、果实等植物部位在饮食、香料和日常工艺中的用途。
 - **个人收藏**：保存喜爱的花卉书页，回顾探索记录。
 
-资料馆收录 42 张中英双语书页。统一识花台覆盖 Bloom 25 与 BioCLIP 图库合计 37 种花，支持候选、对照图和书页跳转。可在识花结果或书页中生成并下载今日花笺。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [30 类扩展报告](docs/bloom30.md)
+资料馆收录 42 张中英双语书页。本机识花台以 Bloom 25 进行第一轮识别，并接入覆盖全部 42 个书页类别的 BioCLIP 图库，支持候选、对照图和书页跳转。可在识花结果或书页中生成并下载今日花笺。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [图库与路由校准](docs/routing_calibration.md)
 
 ## 实机截图 · Screenshots
 
@@ -84,7 +84,7 @@ Upload a flower photograph and explore its possible identity.
 - Top-1 prediction and Top-3 candidate display
 - Direct navigation to botanical records
 
-The app offers 42 folios in English and Simplified Chinese. The unified local desk combines Bloom 25 and the BioCLIP reference gallery for 37 supported flowers. Use a photo or a folio to make a downloadable PNG flower letter. The static preview replays a recorded Bloom 25 result for lily of the valley. [Local inference setup](docs/model.md) · [30-category evaluation](docs/bloom30.md)
+The app offers 42 folios in English and Simplified Chinese. The local desk runs Bloom 25 first and checks a BioCLIP reference gallery covering all 42 folios. Use a photo or a folio to make a downloadable PNG flower letter. The static preview replays a recorded Bloom 25 result for lily of the valley. [Local inference setup](docs/model.md) · [Gallery and routing calibration](docs/routing_calibration.md)
 
 ### 🌿 Botanical Encyclopedia · 植物资料馆
 
@@ -347,7 +347,7 @@ py -3.12 -m http.server 8512 --bind 127.0.0.1
 
 另提供基于 Bloom 25 的本机浏览器试验。ONNX Runtime Web 直接在浏览器计算 Top-3，50 张对照图的候选排序与 PyTorch 一致。[浏览器试验、复跑与授权核查](docs/browser-trial.md)
 
-本机 Python 识花台还可并列显示 BioCLIP 参考图库候选。图库现有 12 种花、40 张参考照片，逐张记录摄影者、来源和许可。[图库清单](data/bioclip_gallery/manifest.json) · [图库目录和照片校验规则](data/bioclip_gallery/README.md)
+本机 Python 识花台还可并列显示 BioCLIP 参考图库候选。图库现有 42 个书页类别、130 张参考照片，逐张记录摄影者、来源和许可。Bloom 25 低分转交时，BioCLIP 可以检索到原有类别的参考图。[图库清单](data/bioclip_gallery/manifest.json) · [分组评测与 CPU 基准](docs/routing_calibration.md)
 
 在已有 Bloom CPU 环境中，用以下命令准备 BioCLIP（ViT-B/16）、离线建库和启动服务。每次更新图库后重新建库，再重启服务加载索引。服务启动时将向量矩阵读入内存，上传时只编码当前照片。[BioCLIP 官方模型](https://huggingface.co/imageomics/bioclip)
 
@@ -372,7 +372,7 @@ BioCLIP 将标准视图和中心放大视图批量编码，平均后重新做 L2
 python src/benchmark_bioclip_index.py data/bioclip_gallery/cosmos-bipinnatus/23657659.jpg --repeats 20
 ```
 
-本机用 P1 波斯菊实拍图测了 20 次。4 个 CPU 线程、40 张参考图、OpenVINO FP32 下，查询中位数为 249.2 ms，P95 为 266.7 ms。在线路径还有 HTTP 和页面渲染开销。
+全量图库的查询基准使用铃兰实拍图。i5-12500H 上用 4 个 CPU 线程和 OpenVINO FP32，预热后查询 30 次，中位数为 356.8 ms，P95 为 405.8 ms。计时包括解码、双尺度编码及检索。在线路径还有 HTTP 和页面渲染开销。[基准与路由实验](docs/routing_calibration.md)
 
 ### P1 · 文献摘录与实拍对照
 

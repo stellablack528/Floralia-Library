@@ -93,11 +93,15 @@ async function main() {
     const cards = new Map(linked.map(([key, latin, hasExcerpt]) => [key, {latin, hasExcerpt}]));
     assert.equal(cards.size, 42);
     assert.equal([...cards.values()].every(card => card.hasExcerpt), true);
+    const taxonName = name => name.replaceAll("×", " ").trim().replace(/\s+/g, " ");
     for (const species of manifest.species) {
-      assert.deepEqual(cards.get(species.page_slug), {latin: species.scientific_name, hasExcerpt: true});
+      const card = cards.get(species.page_slug);
+      assert.ok(card?.hasExcerpt, `Missing sourced excerpt for ${species.page_slug}`);
+      assert.equal(taxonName(card.latin), taxonName(species.scientific_name));
       await page.goto(`${base}/#/library/${species.page_slug}`);
-      await page.locator(".folio-latin").filter({hasText: species.scientific_name}).waitFor();
-      await page.locator(".folio-excerpt").waitFor({state: "visible"});
+      await page.locator(".folio-latin").filter({hasText: card.latin}).waitFor();
+      await page.locator(".folio-excerpt, [aria-labelledby=folio-published-excerpts] blockquote")
+        .first().waitFor({state: "visible"});
     }
     await page.setViewportSize({width: 390, height: 844});
     await page.goto(`${base}/#/library/hibiscus-syriacus`);
