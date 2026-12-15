@@ -163,19 +163,24 @@ class Encoder:
         return vector
 
     def encode_species(self, species):
+        prompts = []
+        for row in species:
+            latin, common = row["scientific_name"], row["en_name"]
+            prompts.append((f"a photograph of the flowering plant {latin} ({common}).",
+                            f"a close-up photograph of a {common} flower, {latin}."))
+        return self.encode_prompt_groups(prompts)
+
+    def encode_prompt_groups(self, groups):
         import open_clip
 
         self.load()
         tokenizer = open_clip.get_tokenizer("ViT-B-16")
-        prompts = []
-        for row in species:
-            latin, common = row["scientific_name"], row["en_name"]
-            prompts.extend((f"a photograph of the flowering plant {latin} ({common}).",
-                            f"a close-up photograph of a {common} flower, {latin}."))
+        prompt_count = len(groups[0])
+        prompts = [prompt for group in groups for prompt in group]
         with torch.inference_mode():
             vectors = [self.model.encode_text(tokens, normalize=True) for tokens in tokenizer(prompts).split(32)]
-            result = normalize(torch.cat(vectors).reshape(len(species), 2, EMBEDDING_DIM).mean(dim=1), dim=1).numpy()
-        if not valid_vectors(result, len(species)):
+            result = normalize(torch.cat(vectors).reshape(len(groups), prompt_count, EMBEDDING_DIM).mean(dim=1), dim=1).numpy()
+        if not valid_vectors(result, len(groups)):
             raise RuntimeError("BioCLIP returned invalid text prototypes.")
         return result
 

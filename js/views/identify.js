@@ -37,7 +37,7 @@ FF.views.identify = (function () {
           <div class="page-kicker">${t("FLOWER &amp; FOLIO · 识花台", "FLOWER &amp; FOLIO · IDENTIFY")}</div>
           <h2>${canUpload ? t("从一张花的照片开始", "Identify a flower from a photo") : t("从一张铃兰照片开始", "Explore a lily-of-the-valley photo")}</h2>
           <p class="lede">${canUpload ? t(`拍照或上传照片，查看候选和书页。当前花谱覆盖 ${FF.recognition.count} 种。`, `Take or upload a photo to find candidates and their folios. Current scope: ${FF.recognition.count} flowers.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
-          <p class="engine-status" role="status">${status}</p>
+          <p class="engine-status" role="status">${status}${health?.taxa_species_count ? t(` · 广谱词典 ${health.taxa_species_count} 种`, ` · Plant dictionary: ${health.taxa_species_count} species`) : ""}</p>
         </div>
         <div class="identify-grid">
           <div class="panel">
@@ -86,6 +86,10 @@ FF.views.identify = (function () {
   }
 
   function referencePanel(result, uploadSrc) {
+    if (result.source === "open_taxa") return taxaPanel(result, uploadSrc);
+    if (result.taxa_status === "unrecognized") {
+      return `<p class="demo-note" data-reference-rejected>${t(`暂未识别到常见植物。当前 ${result.scope_count} 种馆藏和广谱词典都没有找到足够接近的候选。可以尝试靠近花朵重新拍照。`, `No common plant identified. Neither the ${result.scope_count}-species collection nor the plant dictionary found a close enough match. Try a closer photo.`)}</p>`;
+    }
     if (result.reference_unavailable) {
       return `<p class="demo-note">${t("参考图库暂时无法读取，Bloom 预测如下。", "The reference gallery is temporarily unavailable. Bloom predictions are shown below.")}</p>`;
     }
@@ -119,6 +123,76 @@ FF.views.identify = (function () {
     </section>`;
   }
 
+  function taxaPanel(result, uploadSrc) {
+    const high = result.taxa_status === "high_match";
+    return `<section class="reference-panel" aria-labelledby="taxa-heading">
+      <h4 id="taxa-heading">${t("植物学识别卡片", "Botanical identification")}</h4>
+      <p class="demo-note">${high
+        ? t("广谱词典找到高匹配候选。请对照花与叶确认。", "The plant dictionary found a strong match. Compare the flowers and leaves to confirm.")
+        : t("以下是形态相近的候选，物种仍待核对。", "These are visually similar candidates. The species is still uncertain.")}</p>
+      ${result.taxa_candidates.map((row, index) => `<details class="reference-match" data-taxon="${escapeText(row.species_id)}"${index === 0 ? " open" : ""}>
+        <summary>${escapeText(t(row.zh_name, row.en_name))} · <i>${escapeText(row.latin_name)}</i>
+          <span class="reference-score">${t("匹配分数", "Similarity score")} ${Number(row.score).toFixed(3)}</span></summary>
+        <dl class="taxon-fields">
+          <div><dt>${t("中文名", "Chinese name")}</dt><dd>${escapeText(row.zh_name)}</dd></div>
+          <div><dt>${t("英文名", "English name")}</dt><dd>${escapeText(row.en_name)}</dd></div>
+          <div><dt>${t("科", "Family")}</dt><dd>${escapeText(row.family)}</dd></div>
+          <div><dt>${t("属", "Genus")}</dt><dd>${escapeText(row.genus)}</dd></div>
+        </dl>
+        <div class="reference-photos">
+          ${uploadSrc ? `<figure><img src="${escapeText(uploadSrc)}" alt="${t("上传照片", "Uploaded photo")}"><figcaption>${t("你的照片", "Your photo")}</figcaption></figure>` : ""}
+          <div class="taxon-previews" data-taxon-preview aria-live="polite"></div>
+        </div>
+        <a class="btn-ghost" href="#/library/${encodeURIComponent(row.species_id)}">${t("打开植物详情", "Open plant profile")}</a>
+        ${row.page_slug && FF.data.byKey(row.page_slug) ? ""
+          : `<button type="button" class="btn-ghost" data-taxon-draft>${t("收录为馆藏草稿", "Save as a collection draft")}</button>`}
+        <p class="cam-caption" data-taxon-feedback role="status"></p>
+      </details>`).join("")}
+      <button class="btn-ghost" type="button" id="rechoose2">${t("重新上传", "Upload another photo")}</button>
+    </section>`;
+  }
+
+  function bindTaxa() {
+    for (const card of document.querySelectorAll("[data-taxon]")) {
+      const speciesId = card.dataset.taxon;
+      const preview = card.querySelector("[data-taxon-preview]");
+      const load = async () => {
+        if (!card.open || preview.dataset.requested) return;
+        preview.dataset.requested = "true";
+        preview.textContent = t("正在查找对照图…", "Looking for comparison photos…");
+        try {
+          const {photos} = await FF.localService.request(`/api/taxon/preview?species_id=${encodeURIComponent(speciesId)}`);
+          if (photos.length) {
+            preview.innerHTML = photos.map(photo => `<figure>
+              <img loading="lazy" src="${escapeText(photo.url)}" alt="${t("iNaturalist 对照图", "iNaturalist comparison photo")}">
+              <figcaption>${escapeText(photo.attribution)} · <a href="${escapeText(photo.source)}" target="_blank" rel="noopener noreferrer">iNaturalist</a>
+                · <a href="${escapeText(photo.license_url)}" target="_blank" rel="noopener noreferrer">${escapeText(photo.license)}</a></figcaption>
+            </figure>`).join("");
+            return;
+          }
+        } catch { /* A missing preview does not affect recognition or draft creation. */ }
+        preview.textContent = t("暂无可用对照图。", "No comparison photos available.");
+      };
+      card.addEventListener("toggle", load);
+      load();
+      const button = card.querySelector("[data-taxon-draft]");
+      if (!button) continue;
+      const feedback = card.querySelector("[data-taxon-feedback]");
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          const draft = await FF.localService.request("/api/taxon/drafts", {method: "POST",
+            headers: {"Content-Type": "application/json"}, body: JSON.stringify({species_id: speciesId})});
+          feedback.textContent = draft.status === "published" ? t("馆藏已有这张书页。", "This folio is already published.")
+            : t(`已存为待审核草稿 #${draft.draft_id}。`, `Saved for review as draft #${draft.draft_id}.`);
+        } catch {
+          feedback.textContent = t("草稿保存失败，请重试。", "The draft could not be saved. Try again.");
+          button.disabled = false;
+        }
+      });
+    }
+  }
+
   function resultState(ranked, result, replay = false, uploadSrc = null) {
     const [first, ...otherCandidates] = ranked;
     const label = escapeText(result.model_name) + t(" · 模型预测分数", " · Model scores");
@@ -138,13 +212,13 @@ FF.views.identify = (function () {
           <span class="pc">${score.toFixed(1)}%</span><span class="rank-link">${t("书页", "Folio")} →</span>
         </a>`).join("")}
       <div class="result-links">
-        ${replay ? "" : `<button class="btn-ghost" id="rechoose2">${t("重新上传", "Upload another photo")}</button>`}
+        ${replay || result.source === "open_taxa" ? "" : `<button class="btn-ghost" id="rechoose2">${t("重新上传", "Upload another photo")}</button>`}
         <button class="btn-primary" id="open-folio" data-key="${first.flower.key}">${escapeText(t(`查看${first.flower.zh}书页`, `Open ${first.flower.en} folio`))}<span class="arrow">&#8594;</span></button>
       </div>
-      ${!result.low_score && (!result.reference_candidates?.length || result.reference_rejected) ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(first.flower.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
+      ${!result.low_score && !result.taxa_status && (!result.reference_candidates?.length || result.reference_rejected) ? `<button class="btn-ghost letter-result" type="button" data-letter-key="${escapeText(first.flower.key)}">${t("生成今日花笺", "Make a flower letter")}</button>` : ""}
       <div class="demo-note" style="margin-top:1rem;">${label}${t(` · 支持 ${result.class_count} 类。`, ` · ${result.class_count} supported categories.`)}${result.low_score ? t(" 第一候选分数较低，请核对候选或换一张照片。", " The leading score is low. Check the candidates or try another photo.") : ""}</div>
       ${replay ? replayHeatmap() : FF.localService.health?.modules.grad_cam ? camPanel(ranked) : ""}`;
-    const showFolded = result.reference_candidates?.length && (result.low_score || !result.reference_rejected);
+    const showFolded = result.taxa_status || result.reference_candidates?.length && (result.low_score || !result.reference_rejected);
     return `${replay ? `<p class="demo-note">${t("实测结果回放 · 已预先用 Bloom 25 计算", "Recorded result · Computed in advance with Bloom 25")}</p>` : ""}
       ${referencePanel(result, uploadSrc)}
       ${showFolded ? `<details class="bloom-alternatives"><summary>${t("查看 Bloom 候选与识别线索", "View Bloom candidates and clues")}</summary>${bloom}</details>` : bloom}`;
@@ -233,6 +307,7 @@ FF.views.identify = (function () {
       button.addEventListener("click", () => FF.flowerLetter.show(FF.data.byKey(button.dataset.letterKey), {upload}));
     }
     if (file && FF.localService.health?.modules.grad_cam) bindCam(file, version);
+    bindTaxa();
   }
 
   function handleFile(file) {
@@ -295,9 +370,12 @@ FF.views.identify = (function () {
       if (!active()) return;
       area.innerHTML = resultState(ranked, result, false, upload);
       const references = result.reference_rejected || result.ambiguous_pair ? [] : (result.reference_candidates || []);
-      const first = FF.data.byKey(references[0]?.page_slug) || (!result.low_score ? ranked[0].flower : null);
+      const useBloom = !result.low_score && !result.taxa_status;
+      const first = FF.data.byKey(references[0]?.page_slug) || (useBloom ? ranked[0].flower : null);
       if (first) FF.store.addHistory({ key: first.key, zh: first.zh, en: first.en, source: "identify" });
-      FF.flowerLetter.remember([...references.map(row => row.page_slug), ...(!result.low_score ? ranked.map(row => row.flower.key) : [])], upload);
+      FF.flowerLetter.remember([...references.map(row => row.page_slug),
+        ...(result.taxa_candidates || []).map(row => row.species_id),
+        ...(useBloom ? ranked.map(row => row.flower.key) : [])], upload);
       bindResult(ranked, file, version, upload);
     } catch (error) {
       if (!active()) return;

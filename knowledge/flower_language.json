@@ -46,9 +46,9 @@
       "url": "https://www.gutenberg.org/cache/epub/23579/pg23579-images.html"
     },
     "editorial-jacaranda-mimosifolia": {
-      "title": "In Jacaranda Time",
-      "publisher": "New Contree（转引）",
-      "url": "https://newcontree.org.za/index.php/nc/article/download/34/34#page=1"
+      "title": "Purple Splendor",
+      "publisher": "Los Angeles Public Library",
+      "url": "https://www.lapl.org/news-stories/articles/purple-splendor"
     },
     "editorial-lagerstroemia-indica": {
       "title": "紫薇花",
@@ -364,7 +364,7 @@
       "zh": "愿你记得满树紫蓝的季节。",
       "en": "May you remember the season of blue blossoms.",
       "source": "editorial-jacaranda-mimosifolia",
-      "locator": "In Jacaranda Time 开篇",
+      "locator": "洛杉矶街区的蓝花楹行道树段落",
       "editorial": true,
       "note": {
         "zh": "这句花语是本页编者据所列材料写的题句。",

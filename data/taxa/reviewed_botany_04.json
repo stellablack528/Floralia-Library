@@ -1,0 +1,104 @@
+[
+  {
+    "species_id": "inat-154466",
+    "latin_name": "Alpinia purpurata",
+    "sources": {
+      "range": {"title": "Kew · Alpinia purpurata", "url": "https://powo.science.kew.org/taxon/795383-1"},
+      "form": {"title": "National Tropical Botanical Garden · Alpinia purpurata", "url": "https://ntbg.org/database/plants/detail/alpinia-purpurata"}
+    },
+    "traits": {
+      "native_range": ["原产马鲁古群岛至西南太平洋。", "Native from Maluku to the southwestern Pacific.", "range"],
+      "inflorescence": ["花序生于枝端，近圆柱形，醒目的红色结构是苞片。", "The terminal flower cluster is roughly cylindrical, with conspicuous red bracts.", "form"],
+      "leaf_shape": ["叶片长圆形，顶端短渐尖。", "The oblong blades taper briefly to a point.", "form"]
+    }
+  },
+  {
+    "species_id": "inat-79521",
+    "latin_name": "Washingtonia robusta",
+    "sources": {
+      "ucla": {"title": "UCLA Mildred E. Mathias Botanical Garden · Mexican Fan Palm", "url": "https://www.botgard.ucla.edu/wp-content/uploads/sites/120/2019/03/StreetPlants_Washingtonia_robusta.pdf#page=1"}
+    },
+    "traits": {
+      "native_range": ["墨西哥下加利福尼亚和索诺拉的沙漠绿洲及泉水周边。", "Oases and springs in the deserts of Baja California and Sonora, Mexico.", "ucla"],
+      "leaf_shape": ["叶片宽大，呈扇形。", "The large leaves form broad fans.", "ucla"],
+      "inflorescence": ["长花序上排列着许多白色小花。", "Long flower stalks carry numerous small white flowers.", "ucla"]
+    }
+  },
+  {
+    "species_id": "inat-81518",
+    "latin_name": "Aloe arborescens",
+    "sources": {
+      "kew": {"title": "Kew · Aloe arborescens", "url": "https://powo.science.kew.org/taxon/529214-1"},
+      "flora": {"title": "SANBI PlantZAfrica · Aloe arborescens", "url": "https://pza.sanbi.org/aloe-arborescens"}
+    },
+    "traits": {
+      "native_range": ["非洲热带地区的南部及非洲南部。", "Southern tropical Africa and southern Africa.", "kew"],
+      "life_form": ["多肉灌木或小乔木。", "A succulent shrub or tree.", "kew"],
+      "inflorescence": ["直立花序明显高出叶丛，常见橙红色。", "The upright, often orange-red flower clusters rise above the leaf rosettes.", "flora"]
+    }
+  },
+  {
+    "species_id": "inat-55848",
+    "latin_name": "Narcissus pseudonarcissus",
+    "sources": {
+      "kew": {"title": "Kew · Narcissus pseudonarcissus", "url": "https://powo.science.kew.org/taxon/66177-1/general-information"}
+    },
+    "traits": {
+      "native_range": ["西欧。", "Western Europe.", "kew"],
+      "life_form": ["多年生鳞茎植物。", "A bulbous perennial.", "kew"],
+      "flower_shape": ["花中央为深黄色喇叭形副冠，外围为颜色较浅的花被片。", "A deep yellow trumpet-shaped corona is surrounded by paler perianth segments.", "kew"]
+    }
+  },
+  {
+    "species_id": "inat-68317",
+    "latin_name": "Pentas lanceolata",
+    "sources": {
+      "kew": {"title": "Kew · Pentas lanceolata", "url": "https://powo.science.kew.org/taxon/760275-1/general-information"},
+      "nc": {"title": "NC State Extension · Pentas lanceolata", "url": "https://plants.ces.ncsu.edu/plants/pentas-lanceolata/"}
+    },
+    "traits": {
+      "native_range": ["从埃塞俄比亚延伸至莫桑比克，也原产于科摩罗和阿拉伯半岛部分地区。", "From Ethiopia to Mozambique, with native populations in the Comoros and parts of the Arabian Peninsula.", "kew"],
+      "flower_shape": ["小花呈星形，成簇着生。", "Small star-shaped flowers are borne in clusters.", "nc"],
+      "leaf_shape": ["叶形有卵形、披针形和椭圆形，两面常具毛。", "Leaves vary from ovate to lance-shaped or elliptic, often hairy on both surfaces.", "kew"]
+    }
+  },
+  {
+    "species_id": "inat-500891",
+    "latin_name": "Viola prionantha",
+    "sources": {
+      "flora": {"title": "Flora of China · Viola prionantha", "url": "https://www.iplant.cn/foc/pdf/Viola.pdf#page=31"},
+      "kew": {"title": "Kew · Viola prionantha", "url": "https://powo.science.kew.org/taxon/869009-1"}
+    },
+    "traits": {
+      "flowering_period": ["《Flora of China》记载花期为 3–4 月及 10 月。", "Flora of China reports flowering in March–April and again in October.", "flora"],
+      "native_range": ["邱园将原生范围列为俄罗斯远东至中国。", "Kew lists the native distribution from the Russian Far East into China.", "kew"],
+      "flower_shape": ["花呈紫色，花喉可见较深的紫色条纹，下方花瓣具距。", "Purple flowers have darker lines toward the throat and a spur on the lowest petal.", "flora"]
+    }
+  },
+  {
+    "species_id": "inat-157642",
+    "latin_name": "Houttuynia cordata",
+    "sources": {
+      "flora": {"title": "Flora of China · Houttuynia cordata", "url": "https://www.iplant.cn/foc/pdf/Houttuynia.pdf#page=1"},
+      "kew": {"title": "Kew · Houttuynia cordata", "url": "https://powo.science.kew.org/taxon/927252-1/general-information"}
+    },
+    "traits": {
+      "flowering_period": ["《Flora of China》记载花期为 4–9 月。", "Flora of China reports flowering from April through September.", "flora"],
+      "native_range": ["原生范围横跨喜马拉雅山地区及亚洲东部和东南部，南至爪哇山地。", "Native from the Himalayas across parts of East and Southeast Asia, reaching the mountains of Java.", "kew"],
+      "inflorescence": ["细小的花聚成穗，穗基通常有四枚白色的花瓣状苞片。", "Tiny flowers form a spike with usually four white bracts that look like petals at its base.", "flora"]
+    }
+  },
+  {
+    "species_id": "inat-557651",
+    "latin_name": "Androsace umbellata",
+    "sources": {
+      "flora": {"title": "Flora of China · Androsace umbellata", "url": "https://www.iplant.cn/foc/pdf/Androsace.pdf#page=6"},
+      "kew": {"title": "Kew · Androsace umbellata", "url": "https://powo.science.kew.org/taxon/700464-1/general-information"}
+    },
+    "traits": {
+      "flowering_period": ["《Flora of China》记载花期为 2–4 月。", "Flora of China reports flowering from February through April.", "flora"],
+      "native_range": ["原生分布自巴基斯坦北部向东延伸到俄罗斯远东，并见于菲律宾等地。", "Its native distribution extends east from northern Pakistan to the Russian Far East and includes the Philippines.", "kew"],
+      "flower_shape": ["白色小花的中心呈黄色，多朵花在花葶顶端聚成伞状。", "Small white flowers with yellow centers form an umbrella-shaped cluster at the top of the stalk.", "flora"]
+    }
+  }
+]

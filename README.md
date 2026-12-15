@@ -49,7 +49,7 @@ Rather than ending with a classification label, Floralia aims to invite further 
 - **用物史**：了解花、果实等植物部位在饮食、香料和日常工艺中的用途。
 - **个人收藏**：保存喜爱的花卉书页，回顾探索记录。
 
-资料馆收录 42 张中英双语书页。本机识花台以 Bloom 25 进行第一轮识别，并接入覆盖全部 42 个书页类别的 BioCLIP 图库，支持候选、对照图和书页跳转。可在识花结果或书页中生成并下载今日花笺。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [图库与路由校准](docs/routing_calibration.md)
+资料馆收录 42 张中英双语书页。本机识花台以 Bloom 25 进行第一轮识别，再按需检索 42 类 BioCLIP 馆藏图库。馆藏未确认时，继续检索 1,000 种植物的零样本文本词典。可在馆藏识花结果或书页中生成并下载今日花笺。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [图库与路由校准](docs/routing_calibration.md) · [广谱名录](data/taxa/README.md)
 
 ## 实机截图 · Screenshots
 
@@ -84,7 +84,9 @@ Upload a flower photograph and explore its possible identity.
 - Top-1 prediction and Top-3 candidate display
 - Direct navigation to botanical records
 
-The app offers 42 folios in English and Simplified Chinese. The local desk runs Bloom 25 first and checks a BioCLIP reference gallery covering all 42 folios. Use a photo or a folio to make a downloadable PNG flower letter. The static preview replays a recorded Bloom 25 result for lily of the valley. [Local inference setup](docs/model.md) · [Gallery and routing calibration](docs/routing_calibration.md)
+The app offers 42 folios in English and Simplified Chinese. The local desk uses Bloom 25, a 42-species BioCLIP reference gallery and a 1,000-species zero-shot plant dictionary. Use a collection match or a folio to make a downloadable PNG flower letter. The static preview replays a recorded Bloom 25 result for lily of the valley. [Local inference setup](docs/model.md) · [Gallery and routing calibration](docs/routing_calibration.md) · [Plant dictionary](data/taxa/README.md)
+
+The atlas includes 1,000 entries. Of those, 891 have botanical information and 624 cover both biological traits and morphology. [Coverage and publication record](docs/knowledge.md#全量植物资料采集完成)
 
 ### 🌿 Botanical Encyclopedia · 植物资料馆
 
@@ -355,6 +357,7 @@ py -3.12 -m http.server 8512 --bind 127.0.0.1
 python -m pip install -r requirements-bioclip.txt
 hf download imageomics/bioclip open_clip_config.json open_clip_pytorch_model.bin --revision ce901ab3c6a913f9e9ef94ce6d27761069f4f01c --local-dir models/bioclip/encoder
 python src/build_bioclip_index.py
+python src/build_taxa_text_index.py
 python src/serve_floralia.py --port 8513
 ```
 
@@ -366,13 +369,33 @@ BioCLIP 将标准视图和中心放大视图批量编码，平均后重新做 L2
 
 从候选打开「查看书页」，可以核对原文和出处。点「生成今日花笺」浏览预览，再点「下载 PNG」。花笺在浏览器合成，沿用本次上传的照片或书页配图。
 
+馆藏分数低于 `T_abs` 时，同一张图像向量继续和 [1,000 种植物](data/taxa/README.md) 的文本原型比对。预构建命令把多模板编码及 L2 归一化结果存为 `models/bioclip/taxa_text_index.npz` 和同名元数据 JSON，无需训练或收集每种植物的参考图。文本索引可选。缺少索引时仍可使用 Bloom 和馆藏功能。
+
+| 接口 | 广谱识别字段 |
+| --- | --- |
+| `GET /api/health` | `taxa_species_count`、`taxa_routing`、`modules.open_taxa` |
+| `POST /api/bioclip` | 馆藏命中为 `source: "curated_gallery"`。广谱候选为 `source: "open_taxa"`，附 `taxa_status`、`taxa_score`、最多三条 `taxa_candidates`。条目附物种编号、三种名称、科属、分数、名录来源及可选书页标识 |
+| `GET /api/taxon/preview?species_id=inat-122521` | 最多两张带出处、署名和许可的 iNaturalist 研究级实拍缩略图。缓存保存在 `data/raw/taxa-previews/`，外部请求只提交物种编号 |
+| `POST /api/taxon/drafts` | 本机网页提交 `{"species_id":"inat-122521"}`。SQLite 保存待审分类信息，重复请求返回同一草稿 |
+
+[广谱阈值](config/taxa_routing.json) 以余弦相似度给出高匹配、相近参考或暂未识别。识花后可展开候选查图，点「收录为馆藏草稿」加入待审队列。可运行 `python src/curate_catalog.py pending` 查找，`show <编号>` 查看内容，`revise <编号> <补全后的书页 JSON>` 补充内容后再审核。草稿待审期间不会发布到资料馆。
+
+广谱识别结果可直接打开植物详情。资料馆的「浏览广谱图鉴」也支持按名称或科属查找。详情页展示有出处的双语植物资料、同属或同科文学延伸和可下载的花笺。批量采集、语料待审和发布方法见知识库说明。[广谱图鉴与采集步骤](docs/knowledge.md#广谱植物图鉴)
+
+当前 1,000 个图鉴条目中，891 种有植物资料，其中 624 种同时覆盖生物属性和外形特征。[采集统计与发布记录](docs/knowledge.md#全量植物资料采集完成)
+
 用一张已随仓库提供的图片测双尺度 CPU 耗时。Windows/Linux x86-64 的本机环境用 OpenVINO FP32 加速查询图像编码，OpenVINO 无法初始化时会使用 PyTorch FP32。计时前会完成模型加载、编译和预热。命令输出实际后端，分别计时解码加编码、向量检索加排序。默认查询中位数超过 500 ms 会返回非零退出码。[OpenVINO CPU 线程说明](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/cpu-device/performance-hint-and-thread-scheduling.html)
 
 ```powershell
 python src/benchmark_bioclip_index.py data/bioclip_gallery/cosmos-bipinnatus/23657659.jpg --repeats 20
+python src/benchmark_bioclip_index.py data/bioclip_gallery/cosmos-bipinnatus/23657659.jpg --taxa-index models/bioclip/taxa_text_index.npz --repeats 30
 ```
 
 全量图库的查询基准使用铃兰实拍图。i5-12500H 上用 4 个 CPU 线程和 OpenVINO FP32，预热后查询 30 次，中位数为 356.8 ms，P95 为 405.8 ms。计时包括解码、双尺度编码及检索。在线路径还有 HTTP 和页面渲染开销。[基准与路由实验](docs/routing_calibration.md)
+
+千种词典建库后约占 2.26 MB，其中向量矩阵为 1.90 MB。以一张馆藏外的君子兰实拍图运行 30 次，4 线程 OpenVINO FP32 的查询中位数为 284.2 ms，P95 为 287.9 ms。其中千种词典的余弦检索与排序中位数为 0.28 ms。同设备另一轮运行的总中位数为 554.8 ms。以上为本机模型计时，iNaturalist 对照图在识别结果显示后异步加载。
+
+用 6 种馆藏外植物的各 2 张 iNaturalist 照片检查 BioCLIP 两层交接。君子兰、龟背竹、白鹤芋的 6 张照片进入广谱词典，首选均正确。蓝雪花、光叶子花、万寿菊的 6 张照片被馆藏层提前接收。Edge 验证了龟背竹从 Bloom 自动转交、显示对照图并反复保存同一条待审草稿的流程。深度检索的猫照片触发拒识。广谱阈值是根据这批小样本试用结果设定的初始值，图库提前接收仍会影响馆藏外识别。[样例龟背竹](https://www.inaturalist.org/observations/419763605) · [样例君子兰](https://www.inaturalist.org/observations/419210984) · [非植物对照照片](https://commons.wikimedia.org/wiki/File:Cat03.jpg)
 
 ### P1 · 文献摘录与实拍对照
 

@@ -95,16 +95,19 @@
     },
     "culture": [
       {
-        "kind": "植物志",
-        "theme": "《日本植物志》里的蓝色绣球",
-        "creator": "菲利普·弗朗茨·冯·西博尔德、约瑟夫·格哈德·楚卡里尼",
-        "title": "Flora Japonica",
-        "publisher": "京都大学贵重资料数字档案",
-        "url": "https://rmda.kulib.kyoto-u.ac.jp/item/rb00000001/explanation/01",
-        "locator": "第 1 卷第 105 页、图版 52；Hydrangea otaksa 于 1839 年发表",
-        "our_summary": "这部十九世纪植物志用彩色图版记录了日本的绣球花。图版第 52 幅绘有一团蓝色花序，题名 Hydrangea Otaksa。",
-        "scope": "京都大学图版目录将它对应到大叶绣球，邱园将 Hydrangea otaksa 列为该种的异名。",
-        "checked_on": "2026-11-20"
+        "kind": "用物史",
+        "theme": "《花镜》里把八仙花和绣球并读",
+        "creator": "故宫博物院（转引清代《花镜》）",
+        "title": "六月节令百花之绣球花",
+        "publisher": "故宫博物院",
+        "url": "https://www.dpm.org.cn/explode/others/257846.html",
+        "locator": "介绍清代《花镜》「八仙花即绣球之类」的段落",
+        "excerpt": "八仙花即绣球之类",
+        "excerpt_language": "zh-CN",
+        "our_summary": "故宫博物院介绍了清代《花镜》的八仙花记载。古人把八仙花与绣球相提并论，并留意到花簇聚成团的样子。",
+        "scope": "这里讲的是古籍里的园艺名称。植物栏的大叶绣球使用现代分类。",
+        "checked_on": "2026-12-14",
+        "culture_region": "chinese"
       },
       {
         "kind": "用物史",
@@ -925,18 +928,19 @@
     },
     "culture": [
       {
-        "kind": "诗歌",
-        "theme": "比勒陀利亚的蓝花楹花季",
-        "creator": "悉尼·里奇菲尔德",
-        "title": "In Jacaranda Time",
-        "publisher": "New Contree（转引）",
-        "url": "https://newcontree.org.za/index.php/nc/article/download/34/34#page=1",
-        "locator": "1929 年作品，见论文第 60 页所引开头",
-        "excerpt": "Jacaranda Blue,\nFresh with morning dew.",
+        "kind": "园艺史",
+        "theme": "蓝花楹怎样走上洛杉矶的街道",
+        "creator": "洛杉矶公共图书馆",
+        "title": "Purple Splendor",
+        "publisher": "Los Angeles Public Library",
+        "url": "https://www.lapl.org/news-stories/articles/purple-splendor",
+        "locator": "介绍 Kate Sessions 与 1950–60 年代行道树种植的段落",
+        "excerpt": "popularizing the jacaranda tree in southern California",
         "excerpt_language": "en",
-        "our_summary": "里奇菲尔德写给比勒陀利亚的作品从晨露与蓝花楹的颜色写起。花季也成了城市生活可以辨认的一段时节。",
-        "scope": "这里引用论文所载的开头两行。",
-        "checked_on": "2026-12-06"
+        "our_summary": "洛杉矶公共图书馆记载，园艺家凯特·塞申斯推动了蓝花楹在南加州的栽培。二十世纪中期的行道树种植又让蓝花楹进入更多洛杉矶街区。",
+        "scope": "这条资料讨论南加州城市园艺史。",
+        "checked_on": "2026-12-14",
+        "culture_region": "western"
       }
     ]
   },

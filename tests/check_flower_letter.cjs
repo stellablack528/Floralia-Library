@@ -63,6 +63,21 @@ async function main() {
     assert.match(await page.locator("#result-area .demo-note").last().textContent(), /ONNX/);
     await downloadLetter(page, page.locator("[data-letter-key='lily-of-the-valley']"), "lily-of-the-valley");
 
+    await page.goto(`${base}/#/library/snowdrop`);
+    await page.locator(".folio-name").waitFor();
+    await page.goto(`${base}/#/library`);
+    await page.locator("#folio-progress").waitFor();
+    assert.equal(await page.locator("#folio-progress").getAttribute("value"), "1");
+    assert.equal(await page.locator(".lib-card[href='#/library/snowdrop']").getAttribute("data-lit"), "false");
+    await page.locator("#lib-lit-only").check();
+    assert.equal(await page.locator(".lib-card").count(), 1);
+    assert.equal(await page.locator(".lib-card").getAttribute("href"), "#/library/lily-of-the-valley");
+    await page.locator("#lib-q").fill("unmatched-test-text");
+    assert.equal(await page.locator(".lib-card").count(), 0);
+    await page.reload();
+    await page.locator("#folio-progress").waitFor();
+    assert.equal(await page.locator("#folio-progress").getAttribute("value"), "1");
+
     await upload(page, cosmos);
     assert.deepEqual(posts.splice(0), ["/api/bioclip"]);
     const result = page.locator(".reference-match").first();
@@ -88,6 +103,9 @@ async function main() {
     assert.equal(await page.locator(".reference-match[open] [data-reference-traits]").count(), 2);
     assert.equal(await page.locator("#result-area [data-letter-key]").count(), 0);
 
+    await page.goto(`${base}/#/library`);
+    await page.locator("#folio-progress").waitFor();
+    assert.equal(await page.locator("#folio-progress").getAttribute("value"), "2");
     const linked = await page.evaluate(() => FF.data.flowers.map(f => [f.key, f.latin,
       f.culture.some(r => r.excerpt) || !!f.published_excerpts?.some(r => r.excerpt)]));
     const cards = new Map(linked.map(([key, latin, hasExcerpt]) => [key, {latin, hasExcerpt}]));
@@ -122,7 +140,7 @@ async function main() {
     assert.match(await offline.locator(".engine-status").textContent(), /Bloom 25/);
     assert.equal(await offline.locator("#deep-gallery").count(), 0);
     assert.deepEqual(errors, []);
-    console.log("Health, offline Bloom, BioCLIP routing, rejection, ambiguous pair, folios and PNG verified.");
+    console.log("Health, offline Bloom, BioCLIP routing, rejection, folio collection, and PNG verified.");
   } finally {
     await browser.close();
   }

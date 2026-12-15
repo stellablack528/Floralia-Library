@@ -17,7 +17,8 @@ KNOWLEDGE_DIR = ROOT / "knowledge"
 SCHEMA = Path(__file__).with_name("knowledge_schema.sql")
 TRANSLATION_SCHEMA = Path(__file__).with_name("evidence_translations.sql")
 UNIFIED_SCHEMA = Path(__file__).with_name("unified_knowledge.sql")
-SCHEMA_VERSION = 4
+TAXON_SCHEMA = Path(__file__).with_name("taxon_knowledge.sql")
+SCHEMA_VERSION = 7
 PROVENANCE_TYPES = {"original_quote", "editorial_summary"}
 
 
@@ -43,7 +44,7 @@ EDITABLE = {
     "sources": ("source_id", "url title publisher"),
     "cultural_entries": (
         "entry_id", "class_key source_id kind theme creator locator summary scope checked_on excerpt "
-        "excerpt_language citation_title citation_publisher provenance_type location_verified folio_position translation_json",
+        "excerpt_language citation_title citation_publisher provenance_type location_verified folio_position translation_json culture_region",
     ),
     "documents": ("document_id", "original_name local_path title author publication_year source_url"),
     "document_evidence": ("evidence_id", "class_key parse_id page_number topic excerpt content origin review_status provenance_type"),
@@ -76,6 +77,30 @@ def initialize(path: Path = DEFAULT_DB) -> None:
             expand_flower_classes(db)
         if db.execute("PRAGMA user_version").fetchone()[0] == 3:
             upgrade_unified_schema(db)
+        if db.execute("PRAGMA user_version").fetchone()[0] == 4:
+            db.executescript(TAXON_SCHEMA.read_text(encoding="utf-8"))
+        if db.execute("PRAGMA user_version").fetchone()[0] == 5:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("PRAGMA user_version").fetchone()[0] == 5:
+                    db.execute("""ALTER TABLE taxon_literary_records ADD COLUMN review_details_json TEXT
+                        CHECK (review_details_json IS NULL OR json_valid(review_details_json))""")
+                    db.execute("PRAGMA user_version = 6")
+        if db.execute("PRAGMA user_version").fetchone()[0] == 6:
+            from culture_scope import curated_region
+
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("PRAGMA user_version").fetchone()[0] == 6:
+                    db.execute("""ALTER TABLE taxon_literary_records ADD COLUMN culture_region TEXT NOT NULL DEFAULT 'chinese'
+                        CHECK (culture_region IN ('chinese','western'))""")
+                    db.execute("ALTER TABLE taxon_literary_records ADD COLUMN match_score INTEGER NOT NULL DEFAULT 0")
+                    db.execute("""ALTER TABLE cultural_entries ADD COLUMN culture_region TEXT NOT NULL DEFAULT 'western'
+                        CHECK (culture_region IN ('chinese','western'))""")
+                    db.executemany("UPDATE cultural_entries SET culture_region=? WHERE entry_id=?",
+                                   [(curated_region(dict(row)), row["entry_id"]) for row in
+                                    db.execute("SELECT entry_id,creator,kind FROM cultural_entries")])
+                    db.execute("PRAGMA user_version = 7")
         current = db.execute("PRAGMA user_version").fetchone()[0]
         if current != SCHEMA_VERSION:
             raise ValueError(f"当前数据库版本 {current}，需要版本 {SCHEMA_VERSION}")
@@ -142,6 +167,10 @@ class KnowledgeStore:
 
     def rows(self, sql: str, parameters: tuple = ()) -> list[dict]:
         return [dict(row) for row in self.db.execute(sql, parameters)]
+
+    def taxon_number(self, species_id: str) -> int | None:
+        row = self.db.execute("SELECT taxon_id FROM taxon_profiles WHERE species_id = ?", (species_id,)).fetchone()
+        return row[0] if row else None
 
     def add(self, table: str, **values) -> int | str:
         key, fields = EDITABLE[table]
@@ -234,6 +263,9 @@ class KnowledgeStore:
         )
         flower["document_evidence"] = self.source_evidence(class_key)
         return flower
+
+    def has_folio(self, class_key: str) -> bool:
+        return self.db.execute("SELECT 1 FROM folio_details WHERE class_key = ?", (class_key,)).fetchone() is not None
 
     def source_evidence(self, class_key: str, review_status: str = "approved") -> list[dict]:
         return self.rows(

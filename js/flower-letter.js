@@ -13,7 +13,21 @@ FF.flowerLetter = (() => {
     selection = photo ? {keys: new Set(keys), photo} : null;
   }
 
-  function reading(flower) {
+  function reading(flower, chosen) {
+    const approved = chosen?.review_status === "approved" ? chosen
+      : flower.taxon?.literary_records.find(record => record.review_status === "approved");
+    if (approved) {
+      const locator = approved.review_details?.source_locator || approved.locator;
+      return {text: approved.excerpt, citation: `${approved.author} · ${approved.title} · ${locator}`,
+        url: approved.review_details?.source_url || approved.url, quote: true};
+    }
+    if (flower.taxon) {
+      const {taxon} = flower;
+      const trait = taxon.morphology[0] || taxon.biological_traits[0];
+      if (trait) return {text: t(trait.zh, trait.en), citation: trait.source_title, url: trait.source_url};
+      return {text: t(`科 ${taxon.family} · 属 ${taxon.genus}`, `Family ${taxon.family} · Genus ${taxon.genus}`),
+        citation: "iNaturalist", url: taxon.source};
+    }
     const first = flower.culture.findIndex(row => row.excerpt);
     if (first !== -1) {
       const original = flower.culture[first];
@@ -96,16 +110,29 @@ FF.flowerLetter = (() => {
     text(flower.en, 216, 37);
     text(flower.latin, 269, 34, muted, 1, "italic ");
     const frame = {x, y: 334, w: content, h: 560};
-    const scale = Math.max(frame.w / photo.naturalWidth, frame.h / photo.naturalHeight);
-    const cropW = frame.w / scale, cropH = frame.h / scale;
-    ctx.drawImage(photo, (photo.naturalWidth - cropW) / 2, (photo.naturalHeight - cropH) / 2, cropW, cropH,
-      frame.x, frame.y, frame.w, frame.h);
+    if (photo) {
+      const scale = Math.max(frame.w / photo.naturalWidth, frame.h / photo.naturalHeight);
+      const cropW = frame.w / scale, cropH = frame.h / scale;
+      ctx.drawImage(photo, (photo.naturalWidth - cropW) / 2, (photo.naturalHeight - cropH) / 2, cropW, cropH,
+        frame.x, frame.y, frame.w, frame.h);
+    } else {
+      ctx.fillStyle = "#ece9dc";
+      ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+      ctx.textAlign = "center";
+      ctx.fillStyle = muted;
+      ctx.font = `italic 44px ${serif}`;
+      ctx.fillText(flower.latin, width / 2, 579, content - 80);
+      ctx.textAlign = "left";
+    }
     if (source) {
       text(`${source.credit} · ${source.license} · ${t("裁切", "cropped")}`, 910, 19, muted);
       text(source.source, 937, 18, muted);
     }
-    text(flower.flower_language.editorial ? t("花语 · 编者题句", "Flower meaning · Editorial") : t("花语", "Flower meaning"), 976, 24, muted);
-    text(t(flower.flower_language.zh, flower.flower_language.en), 1010, 38, ink, 2);
+    const meaning = flower.flower_language;
+    const category = meaning ? (meaning.editorial ? t("花语 · 编者题句", "Flower meaning · Editorial") : t("花语", "Flower meaning"))
+      : t("植物分类", "Plant taxonomy");
+    text(category, 976, 24, muted);
+    text(meaning ? t(meaning.zh, meaning.en) : `${flower.taxon.family} · ${flower.taxon.genus}`, 1010, 38, ink, 2);
     ctx.beginPath();
     ctx.moveTo(x, 1117);
     ctx.lineTo(x + content, 1117);
@@ -129,7 +156,7 @@ FF.flowerLetter = (() => {
     if (!flower || document.getElementById("flower-letter-dialog")) return;
     const remembered = selection?.keys.has(flower.key) ? selection.photo : null;
     const source = options.upload || remembered ? null : (options.reference || flower.profile_photo);
-    const citation = reading(flower);
+    const citation = reading(flower, options.literaryRecord);
     const dialog = document.createElement("dialog");
     dialog.id = "flower-letter-dialog";
     dialog.className = "flower-letter-dialog";
@@ -154,10 +181,11 @@ FF.flowerLetter = (() => {
     try {
       let credit = source;
       let image;
-      try { image = await loadPhoto(options.upload || remembered || source.path); }
+      const imagePath = options.upload || remembered || source?.path;
+      try { if (imagePath) image = await loadPhoto(imagePath); }
       catch {
         credit = flower.profile_photo;
-        image = await loadPhoto(credit.path);
+        if (credit) image = await loadPhoto(credit.path);
       }
       if (!dialog.isConnected) return;
       const canvas = dialog.querySelector("canvas");

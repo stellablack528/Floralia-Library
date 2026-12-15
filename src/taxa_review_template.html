@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floralia Library · 文学审校</title>
+<style>
+body{margin:0;background:#f7f5ed;color:#20382e;font:16px/1.6 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem 1rem}
+h1{margin:.3rem 0;font:700 2rem Georgia,serif}
+.tools{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:1rem 0}
+input,select,button{font:inherit;padding:.35rem .5rem}
+input[type=search]{flex:1 1 18rem}
+button{background:#234c3a;color:white;border:1px solid #234c3a;border-radius:4px}
+button:disabled{opacity:.6}
+article{background:#fffdf7;border:1px solid #cfd8cd;padding:1rem;margin:.7rem 0;border-radius:.35rem}
+article h2,article p{margin:.2rem 0}
+article h2{font:700 1.25rem Georgia,serif}
+blockquote{margin:.7rem 0;padding-left:.8rem;border-left:3px solid #a2ba9e;white-space:pre-wrap}
+details label{display:block;margin:.25rem 0}
+details input{width:min(95%,42rem)}
+small{color:#4e6157}
+a{color:#255443}
+</style>
+</head>
+<body><main>
+  <h1>Floralia Library · 文学审校</h1>
+  <p>候选按植物语境共现分排序。对照原文及植物名称后勾选通过，再下载审核结果供导入发布。</p>
+  <div class="tools">
+    <input id="query" type="search" placeholder="搜索植物、作者、作品或原文" aria-label="搜索候选">
+    <select id="collection" aria-label="来源"><option value="">全部来源</option><option>全唐诗</option><option>Project Gutenberg</option></select>
+    <button id="download" disabled>下载所选审核结果</button>
+    <span id="status" role="status"></span>
+  </div>
+  <section id="results" aria-label="候选列表"></section>
+  <script id="review-data" type="application/json"><!-- REVIEW_DATA --></script>
+  <script>
+  const entries = JSON.parse(document.getElementById("review-data").textContent);
+  const selected = new Map();
+  const cards = document.getElementById("results");
+  const search = document.getElementById("query");
+  const collection = document.getElementById("collection");
+  const status = document.getElementById("status");
+  const download = document.getElementById("download");
+
+  function add(parent, tag, text = "") {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  }
+
+  function updateCount() {
+    const visible = [...cards.children].filter(card => !card.hidden).length;
+    status.textContent = `显示 ${visible} / ${entries.length} 条，已选 ${selected.size} 条`;
+    download.disabled = !selected.size;
+  }
+
+  entries.forEach((entry, index) => {
+    const card = add(cards, "article");
+    const label = add(card, "label");
+    const checkbox = add(label, "input");
+    checkbox.type = "checkbox";
+    label.append(" 通过");
+    add(card, "h2", `${entry.zh_name} · ${entry.latin_name}`);
+    add(card, "p", `${entry.author}《${entry.work_title}》`);
+    add(card, "small", `${entry.collection} · 共现分 ${entry.match_score} · 命中 ${entry.matched_term} · ${entry.locator}`);
+    const quote = add(card, "blockquote", entry.excerpt);
+    quote.lang = entry.language;
+    const link = add(card, "a", "核对原始出处");
+    link.href = entry.work_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    const details = add(card, "details");
+    add(details, "summary", "补充版本、段落或审核说明");
+    const fields = [
+      ["source_url", "核对网址", entry.work_url],
+      ["source_locator", "核对位置", entry.locator],
+      ["note_zh", "中文审核说明", "已核对原文与植物语境。沿用作品中的植物名称。"],
+      ["note_en", "English review note", "The passage and botanical context were checked. The plant name follows the source."],
+    ];
+    const decisions = {species_id: entry.species_id, work_url: entry.work_url, locator: entry.locator, status: "approved"};
+    for (const [field, caption, value] of fields) {
+      const label = add(details, "label", caption + " ");
+      const input = add(label, "input");
+      input.value = value;
+      decisions[field] = value;
+      input.addEventListener("input", () => { decisions[field] = input.value.trim(); });
+    }
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) selected.set(index, decisions);
+      else selected.delete(index);
+      updateCount();
+    });
+  });
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    entries.forEach((entry, index) => {
+      cards.children[index].hidden = Boolean(collection.value && entry.collection !== collection.value)
+        || ![entry.zh_name, entry.latin_name, entry.author, entry.work_title, entry.excerpt].join(" ").toLowerCase().includes(query);
+    });
+    updateCount();
+  }
+  search.addEventListener("input", filter);
+  collection.addEventListener("change", filter);
+  download.addEventListener("click", () => {
+    const json = JSON.stringify([...selected.values()], null, 2);
+    const url = URL.createObjectURL(new Blob([json], {type: "application/json;charset=utf-8"}));
+    const anchor = add(document.body, "a");
+    anchor.href = url;
+    anchor.download = "floralia-literature-decisions.json";
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  updateCount();
+  </script>
+</main></body>
+</html>

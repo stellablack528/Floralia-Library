@@ -1,0 +1,42 @@
+[
+  {
+    "species_id": "inat-78237",
+    "work_url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/%E8%AF%97%E7%BB%8F/shijing.json",
+    "locator": "国风 · 周南 · §2",
+    "status": "approved",
+    "source_url": "https://zh.wikisource.org/zh-hant/%E9%97%9C%E7%9D%A2",
+    "source_locator": "《诗经》国风 · 周南 · 《关雎》第 3–4 句",
+    "note_zh": "该处写采荇。《中国植物志》英文修订版将今名「荇菜」列为 Nymphoides peltata。书页采用的是古今名物关联。",
+    "note_en": "The poem describes gathering xingcai. Flora of China identifies the modern name with Nymphoides peltata. This is a literary association based on the plant name."
+  },
+  {
+    "species_id": "inat-82814",
+    "work_url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/%E5%AE%8B%E8%AF%8D/ci.song.0.json",
+    "locator": "Corpus entry 185 · §7",
+    "status": "approved",
+    "source_url": "https://zh.wikisource.org/zh-hant/%E6%9C%9B%E6%B5%B7%E6%BD%AE_%28%E6%9F%B3%E6%B0%B8%29",
+    "source_locator": "柳永《望海潮·东南形胜》下阕开头",
+    "note_zh": "「十里荷花」写钱塘湖景。植物智将「荷花」列为莲 Nelumbo nucifera 的俗名，适合作为该物种书页的文学阅读材料。",
+    "note_en": "The lotus blossoms are part of the Qiantang lake scene. iPlant lists hehua as a common name for Nelumbo nucifera, supporting the literary association."
+  },
+  {
+    "species_id": "inat-164091",
+    "work_url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/%E8%AF%97%E7%BB%8F/shijing.json",
+    "locator": "小雅 · 谷风之什 · §6",
+    "status": "rejected",
+    "source_url": "https://zh.wikisource.org/zh-hant/%E8%A9%A9%E7%B6%93/%E5%A4%A7%E6%9D%B1",
+    "source_locator": "《诗经》小雅 · 谷风之什 · 《大东》第六章",
+    "note_zh": "「牵牛」与织女、启明、长庚同处星象语境，指牵牛星。该词句不适合用于牵牛花书页。",
+    "note_en": "Qianniu appears alongside other celestial names and refers to a star. The passage is unsuitable for the morning glory entry."
+  },
+  {
+    "species_id": "inat-126583",
+    "work_url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/%E5%AE%8B%E8%AF%8D/ci.song.0.json",
+    "locator": "Corpus entry 759 · §2",
+    "status": "pending",
+    "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/NLC511-023031404015721-26167_%E6%AD%90%E9%99%BD%E6%96%87%E5%BF%A0%E5%85%AC%E6%96%87%E9%9B%86_%E4%BA%94.pdf#page=166",
+    "source_locator": "《欧阳文忠公文集》卷二百三十三，《清平乐·小庭春老》，扫描件第 166 页",
+    "note_zh": "原文及作者已核对。「红萱草」提供了颜色线索，物种层级的对应仍需核对。可作为后续萱草属的文化资料。",
+    "note_en": "The text and attribution are verified. The red daylily is a plausible genus-level association, while the species-level match needs further evidence."
+  }
+]

@@ -12,6 +12,7 @@ FF.store = (function () {
   const GUEST_KEY = "ff.guest";
   const HISTORY_KEY = "ff.history";
   const FAVS_KEY = "ff.favorites";
+  const LIT_KEY = "ff.lit";
 
   function read(key, fallback, storage = localStorage) {
     try {
@@ -70,7 +71,7 @@ FF.store = (function () {
   }
 
   function clearGuest() {
-    for (const key of [GUEST_KEY, HISTORY_KEY, FAVS_KEY]) sessionStorage.removeItem(key);
+    for (const key of [GUEST_KEY, HISTORY_KEY, FAVS_KEY, LIT_KEY]) sessionStorage.removeItem(key);
   }
 
   function setSession(user, remember) {
@@ -99,17 +100,30 @@ FF.store = (function () {
     const target = personalStorage(HISTORY_KEY);
     return target ? read(target.key, [], target.storage) : [];
   }
+  function litFlowers() {
+    const target = personalStorage(LIT_KEY);
+    if (!target) return new Set();
+    return new Set([
+      ...read(target.key, [], target.storage),
+      ...history().filter(entry => entry.source === "identify").map(entry => entry.key)
+    ]);
+  }
   function addHistory(entry) {
     const target = personalStorage(HISTORY_KEY);
     if (!target) return;
     const { key, storage } = target;
     const list = read(key, [], storage);
+    const source = entry.source || "identify";
+    const lit = personalStorage(LIT_KEY);
+    const species = litFlowers();
+    if (source === "identify") species.add(entry.key);
+    write(lit.key, [...species], lit.storage);
     list.unshift({
       key: entry.key,
       zh: entry.zh,
       en: entry.en,
       time: entry.time || Date.now(),
-      source: entry.source || "identify"   /* identify=识别 / library=浏览 */
+      source
     });
     write(key, list.slice(0, 200), storage);
   }
@@ -137,7 +151,7 @@ FF.store = (function () {
 
   return {
     register, login, startGuest, setSession, session, logout,
-    history, addHistory,
+    history, addHistory, litFlowers,
     favorites, isFavorite, toggleFavorite
   };
 })();

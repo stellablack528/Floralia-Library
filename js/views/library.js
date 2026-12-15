@@ -10,10 +10,43 @@ FF.views.library = (function () {
   const statusLabel = () => t("可查阅 · 暂未纳入拍照识别", "Library entry · Photo identification unavailable");
   const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const escapeHTML = (value) => String(value).replace(/[&<>"']/g, char => entities[char]);
+  const traitLabels = {
+    life_form: ["生活型", "Life form"], flowering_period: ["花期", "Flowering period"],
+    native_range: ["原产地", "Native range"], growth_habit: ["生境与生长习性", "Habitat and growth"],
+    light: ["光照", "Light"], cold_hardiness: ["耐寒性", "Cold hardiness"],
+    flower_shape: ["花朵形态", "Flower shape"], flower_color: ["花色", "Flower colour"],
+    petals: ["花瓣", "Petals"], inflorescence: ["花序", "Inflorescence"],
+    leaf_shape: ["叶形", "Leaf shape"], height: ["株高", "Plant height"], field_marks: ["辨识特征", "Field marks"],
+  };
+
+  function traitList(section, values) {
+    const fields = section === "biological_traits"
+      ? ["life_form", "flowering_period", "native_range", "growth_habit", "light", "cold_hardiness"]
+      : ["flower_shape", "flower_color", "petals", "inflorescence", "leaf_shape", "height", "field_marks"];
+    const known = new Map((values || []).map(value => [value.field, value]));
+    if (!known.size) return `<p class="folio-text">${t("资料待补充。", "Source-backed details are pending.")}</p>`;
+    return `<dl class="folio-traits-list">${fields.filter(field => known.has(field)).map(field => {
+      const row = known.get(field);
+      const [zh, en] = traitLabels[field];
+      return `<div><dt>${t(zh, en)}</dt><dd>${escapeHTML(t(row.zh, row.en))}
+        ${row.source_url ? `<small>${sourceLink({url: row.source_url, title: row.source_title,
+          publisher: row.status === "automatic" && !row.source_title.includes(" · ") ? "Wikipedia" : null})}
+          ${row.status === "automatic" ? t(" · 自动采集，待核对", " · Automatically collected, awaiting review")
+            : t(" · 来源已核对", " · Source checked")}</small>` : ""}</dd></div>`;
+    }).join("")}</dl>`;
+  }
 
   function sourceLink(source) {
-    const linkTitle = t(`${source.publisher} · ${source.title}`, source.title);
+    const linkTitle = source.publisher ? t(`${source.publisher} · ${source.title}`, source.title) : source.title;
     return `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(linkTitle)}</a>`;
+  }
+
+  function mergedTraits(curated, taxon, section) {
+    const entries = new Map((curated?.[section] || []).map(value => [value.field, value]));
+    for (const value of taxon?.[section] || []) {
+      if (!entries.has(value.field) || value.status === "reviewed") entries.set(value.field, value);
+    }
+    return [...entries.values()];
   }
 
   function localCulture(flower) {
@@ -225,62 +258,300 @@ FF.views.library = (function () {
   }
 
   /* ---------- 列表 ---------- */
-  function cardHTML(f) {
+  function cardHTML(f, lit) {
     const fav = FF.store.isFavorite(f.key) ? '<span class="fav">&#10084;</span>' : "";
     const [record] = localCulture(f);
     return `
-      <a class="lib-card" href="#/library/${encodeURIComponent(f.key)}">
+      <a class="lib-card" data-lit="${lit}" href="#/library/${encodeURIComponent(f.key)}">
         ${fav}
         <div class="no">No.${String(f.order).padStart(2, "0")}</div>
         <div class="zh">${escapeHTML(t(f.zh, f.en))}</div>
         <div class="en">${escapeHTML(t(f.en, f.latin))}</div>
         ${record ? `<div class="speak">${escapeHTML(record.kind)} · ${escapeHTML(record.theme)}</div>` : ""}
         ${FF.localService.model && !FF.recognition.supports(f.key) ? `<div class="speak">${statusLabel()}</div>` : ""}
+        <span class="folio-collection">${lit ? t("已点亮", "Discovered") : t("未点亮", "Undiscovered")}</span>
       </a>`;
+  }
+
+  function taxonCard(row) {
+    const profileText = {
+      collected: t("两类植物资料可查", "Both botanical sections available"),
+      partial: t("已有部分植物资料", "Partial botanical profile"),
+      missing: t("植物资料待补充", "Botanical profile pending"),
+      pending: t("植物资料待采集", "Botanical profile pending"),
+    }[row.botany_status];
+    return `<a class="lib-card" href="#/library/${encodeURIComponent(row.species_id)}">
+      <div class="zh">${escapeHTML(t(row.zh_name, row.en_name))}</div>
+      <div class="en">${escapeHTML(row.latin_name)}</div>
+      <div class="speak">${escapeHTML(row.family)}</div>
+      <span class="folio-collection">${profileText || ""}</span>
+    </a>`;
+  }
+
+  let atlasRequest;
+  const atlasBuckets = new Map();
+
+  async function atlasJSON(name) {
+    const response = await fetch(new URL(`js/taxa/${name}`, document.baseURI));
+    if (!response.ok) throw new Error(`Atlas HTTP ${response.status}`);
+    return response.json();
+  }
+
+  function atlasIndex() {
+    atlasRequest ||= atlasJSON("index.json").then(data => {
+      if (data.schema !== 1 || !Array.isArray(data.index) || !data.buckets?.length) throw new Error("Invalid atlas index");
+      return data;
+    }).catch(error => { atlasRequest = null; throw error; });
+    return atlasRequest;
+  }
+
+  async function taxonDetails(index, row) {
+    const number = Number(row.species_id.slice(5));
+    const filename = index.buckets[number % index.buckets.length];
+    if (!/^detail-\d{2}-[a-f0-9]{16}\.json$/.test(filename)) throw new Error("Invalid atlas detail file");
+    if (!atlasBuckets.has(filename)) {
+      atlasBuckets.set(filename, atlasJSON(filename).catch(error => { atlasBuckets.delete(filename); throw error; }));
+    }
+    const bucket = await atlasBuckets.get(filename);
+    if (!Object.hasOwn(bucket, row.species_id)) throw new Error("Plant is missing from the atlas detail file");
+    return {...row, ...bucket[row.species_id]};
+  }
+
+  function atlasFailure() {
+    return location.protocol === "file:"
+      ? t("当前通过 file:// 直接打开。请使用 Floralia 本机服务或 HTTP 静态服务浏览完整详情。",
+          "This page was opened through file://. Use the local Floralia service or an HTTP static server for full plant details.")
+      : t("暂时无法加载图鉴资料。", "Atlas data is temporarily unavailable.");
   }
 
   function renderList() {
     const local = FF.localService.model;
+    const cards = FF.data.flowers;
+    const lit = FF.store.litFlowers();
+    const countLit = cards.filter(flower => lit.has(flower.key)).length;
     document.getElementById("view").innerHTML = `
       <div class="page">
         <div class="page-kicker">${t("THE HERBARIUM · 花卉资料馆", "THE HERBARIUM")}</div>
         <h2>${t("花之书", "Flower Library")}</h2>
         <p class="lede">${t(`资料馆收录 ${FF.data.flowers.length} 页。${local ? `其中 ${FF.recognition.count} 类可拍照识别。` : ""}`, `${FF.data.flowers.length} flower folios. ${local ? `${FF.recognition.count} categories supported by photo identification.` : "Browse plant profiles, literature and historical uses."}`)}</p>
+        <div class="catalog-progress">
+          <label for="folio-progress">${t(`已点亮 ${countLit} / ${cards.length} 种花谱`, `Discovered ${countLit} / ${cards.length} flowers`)}</label>
+          <progress id="folio-progress" value="${countLit}" max="${cards.length || 1}"></progress>
+        </div>
         ${local ? `<p><a class="btn-ghost import-link" href="#/documents/import">${t("导入 PDF 文献", "Import a PDF")}</a></p>` : ""}
         <div class="lib-toolbar">
           <div class="lib-search">
             <span class="glyph">&#9906;</span>
             <input id="lib-q" type="search" aria-label="${t("搜索花卉资料", "Search flower folios")}" placeholder="${t("搜索花名、学名、作品或关键词…", "Search names, species, works or keywords…")}">
           </div>
+          <label class="lib-lit-filter"><input type="checkbox" id="lib-lit-only"> ${t("只看已点亮", "Discovered only")}</label>
+          <label class="lib-lit-filter"><input type="checkbox" id="lib-taxa"> ${t("浏览广谱图鉴", "Browse the plant atlas")}</label>
           <div class="lib-count" id="lib-count"></div>
         </div>
         <div class="lib-grid" id="lib-grid"></div>
+        <button class="btn-ghost" id="lib-more" type="button" hidden>${t("查看更多植物", "Show more plants")}</button>
       </div>`;
 
     const input = document.getElementById("lib-q");
+    const litOnly = document.getElementById("lib-lit-only");
     const grid = document.getElementById("lib-grid");
     const count = document.getElementById("lib-count");
+    const taxaToggle = document.getElementById("lib-taxa");
+    const more = document.getElementById("lib-more");
+    let limit = 48;
+    let atlasRows;
 
     function drawList() {
       const q = input.value.trim().toLowerCase();
-      const list = FF.data.flowers.filter((f) => {
+      litOnly.disabled = Boolean(taxaToggle?.checked);
+      more.hidden = true;
+      if (taxaToggle?.checked) {
+        if (!atlasRows) {
+          grid.textContent = t("正在加载图鉴索引…", "Loading the plant index…");
+          count.textContent = "";
+          atlasIndex().then(index => {
+            if (!grid.isConnected) return;
+            atlasRows = index.index;
+            drawList();
+          }).catch(() => {
+            if (grid.isConnected && taxaToggle.checked) grid.textContent = atlasFailure();
+          });
+          return;
+        }
+        const matches = atlasRows.filter(row => [row.zh_name, row.en_name, row.latin_name, row.family, row.genus]
+          .some(value => value.toLowerCase().includes(q)));
+        grid.innerHTML = matches.slice(0, limit).map(taxonCard).join("") || `<p>${t("未找到对应植物。", "No matching plants.")}</p>`;
+        count.textContent = t(`共 ${matches.length} 种植物`, `${matches.length} plants`);
+        more.hidden = matches.length <= limit;
+        return;
+      }
+      const list = cards.filter((f) => {
+        if (litOnly.checked && !lit.has(f.key)) return false;
         const topics = [...f.culture, ...localCulture(f)].flatMap(record => [record.kind, record.theme, record.creator, record.title, record.our_summary]);
         return !q || [f.zh, f.en, f.latin, f.family, f.genus, ...(f.aliases || []), ...f.traits, ...topics].join(" ").toLowerCase().includes(q);
       });
       grid.innerHTML = list.length
-        ? list.map((f) => cardHTML(f)).join("")
-        : `<div class="lib-empty" style="grid-column:1/-1;">${t(`找不到「${escapeHTML(input.value)}」，换个关键词试试。`, `No folios match “${escapeHTML(input.value)}”. Try another search.`)}</div>`;
+        ? list.map(f => cardHTML(f, lit.has(f.key))).join("")
+        : `<div class="lib-empty" style="grid-column:1/-1;">${litOnly.checked && !q
+          ? t("拍照识别一朵花，就能点亮它的书页。", "Identify a flower photo to discover its folio.")
+          : t(`找不到「${escapeHTML(input.value)}」，换个关键词试试。`, `No folios match “${escapeHTML(input.value)}”. Try another search.`)}</div>`;
       count.textContent = t(`共 ${list.length} 页 · 全 ${FF.data.flowers.length} 页`, `${list.length} of ${FF.data.flowers.length} folios`);
     }
 
-    input.addEventListener("input", drawList);
+    input.addEventListener("input", () => { limit = 48; drawList(); });
+    litOnly.addEventListener("change", drawList);
+    taxaToggle?.addEventListener("change", () => { limit = 48; drawList(); });
+    more.addEventListener("click", () => { limit += 48; drawList(); });
     drawList();
+  }
+
+  function corpusRecord(record, index) {
+    const review = record.review_details;
+    return `<article class="folio-culture"><h4>${escapeHTML(record.title)}</h4>
+      <p class="folio-evidence-label">${t("语料检索", "Corpus match")}
+      ${record.review_status === "pending" ? t(" · 命中词待核对", " · Match awaiting review") : t(" · 已审核", " · Reviewed")}</p>
+      <blockquote class="folio-excerpt" lang="${escapeHTML(record.language)}">${escapeHTML(record.excerpt)}</blockquote>
+      <p class="folio-text">${escapeHTML(record.author)} · ${sourceLink({url: record.url, title: record.title, publisher: t("语料出处", "Corpus source")})}
+        · ${escapeHTML(record.locator)} · ${escapeHTML(t(`命中词：${record.matched_term}`, `Matched term: ${record.matched_term}`))}</p>
+      ${review ? `<p class="folio-text">${escapeHTML(t(review.note_zh, review.note_en))} ·
+        ${sourceLink({url: review.source_url, title: review.source_locator})}</p>` : ""}
+      ${record.review_status === "approved" ? `<button class="btn-ghost" type="button" data-letter-corpus="${index}">
+        ${t("用这段生成花笺", "Use this excerpt in a flower letter")}</button>` : ""}
+    </article>`;
+  }
+
+  function relatedLiterature(context) {
+    if (!context) return "";
+    const title = context.relation === "genus" ? t("同属文化延伸", "Literature from the same genus")
+      : t("同科文化延伸", "Literature from the same family");
+    return `<h4 class="folio-label">${title}</h4><p class="folio-text">${t("以下文字的出处对应所列近缘植物。", "These sources describe the related plants shown below.")}</p>
+      ${context.origins.map(origin => {
+        const flower = FF.data.byKey(origin.folio_key);
+        const entry = flower && (localCulture(flower).find(row => row.excerpt) || localCulture(flower)[0]);
+        if (!entry) return "";
+        return `<article class="folio-culture"><p class="folio-text"><a href="#/library/${encodeURIComponent(origin.folio_key)}">${escapeHTML(t(origin.zh_name, origin.en_name))}</a>
+          · <i>${escapeHTML(origin.latin_name)}</i></p>${cultureHTML(entry)}</article>`;
+      }).join("")}`;
+  }
+
+  function renderTaxon(taxon) {
+    const title = t(taxon.zh_name, taxon.en_name);
+    const curated = FF.data.byKey(taxon.page_slug);
+    const traits = section => mergedTraits(curated, taxon, section);
+    const candidates = taxon.literary_records.filter(row => row.review_status === "pending");
+    const approved = taxon.literary_records.filter(row => row.review_status === "approved");
+    const view = document.getElementById("view");
+    view.innerHTML = `<div class="page"><div class="folio-wrap"><article class="folio-card">
+      <a class="back" href="#/library">&#8592; ${t("返回资料馆", "Back to the library")}</a>
+      <h2 class="folio-name">${escapeHTML(title)}</h2>
+      <div class="folio-latin">${escapeHTML(taxon.latin_name)}</div>
+      <div class="folio-en">${escapeHTML(t(taxon.en_name, taxon.zh_name))} · ${escapeHTML(taxon.family)} · ${escapeHTML(taxon.genus)}</div>
+      ${curated ? `<p><a href="#/library/${encodeURIComponent(curated.key)}">${t("打开馆藏书页", "Open the collection folio")}</a></p>` : ""}
+      <section class="folio-section" aria-label="${t("对照图", "Comparison photos")}">
+        <div class="reference-photos atlas-photos" id="taxon-photos" aria-live="polite">
+          ${curated ? profilePhotoHTML(curated) : ""}
+        </div>
+        <p class="folio-text" id="taxon-photo-status" aria-live="polite"></p>
+      </section>
+      <section class="folio-section"><h3>${t("生物属性", "Biological traits")}</h3>${traitList("biological_traits", traits("biological_traits"))}</section>
+      <section class="folio-section"><h3>${t("外形特征", "Morphology")}</h3>${traitList("morphology", traits("morphology"))}</section>
+      <p class="folio-text">${sourceLink({url: taxon.source, title: taxon.latin_name, publisher: "iNaturalist"})}
+        ${curated ? ` · ${curated.sources.map(sourceLink).join(" · ")}` : ""}</p>
+      <section class="folio-section"><h3>${t("文学与文化资料", "Literature and culture")}</h3>
+        ${curated ? localCulture(curated).map(cultureHTML).join("") : ""}
+        ${approved.map(corpusRecord).join("")}
+        ${relatedLiterature(taxon.literary_context)}
+        ${candidates.length ? `<details><summary>${t("查看待审语料候选", "View unreviewed corpus matches")}</summary>${candidates.map(corpusRecord).join("")}</details>` : ""}
+        ${!curated && !approved.length && !taxon.literary_context && !candidates.length ? `<p class="folio-text">${t("文学资料待补充。", "Literary sources are pending.")}</p>` : ""}
+      </section>
+      <div class="folio-actions"><button class="btn-ghost" type="button" id="folio-letter">${t("生成今日花笺", "Make a flower letter")}</button></div>
+    </article></div></div>`;
+    const photos = view.querySelector("#taxon-photos");
+    const status = view.querySelector("#taxon-photo-status");
+    let reference = curated?.profile_photo;
+    if (FF.localService.model) {
+      status.textContent = t("正在查找 iNaturalist 对照图…", "Looking for iNaturalist comparison photos…");
+      FF.localService.request(`/api/taxon/preview?species_id=${encodeURIComponent(taxon.species_id)}`).then(result => {
+        if (!photos.isConnected) return;
+        if (!result.photos.length) throw new Error();
+        status.textContent = "";
+        if (!reference) {
+          const first = result.photos[0];
+          reference = {...first, path: first.url, credit: first.attribution};
+        }
+        photos.insertAdjacentHTML("beforeend", result.photos.map(photo => `<figure>
+          <img loading="lazy" src="${escapeHTML(photo.url)}" alt="${escapeHTML(title)}">
+          <figcaption>${escapeHTML(photo.attribution)} · ${sourceLink({url: photo.source, publisher: "iNaturalist", title: "iNaturalist"})}
+            · ${sourceLink({url: photo.license_url, title: photo.license, publisher: t("许可", "License")})}</figcaption>
+        </figure>`).join(""));
+      }).catch(() => { status.textContent = t("暂无 iNaturalist 对照图。", "No iNaturalist comparison photo available."); });
+    }
+    const flower = {
+      key: taxon.species_id, zh: taxon.zh_name, en: taxon.en_name, latin: taxon.latin_name, taxon
+    };
+    view.querySelector("#folio-letter").addEventListener("click", () => FF.flowerLetter.show(flower, {reference}));
+    for (const button of view.querySelectorAll("[data-letter-corpus]")) {
+      button.addEventListener("click", () => FF.flowerLetter.show(flower,
+        {reference, literaryRecord: approved[Number(button.dataset.letterCorpus)]}));
+    }
   }
 
   /* ---------- 详情书页 ---------- */
   function renderDetail(params) {
     const f = FF.data.byKey(params.key);
-    if (!f) { location.hash = "#/library"; return; }
+    if (f) {
+      renderFolio(f);
+      const marker = document.getElementById("folio-botany");
+      atlasIndex().then(async index => {
+        const row = index.index.find(entry => entry.page_slug === f.key);
+        if (row && marker?.isConnected) {
+          const taxon = await taxonDetails(index, row);
+          if (marker.isConnected) {
+            for (const section of ["biological_traits", "morphology"]) {
+              marker.querySelector(`[data-atlas-field="${section}"]`).innerHTML = traitList(section, mergedTraits(f, taxon, section));
+            }
+            const literature = marker.closest(".folio-card").querySelector("[data-atlas-literature]");
+            const approved = taxon.literary_records.filter(record => record.review_status === "approved");
+            literature.innerHTML = approved.map(corpusRecord).join("");
+            for (const button of literature.querySelectorAll("[data-letter-corpus]")) {
+              button.addEventListener("click", () => FF.flowerLetter.show(f,
+                {literaryRecord: approved[Number(button.dataset.letterCorpus)]}));
+            }
+          }
+        }
+      }).catch(() => { if (marker?.isConnected) marker.querySelector("[data-atlas-status]").textContent = atlasFailure(); });
+      return;
+    }
+    if (!/^inat-[1-9]\d*$/.test(params.key)) { location.hash = "#/library"; return; }
+    const view = document.getElementById("view");
+    const holder = document.createElement("div");
+    holder.className = "page";
+    view.replaceChildren(holder);
+    holder.innerHTML = `<p class="folio-text" role="status"></p><button class="btn-ghost" type="button" hidden>${t("重试", "Retry")}</button>`;
+    const status = holder.querySelector("p");
+    const retry = holder.querySelector("button");
+    const load = async () => {
+      status.textContent = t("正在加载植物详情…", "Loading plant details…");
+      retry.hidden = true;
+      try {
+        const index = await atlasIndex();
+        const row = index.index.find(entry => entry.species_id === params.key);
+        if (!row) {
+          status.textContent = t("图鉴里未找到这个物种。", "This species is absent from the atlas.");
+          return;
+        }
+        const taxon = await taxonDetails(index, row);
+        if (holder.isConnected) renderTaxon(taxon);
+      } catch {
+        status.textContent = atlasFailure();
+        retry.hidden = location.protocol === "file:";
+      }
+    };
+    retry.addEventListener("click", load);
+    load();
+  }
+
+  function renderFolio(f) {
     const recognizable = FF.recognition.supports(f.key);
     const evidenceAvailable = Boolean(FF.localService.model);
 
@@ -316,10 +587,11 @@ FF.views.library = (function () {
               <div class="folio-profile">
                 ${profilePhotoHTML(f)}
                 <div class="folio-profile-notes">
-                  <div class="folio-label">${t("辨识特征", "Field marks")}</div>
-                  <div class="folio-traits">${profile.traits.map(trait => `<span>${escapeHTML(trait)}</span>`).join("")}</div>
-                  <div class="folio-label">${t("生境与花期", "Habitat and flowering season")}</div>
-                  <div class="folio-text">${escapeHTML(profile.habitat)} ${escapeHTML(profile.season)}</div>
+                  <h4 class="folio-label">${t("生物属性", "Biological traits")}</h4>
+                  <div data-atlas-field="biological_traits">${traitList("biological_traits", f.biological_traits)}</div>
+                  <h4 class="folio-label">${t("外形特征", "Morphology")}</h4>
+                  <div data-atlas-field="morphology">${traitList("morphology", f.morphology)}</div>
+                  <p class="folio-text" data-atlas-status aria-live="polite"></p>
                   <div class="folio-label">${t("类别说明", "Species notes")}</div>
                   <div class="folio-text">${escapeHTML(profile.note)}</div>
                   ${profile.comparison ? `<h4 class="folio-label">${t("容易混淆的花", "Look-alikes")}</h4><p class="folio-text">${escapeHTML(profile.comparison)}</p>` : ""}
@@ -331,6 +603,7 @@ FF.views.library = (function () {
             <section class="folio-section" id="folio-literature" tabindex="-1" aria-labelledby="folio-literature-heading">
               <h3 id="folio-literature-heading">${literatureLabel}</h3>
               ${culture.length ? culture.map(cultureHTML).join("") : `<p class="folio-text">${t("文学典故与用物史待补充。", "Literary references and historical uses are pending.")}</p>`}
+              <div data-atlas-literature></div>
             </section>
             ${f.published_excerpts?.length ? `
               <section class="folio-section" aria-labelledby="folio-published-excerpts">

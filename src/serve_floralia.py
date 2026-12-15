@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import torch
 
 from bioclip_gallery import DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, DEFAULT_INDEX, REFERENCE_PATH, ReferenceGallery
+from curate_catalog import stage_taxon
 from document_import import MAX_PDF_BYTES, DocumentImports, ImportBusy
 from document_translation import DEFAULT_PORT, MAX_TRANSLATION, MODEL as TRANSLATION_MODEL, TranslationError
 from document_translation import translate, translation_available
@@ -25,6 +26,8 @@ from floralia_model import MAX_UPLOAD_BYTES, ROOT, InvalidPhoto, grad_cam, ident
 from knowledge_store import DEFAULT_DB, EvidenceCitationError, open_store
 from migrate_unified_db import DEFAULT_PREVIEW, migrate
 from sync_web_cards import CatalogValidationError, publish
+from taxa_previews import TaxonPreviews
+from taxa_text_index import DEFAULT_TAXA_INDEX, DEFAULT_TAXA_ROUTING, TaxaTextIndex, load_taxa_routing
 
 
 MARKER = "<!-- floralia-local-model -->"
@@ -32,6 +35,9 @@ EVIDENCE_PATH = "/api/evidence/"
 IMPORT_PATH = "/api/document-imports"
 BIOCLIP_PATH = "/api/bioclip"
 PUBLISH_PATH = "/api/admin/publish"
+TAXON_PREVIEW = "/api/taxon/preview"
+TAXON_PHOTO = "/api/taxon/photo/"
+TAXON_DRAFTS = "/api/taxon/drafts"
 BROWSER_MODELS = ROOT / "models/browser-trial"
 BROWSER_ASSETS = {
     "bloom25.json": "application/json",
@@ -88,7 +94,7 @@ def evidence_version(record):
 
 
 def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_port=DEFAULT_PORT,
-                gallery=None, gallery_unavailable=False, routing=None, catalog_index=None):
+                gallery=None, gallery_unavailable=False, routing=None, catalog_index=None, taxa=None):
     routing = load_routing(DEFAULT_ROUTING) if routing is None else routing
     index = (web / "index.html").read_text(encoding="utf-8")
     if index.count(MARKER) != 1:
@@ -98,16 +104,20 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
     config["referenceGallery"] = gallery is not None or gallery_unavailable
     config["browserOnnx"] = all((BROWSER_MODELS / name).is_file() for name in BROWSER_ASSETS)
     config["referenceKeys"] = sorted({row["page_slug"] for row in gallery.rows if row.get("page_slug")}) if gallery else []
+    catalog_names = ({row["scientific_name"].casefold(): row["page_slug"] for row in gallery.rows if row.get("page_slug")}
+                     if gallery else {})
     scope_size = len(set(config["classKeys"][:25] if config["browserOnnx"] else config["classKeys"])
                      | set(config["referenceKeys"]))
     page = index.replace(MARKER, f"<script>window.FF_LOCAL_MODEL = {json.dumps(config)};</script>").encode("utf-8")
     translation_lock = Lock()
     publish_lock = Lock()
     imports = DocumentImports(knowledge_db)
+    previews = TaxonPreviews()
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     allowed_origins = {f"http://{host}" for host in allowed_hosts}
-    with open_store(knowledge_db) as store:
-        flower_keys = {row["class_key"] for row in store.rows("SELECT class_key FROM folio_details")}
+    def known_folio(class_key):
+        with open_store(knowledge_db) as store:
+            return store.has_folio(class_key)
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, code, body, content_type):
@@ -157,11 +167,14 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 "index_digest": gallery.digest if gallery else None,
                 "indexed_species_count": len(gallery.groups) if gallery else 0,
                 "indexed_reference_count": len(gallery.rows) if gallery else 0,
+                "taxa_species_count": len(taxa.rows) if taxa else 0,
+                "taxa_routing": taxa.routing if taxa else None,
                 "bioclip_query_backend": gallery.encoder.query_backend if gallery else None,
                 "routing": routing,
                 "cpu_threads": torch.get_num_threads(),
                 "modules": {"grad_cam": model is not None, "browser_onnx": config["browserOnnx"],
                             "bioclip": gallery is not None,
+                            "open_taxa": taxa is not None,
                             "bioclip_multimodal": gallery is not None and gallery.text_vectors is not None,
                             "translation": translation_available(translation_port)},
             })
@@ -169,10 +182,58 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
         def reference_result(self, raw):
             if gallery is None:
                 return {"reference_unavailable": True}
-            with inference_slot():
-                candidates = gallery.match(raw)
+            with inference_slot(), gallery.lock:
+                vector = gallery.encode_query(raw)
+                candidates = gallery.search(vector)
+                decision = reference_decision(candidates, routing)
+                result = taxa.search(vector) if taxa and decision["reference_rejected"] else {
+                    "source": None if decision["reference_rejected"] else "curated_gallery"
+                }
+            for candidate in result.get("taxa_candidates", []):
+                candidate["page_slug"] = catalog_names.get(candidate["latin_name"].casefold())
             return {"reference_candidates": candidates, "reference_min_score": routing["T_abs"],
-                    "scope_count": scope_size, **reference_decision(candidates, routing)}
+                    "scope_count": scope_size, **decision, **result}
+
+        def taxon_preview(self, query):
+            species_id = parse_qs(query).get("species_id", [""])[0]
+            with open_store(knowledge_db) as store:
+                taxon_id = store.taxon_number(species_id)
+            if taxon_id is None and taxa and species_id in taxa.by_id:
+                taxon_id = taxa.by_id[species_id]["taxon_id"]
+            if taxon_id is None:
+                self.send_error(404, "找不到这个广谱植物条目。")
+                return
+            self.json_reply(200, {"species_id": species_id, "photos": previews.get(taxon_id)})
+
+        def taxon_draft(self, origin):
+            if origin != f"http://{self.headers.get('Host')}":
+                self.send_error(403, "请从本机网页收录植物草稿。")
+                return
+            size = self.headers.get("Content-Length", "")
+            if not size.isascii() or not size.isdecimal() or len(size) > 4 or not 1 <= int(size) <= 1024:
+                self.send_error(400, "请输入有效的植物编号。")
+                return
+            if self.headers.get_content_type() != "application/json":
+                self.send_error(415, "请使用 JSON 提交植物编号。")
+                return
+            self.connection.settimeout(5)
+            try:
+                body = json.loads(self.rfile.read(int(size)))
+                species_id = body.get("species_id") if isinstance(body, dict) else None
+            except (ValueError, TimeoutError):
+                self.send_error(400, "植物草稿请求格式无效。")
+                return
+            row = taxa.by_id.get(species_id) if taxa and isinstance(species_id, str) else None
+            if row is None:
+                self.send_error(404, "找不到这个广谱植物条目。")
+                return
+            existing_key = catalog_names.get(row["latin_name"].casefold())
+            if existing_key:
+                self.json_reply(200, {"status": "published", "key": existing_key, "created": False})
+                return
+            with open_store(knowledge_db) as store:
+                result = stage_taxon(store, row)
+            self.json_reply(201 if result["created"] else 200, result)
 
         def import_pdf(self, query):
             options = parse_qs(query)
@@ -222,7 +283,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                         or any(not isinstance(payload.get(key), str) for key in keys)):
                     raise ValueError("请填写摘录资料。")
                 class_key, *fields = (payload[key].strip() for key in keys)
-                if class_key not in flower_keys:
+                if not known_folio(class_key):
                     raise ValueError("请选择有效的花卉书页。")
                 result = imports.save(job, class_key, *fields)
             except (json.JSONDecodeError, UnicodeError, TimeoutError):
@@ -238,7 +299,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             self.json_reply(200, result)
 
         def get_evidence(self, class_key, query):
-            if class_key not in flower_keys:
+            if not known_folio(class_key):
                 self.json_reply(404, {"error": "找不到这页花卉资料。"})
                 return
             status = parse_qs(query, keep_blank_values=True).get("status", ["approved"])
@@ -264,7 +325,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
                 self.json_reply(403, {"error": "审核只能在本机书页发起。"})
                 return
-            if class_key not in flower_keys:
+            if not known_folio(class_key):
                 self.json_reply(404, {"error": "找不到这页花卉资料。"})
                 return
             length = self.headers.get("Content-Length", "")
@@ -423,6 +484,17 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if path == "/api/health":
                 self.get_health()
                 return
+            if path == TAXON_PREVIEW:
+                self.taxon_preview(route.query)
+                return
+            if path.startswith(TAXON_PHOTO):
+                try:
+                    photo = previews.photo(path.removeprefix(TAXON_PHOTO))
+                except FileNotFoundError:
+                    self.send_error(404)
+                else:
+                    self.reply(200, photo, "image/jpeg")
+                return
             if path.startswith("/models/browser-trial/"):
                 name = path.removeprefix("/models/browser-trial/")
                 asset = BROWSER_MODELS / name
@@ -473,7 +545,7 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             route = urlsplit(self.path)
             evidence_path = unquote(route.path)
             import_path = evidence_path == IMPORT_PATH or evidence_path.startswith(IMPORT_PATH + "/")
-            if (route.path not in {"/api/identify", "/api/grad-cam", BIOCLIP_PATH, PUBLISH_PATH}
+            if (route.path not in {"/api/identify", "/api/grad-cam", BIOCLIP_PATH, PUBLISH_PATH, TAXON_DRAFTS}
                     and not evidence_path.startswith(EVIDENCE_PATH) and not import_path):
                 self.send_error(404)
                 return
@@ -483,6 +555,9 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 return
             if route.path == PUBLISH_PATH:
                 self.publish_catalog()
+                return
+            if route.path == TAXON_DRAFTS:
+                self.taxon_draft(origin)
                 return
             if import_path:
                 if origin != f"http://{self.headers.get('Host')}":
@@ -589,6 +664,8 @@ def main():
     parser.add_argument("--bioclip-index", "--bioclip-cache", type=Path, help="BioCLIP JSON index metadata")
     parser.add_argument("--bioclip-encoder", type=Path, default=DEFAULT_ENCODER)
     parser.add_argument("--routing", type=Path, default=DEFAULT_ROUTING)
+    parser.add_argument("--taxa-index", type=Path, default=DEFAULT_TAXA_INDEX)
+    parser.add_argument("--taxa-routing", type=Path, default=DEFAULT_TAXA_ROUTING)
     parser.add_argument("--bioclip-min-score", type=float)
     parser.add_argument("--bloom-route-min", type=float)
     args = parser.parse_args()
@@ -610,6 +687,7 @@ def main():
                else None)
     migrate(args.knowledge_db, web / "js/data.js", preview)
     gallery = None
+    taxa = None
     gallery_unavailable = False
     index = args.bioclip_index or (DEFAULT_INDEX if DEFAULT_INDEX.is_file() else DEFAULT_CACHE)
     if index.suffix == ".npz" and index.with_suffix(".json").is_file():
@@ -623,10 +701,16 @@ def main():
             logging.warning("BioCLIP index unavailable at startup: %s", exc)
             gallery = None
             gallery_unavailable = True
+    if gallery and args.taxa_index.is_file():
+        try:
+            taxa = TaxaTextIndex(args.taxa_index, gallery.encoder.fingerprint, load_taxa_routing(args.taxa_routing))
+            print(f"BioCLIP text index loaded: {len(taxa.rows)} plant species", flush=True)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            logging.warning("BioCLIP text index unavailable at startup: %s", exc)
     with ThreadingHTTPServer(("127.0.0.1", args.port),
                              handler_for(web, model, classes, args.port, args.knowledge_db,
                                          args.translation_port, gallery, gallery_unavailable, routing,
-                                         index if index.suffix == ".json" else None)) as server:
+                                         index if index.suffix == ".json" else None, taxa)) as server:
         print(f"{model_identity(classes)[1]} · http://127.0.0.1:{args.port}/", flush=True)
         server.serve_forever()
 

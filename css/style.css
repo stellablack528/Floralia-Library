@@ -209,6 +209,17 @@ a { color: var(--forest); }
 .reference-photos figure { margin: 0; }
 .reference-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--paper); border-radius: 5px; }
 .reference-photos figcaption { margin-top: .25rem; color: var(--muted); text-align: center; font-size: .78rem; }
+.taxon-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .45rem .8rem; margin: .7rem 0; }
+.taxon-fields dt, .taxon-previews { color: var(--muted); font-size: .78rem; }
+.taxon-fields dd { margin: 0; overflow-wrap: anywhere; }
+.folio-traits-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem 1.25rem; }
+.folio-traits-list dt { color: var(--forest); font-weight: 600; }
+.folio-traits-list dd { margin: .25rem 0 0; }
+.folio-traits-list small { display: block; color: var(--muted); }
+.atlas-photos:empty { display: none; }
+#lib-more { margin: 1rem 0; }
+.taxon-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .5rem; }
+[data-taxon-draft] { margin-top: .7rem; }
 .deep-gallery-option { display: block; margin-top: .8rem; color: var(--forest); }
 .deep-gallery-option input { accent-color: var(--forest); }
 .engine-status { margin: .65rem 0 0; color: var(--muted); font-size: .85rem; }
@@ -234,6 +245,11 @@ a { color: var(--forest); }
 .lib-search input:focus { border-color: var(--cover-green); }
 .lib-search .glyph { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: #9aa392; }
 .lib-count { color: var(--muted); font-size: .82rem; margin-left: auto; }
+.catalog-progress { display: grid; gap: .48rem; max-width: 420px; margin-top: 1.4rem; color: var(--forest); }
+.catalog-progress label { font-weight: 600; }
+.catalog-progress progress { width: 100%; height: .65rem; accent-color: var(--cover-green); }
+.lib-lit-filter { display: flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--forest); }
+.lib-lit-filter input { accent-color: var(--cover-green); }
 
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1.15rem; }
 .lib-card {
@@ -252,6 +268,8 @@ a { color: var(--forest); }
 .lib-card .en { font-family: var(--latin); font-style: italic; color: var(--muted); font-size: .92rem; margin-top: .15rem; }
 .lib-card .speak { color: #5e6c60; font-size: .8rem; line-height: 1.6; margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--line); }
 .lib-card .fav { position: absolute; right: .9rem; top: .9rem; color: var(--brick); font-size: .95rem; }
+.folio-collection { display: inline-block; margin-top: .8rem; padding: .12rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .72rem; }
+.lib-card[data-lit="true"] .folio-collection { color: var(--forest); border-color: #c5d3bf; background: #eaf1e5; }
 
 .lib-empty { text-align: center; color: var(--muted); padding: 3.5rem 0; }
 

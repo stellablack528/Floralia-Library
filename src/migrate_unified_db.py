@@ -9,6 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from knowledge_store import DEFAULT_DB, ROOT, initialize, open_store
+from culture_scope import curated_region, outside_scope
 
 DEFAULT_FOLIOS = ROOT / "js/data.js"
 DEFAULT_PREVIEW = DEFAULT_DB.parent / "p1-p2-preview/review.sqlite3"
@@ -59,23 +60,26 @@ def merge_folios(store, cards):
         store.db.execute("INSERT INTO folio_details VALUES (?, ?, ?, ?)",
                          (key, card["order"], model_id, ordered_json(details)))
         for position, (entry, translation) in enumerate(zip(card["culture"], card["english"]["culture"], strict=True), 1):
+            if outside_scope(*(entry.get(name) for name in ("title", "creator", "theme", "our_summary", "scope", "excerpt"))):
+                raise ValueError(f"{key}: 文化出处超出收录范围")
             source_id = store._source_id(entry)
             excerpt = entry.get("excerpt")
             store.db.execute(
                 """INSERT INTO cultural_entries
                    (class_key, source_id, kind, theme, creator, locator, summary, scope, checked_on,
                     excerpt, excerpt_language, citation_title, citation_publisher, provenance_type,
-                    location_verified, folio_position, translation_json)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    location_verified, folio_position, translation_json, culture_region)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT(class_key, source_id, locator) DO UPDATE SET
                        excerpt = excluded.excerpt, excerpt_language = excluded.excerpt_language,
                        citation_title = excluded.citation_title, citation_publisher = excluded.citation_publisher,
                        provenance_type = excluded.provenance_type, location_verified = excluded.location_verified,
-                       folio_position = excluded.folio_position, translation_json = excluded.translation_json""",
+                       folio_position = excluded.folio_position, translation_json = excluded.translation_json,
+                       culture_region = excluded.culture_region""",
                 (key, source_id, entry["kind"], entry["theme"], entry["creator"], entry["locator"], entry["our_summary"],
                  entry["scope"], entry["checked_on"], excerpt, entry.get("excerpt_language"), entry["title"], entry["publisher"],
                  "original_quote" if excerpt else "editorial_summary",
-                 int(bool(STRUCTURAL_LOCATOR.search(entry["locator"]))), position, ordered_json(translation)),
+                 int(bool(STRUCTURAL_LOCATOR.search(entry["locator"]))), position, ordered_json(translation), curated_region(entry)),
             )
 
 

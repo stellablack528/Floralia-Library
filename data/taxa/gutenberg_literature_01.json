@@ -1,0 +1,11 @@
+[
+  {"work_title":"I wandered lonely as a Cloud","author":"William Wordsworth","url":"https://www.gutenberg.org/ebooks/8824",
+   "locator":"Poems in Two Volumes, Volume 2, poem 7, final two lines","culture_region":"western","language":"en",
+   "passages":["And then my heart with pleasure fills, And dances with the Daffodils."]},
+  {"work_title":"To the Daisy","author":"William Wordsworth","url":"https://www.gutenberg.org/ebooks/8824",
+   "locator":"Poems in Two Volumes, Volume 2, To the Daisy (With little here to do or see), opening stanza","culture_region":"western","language":"en",
+   "passages":["With little here to do or see Of things that in the great world be, Sweet Daisy! oft I talk to thee,"]},
+  {"work_title":"Almost!","author":"Emily Dickinson","url":"https://www.gutenberg.org/ebooks/2678",
+   "locator":"Poems by Emily Dickinson, Series One, Life VII, final lines","culture_region":"western","language":"en",
+   "passages":["So unsuspected violets Within the fields lie low, Too late for striving fingers That passed, an hour ago."] }
+]

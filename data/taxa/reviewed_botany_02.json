@@ -1,0 +1,177 @@
+[
+  {
+    "species_id": "inat-55845", "latin_name": "Viola odorata",
+    "sources": {"nc": {"title": "NC State Extension · Viola odorata", "url": "https://plants.ces.ncsu.edu/plants/viola-odorata/"}},
+    "traits": {
+      "native_range": ["欧洲和西亚。", "Europe and western Asia.", "nc"],
+      "flowering_period": ["北卡州立大学园艺档案记为春季。", "Spring in the NC State horticultural profile.", "nc"],
+      "life_form": ["多年生草本，可由匍匐茎扩展。", "An herbaceous perennial that spreads by stolons.", "nc"],
+      "flower_shape": ["小花单生并带香气，下方花瓣较大，基部有距。", "Fragrant, solitary flowers have a larger, spurred lower petal.", "nc"],
+      "leaf_shape": ["心形叶从基部呈莲座状长出。", "Heart-shaped leaves form a basal rosette.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-79312", "latin_name": "Tagetes erecta",
+    "sources": {"nc": {"title": "NC State Extension · Tagetes erecta", "url": "https://plants.ces.ncsu.edu/plants/tagetes-erecta/"}},
+    "traits": {
+      "native_range": ["墨西哥和危地马拉。", "Mexico and Guatemala.", "nc"],
+      "flowering_period": ["北卡州立大学园艺档案记为初夏至初秋。", "Early summer into early autumn in the NC State horticultural profile.", "nc"],
+      "life_form": ["一年生草本。", "An herbaceous annual.", "nc"],
+      "inflorescence": ["头状花序，常见园艺品种有重瓣状花头。", "Flower heads, often double in cultivated varieties.", "nc"],
+      "flower_color": ["常见黄色、橙色，亦有乳白和双色栽培品种。", "Commonly yellow or orange, with creamy white and bicolour cultivars.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-154852", "latin_name": "Pachira aquatica",
+    "sources": {
+      "nc": {"title": "NC State Extension · Pachira aquatica", "url": "https://plants.ces.ncsu.edu/plants/pachira-aquatica/"},
+      "kew": {"title": "Kew Plants of the World Online · Pachira aquatica", "url": "https://powo.science.kew.org/taxon/179762-2"}
+    },
+    "traits": {
+      "native_range": ["墨西哥经中美洲至南美洲热带地区。", "From Mexico through Central America into tropical South America.", "kew"],
+      "flowering_period": ["北卡州立大学园艺档案记为春季。室内盆栽很少见花。", "Listed as spring in the NC State horticultural profile. Indoor specimens seldom bloom.", "nc"],
+      "flower_shape": ["花大而单生，具乳白色花瓣和多枚长雄蕊，雄蕊末端带红。", "Large solitary flowers have cream petals and many long, red-tipped stamens.", "nc"],
+      "leaf_shape": ["掌状复叶，通常有 5–9 枚小叶。", "Palmately compound leaves usually have five to nine leaflets.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-201458", "latin_name": "Ficus lyrata",
+    "sources": {
+      "nc": {"title": "NC State Extension · Ficus lyrata", "url": "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"},
+      "kew": {"title": "Kew Plants of the World Online · Flora of West Tropical Africa", "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:853158-1/general-information"}
+    },
+    "traits": {
+      "native_range": ["热带非洲西部及中西部。", "Western and west-central tropical Africa.", "kew"],
+      "life_form": ["湿润热带的半附生乔木。", "A hemiepiphytic tree of humid tropical habitats.", "kew"],
+      "growth_habit": ["室内盆栽少见开花。", "Indoor plants rarely flower.", "nc"],
+      "inflorescence": ["细小的单性花藏于肉质隐头花序内。", "Minute, unisexual flowers are enclosed inside a fleshy fig structure.", "nc"],
+      "leaf_shape": ["叶大而厚，叶脉明显，叶片常呈提琴形。", "Large, leathery leaves often have a fiddle-like outline and prominent veins.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-327780", "latin_name": "Plectranthus verticillatus",
+    "sources": {"sanbi": {"title": "南非国家生物多样性研究所 PlantZAfrica · Plectranthus verticillatus", "url": "https://pza.sanbi.org/plectranthus-verticillatus"}},
+    "traits": {
+      "native_range": ["非洲东南部，南非记录见于林缘与疏林。", "Southeastern Africa, where it occurs at forest edges and in woodland.", "sanbi"],
+      "flowering_period": ["南非植物园资料记载，园栽植株可零星开花，春季和晚秋较多。", "In South African garden records, plants flower intermittently, with stronger flushes in spring and late autumn.", "sanbi"],
+      "inflorescence": ["小花轮生，排列成枝端的总状花序。", "Small flowers are arranged in whorls along terminal racemes.", "sanbi"],
+      "leaf_shape": ["叶近圆至倒卵形，略肉质，叶缘有圆齿。", "Rounded to obovate, slightly fleshy leaves have scalloped edges.", "sanbi"]
+    }
+  },
+  {
+    "species_id": "inat-135394", "latin_name": "Lagerstroemia indica",
+    "sources": {
+      "kew": {"title": "Kew Plants of the World Online · Lagerstroemia indica", "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:553576-1"},
+      "nc": {"title": "NC State Extension · Lagerstroemia indica", "url": "https://plants.ces.ncsu.edu/plants/lagerstroemia-indica/"}
+    },
+    "traits": {
+      "native_range": ["自喜马拉雅地区至中国南部及中南半岛。", "From the Himalayas to southern China and parts of mainland Southeast Asia.", "kew"],
+      "flowering_period": ["北卡州立大学园艺档案记为 7–9 月。", "July through September in the NC State horticultural profile.", "nc"],
+      "life_form": ["落叶灌木或乔木，常为多干。", "A deciduous shrub or tree, often with several trunks.", "nc"],
+      "petals": ["花瓣薄且褶皱明显，呈绉纸状。", "The thin petals are conspicuously crinkled.", "nc"],
+      "flower_color": ["野生型为玫红至红色，栽培品种色彩更丰富。", "Wild-type flowers are rose to red, with a wider palette in cultivation.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-122034", "latin_name": "Hydrangea macrophylla",
+    "sources": {
+      "kew": {"title": "Kew Plants of the World Online · Hydrangea macrophylla", "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:791637-1"},
+      "nc": {"title": "NC State Extension · Hydrangea macrophylla", "url": "https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/"}
+    },
+    "traits": {
+      "native_range": ["日本中南部，包括伊豆大岛和火山列岛。", "South-central Japan, including Izu Ōshima and the Volcano Islands.", "kew"],
+      "flowering_period": ["北卡州立大学园艺档案记为夏季。", "Summer in the NC State horticultural profile.", "nc"],
+      "inflorescence": ["花序生在枝端，可平展或团成球状，装饰性不育花明显放大。", "Terminal clusters range from flat-topped to rounded, with enlarged ornamental sterile flowers.", "nc"],
+      "leaf_shape": ["叶对生，宽卵形至椭圆形，边缘有粗锯齿。", "Opposite leaves are broadly ovate to elliptic, with coarse teeth.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-83072", "latin_name": "Syringa vulgaris",
+    "sources": {
+      "kew": {"title": "Kew Plants of the World Online · Syringa vulgaris", "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:289009-2"},
+      "nc": {"title": "NC State Extension · Syringa vulgaris", "url": "https://plants.ces.ncsu.edu/plants/syringa-vulgaris/"}
+    },
+    "traits": {
+      "native_range": ["巴尔干半岛北部至罗马尼亚中北部。", "From the northern Balkans to north-central Romania.", "kew"],
+      "flowering_period": ["北卡州立大学园艺档案记为春季中后期。", "Mid to late spring in the NC State horticultural profile.", "nc"],
+      "life_form": ["多年生灌木或小乔木。", "A perennial shrub or small tree.", "nc"],
+      "flower_color": ["花有香味，栽培品种有浅紫、紫、粉红至白色等。", "Fragrant flowers come in lavender, purple, pink and white among cultivars.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-54449", "latin_name": "Carnegiea gigantea",
+    "sources": {"usgs": {"title": "USGS · Asynchronous flowering patterns in saguaro cacti", "url": "https://www.usgs.gov/publications/asynchronous-flowering-patterns-saguaro-cacti-carnegiea-gigantea"}},
+    "traits": {
+      "native_range": ["索诺兰沙漠，跨墨西哥北部和美国西南部。", "The Sonoran Desert of northern Mexico and the southwestern United States.", "usgs"],
+      "flowering_period": ["亚利桑那州索诺兰沙漠的研究记录为 4–6 月。", "April to June in a study from Arizona's Sonoran Desert.", "usgs"],
+      "flower_shape": ["大而白的花多出现在柱状茎顶部附近，夜间开放。", "Large white flowers form near the tips of the columnar stems and open at night.", "usgs"]
+    }
+  },
+  {
+    "species_id": "inat-133309", "latin_name": "Ixora coccinea",
+    "sources": {"mobot": {"title": "Missouri Botanical Garden · Ixora coccinea", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=286675"}},
+    "traits": {
+      "native_range": ["热带亚洲，包括印度、斯里兰卡和东南亚部分地区。", "Tropical Asia, including India, Sri Lanka and parts of Southeast Asia.", "mobot"],
+      "flowering_period": ["密苏里植物园园艺资料记为夏季盛花，其他时段也可零星开花。", "The Missouri Botanical Garden profile notes a summer peak and scattered flowering at other times.", "mobot"],
+      "flower_shape": ["红色小花呈管状，花冠四裂，聚成平顶簇。", "Red tubular flowers have four lobes and form flat-topped clusters.", "mobot"],
+      "leaf_shape": ["叶对生，椭圆至长圆形，质地革质且有光泽。", "Opposite, elliptic to oblong leaves are glossy and leathery.", "mobot"]
+    }
+  },
+  {
+    "species_id": "inat-77541", "latin_name": "Jacaranda mimosifolia",
+    "sources": {"mobot": {"title": "Missouri Botanical Garden · Jacaranda mimosifolia", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277888"}, "uf": {"title": "University of Florida IFAS Extension · Jacaranda mimosifolia", "url": "https://ask.ifas.ufl.edu/publication/ST317"}},
+    "traits": {
+      "native_range": ["南美洲的玻利维亚和阿根廷。", "Bolivia and Argentina, in South America.", "mobot"],
+      "flowering_period": ["密苏里植物园园艺档案列 6–7 月。", "June to July in the Missouri Botanical Garden horticultural profile.", "mobot"],
+      "flower_shape": ["蓝紫色花呈管状，成簇着生。", "Tubular, blue-violet flowers are borne in clusters.", "uf"],
+      "leaf_shape": ["二回羽状复叶，小叶细密，远看近似蕨叶。", "Finely divided, twice-pinnate leaves have a fern-like appearance.", "uf"]
+    }
+  },
+  {
+    "species_id": "inat-123438", "latin_name": "Plumeria rubra",
+    "sources": {"mobot": {"title": "Missouri Botanical Garden · Plumeria rubra", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=276072"}},
+    "traits": {
+      "native_range": ["墨西哥、中美洲和南美洲北部部分地区。", "Mexico, Central America and parts of northern South America.", "mobot"],
+      "flowering_period": ["密苏里植物园资料记为晚春至秋。热带环境可在一年中的较长时段开花。", "Late spring to autumn in the Missouri Botanical Garden profile, with a longer season in tropical climates.", "mobot"],
+      "inflorescence": ["带香气的五瓣花聚于枝端，花色从粉红到红。", "Fragrant pink to red flowers with five lobes cluster at branch tips.", "mobot"],
+      "leaf_shape": ["深绿色椭圆形叶多集中在枝端，叶缘微波状。", "Dark green, elliptic leaves cluster near shoot ends and have wavy margins.", "mobot"]
+    }
+  },
+  {
+    "species_id": "inat-48502", "latin_name": "Cercis canadensis",
+    "sources": {"nc": {"title": "NC State Extension · Cercis canadensis", "url": "https://plants.ces.ncsu.edu/plants/cercis-canadensis/"}},
+    "traits": {
+      "native_range": ["北美洲东部和中部。", "Eastern and central North America.", "nc"],
+      "flowering_period": ["北卡州立大学园艺档案记为早春，花常先于叶出现。", "Early spring in the NC State profile, often before the leaves appear.", "nc"],
+      "flower_shape": ["粉红至紫粉色的豆科形小花成簇，老枝也能开花。", "Clusters of pink to purplish pea flowers can emerge from older branches.", "nc"],
+      "leaf_shape": ["叶片宽心形，通常全缘。", "Broad heart-shaped leaves usually have smooth edges.", "nc"]
+    }
+  },
+  {
+    "species_id": "inat-48872", "latin_name": "Mangifera indica",
+    "sources": {
+      "kew": {"title": "Kew Plants of the World Online · Mangifera indica", "url": "https://powo.science.kew.org/taxon/69913-1"},
+      "hk": {"title": "香港植物标本室 · 杧果", "url": "https://herbarium.gov.hk/tc/hk-plant-database/plant-detail/index.html?oID=3721&pType=species"},
+      "foc": {"title": "Flora of China · Mangifera indica", "url": "https://www.efloras.org/florataxon.aspx?flora_id=2&taxon_id=200012696"}
+    },
+    "traits": {
+      "native_range": ["自印度阿萨姆一带至中国云南南部。", "From Assam to southern Yunnan, China.", "kew"],
+      "flowering_period": ["香港植物标本室记录为 1–4 月。", "January to April in Hong Kong Herbarium records.", "hk"],
+      "inflorescence": ["小花集成顶生圆锥花序。", "Small flowers are carried in terminal panicles.", "foc"],
+      "leaf_shape": ["革质叶多呈长圆至披针形，叶尖渐尖。", "Leathery leaves are generally oblong to lance-shaped, tapering to a point.", "foc"]
+    }
+  },
+  {
+    "species_id": "inat-57983", "latin_name": "Helianthus annuus",
+    "sources": {
+      "kew": {"title": "Kew Plants of the World Online · Helianthus annuus", "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:119003-2/general-information"},
+      "fna": {"title": "Flora of North America · Helianthus annuus", "url": "https://www.efloras.org/florataxon.aspx?flora_id=1&taxon_id=200024005"}
+    },
+    "traits": {
+      "native_range": ["北美洲。", "North America.", "kew"],
+      "flowering_period": ["《北美植物志》记为夏季至秋季。", "Summer to autumn in Flora of North America.", "fna"],
+      "inflorescence": ["头状花序的外围是舌状小花，中央密集排列管状小花。", "Each flower head has outer ray florets and many central disc florets.", "fna"],
+      "leaf_shape": ["叶呈卵形至卵状披针形，叶缘有锯齿。", "Leaves range from ovate to lance-ovate, with toothed margins.", "fna"]
+    }
+  }
+]

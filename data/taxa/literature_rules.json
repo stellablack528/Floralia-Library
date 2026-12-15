@@ -1,0 +1,6 @@
+{
+  "blocked_phrases": ["梅雨", "梅雨季", "桃源", "兰亭", "蘭亭", "紫微垣", "牵牛星", "牽牛星"],
+  "plant_cues_zh": ["花", "叶", "葉", "枝", "蕊", "香", "开", "開", "落", "树", "樹", "栽", "种", "種"],
+  "plant_cues_en": ["bloom", "blooms", "blooming", "petal", "petals", "blossom", "blossoms", "flower", "flowers", "garden", "leaf", "leaves", "scent", "stem", "stems", "thorn", "thorns", "bud", "buds", "root", "roots"],
+  "ambiguous_en": ["rose", "roses", "violet", "violets", "pink", "pinks"]
+}

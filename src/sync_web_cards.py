@@ -1,6 +1,8 @@
 """Publish the approved SQLite catalog as deterministic JavaScript for the static site."""
 
 import argparse
+from collections import defaultdict
+from hashlib import sha256
 import json
 import sqlite3
 import sys
@@ -10,11 +12,15 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 from flower_catalog import catalog
+from culture_scope import REGIONS, outside_scope
 from knowledge_store import DEFAULT_DB, PROVENANCE_TYPES, ROOT, SCHEMA_VERSION, KnowledgeStore, validate_evidence_citation
+from taxon_knowledge import GROUPS
 
 DEFAULT_INDEX = ROOT / "models/bioclip/index.json"
 GALLERY_MANIFEST = ROOT / "data/bioclip_gallery/manifest.json"
 DEFAULT_OUTPUT = ROOT / "js/data.js"
+TAXA_BUCKETS = 32
+TAXA_INDEX_FIELDS = ("species_id", "zh_name", "en_name", "latin_name", "family", "genus", "page_slug", "botany_status")
 PREFIX = """/* Generated from SQLite. To publish, run src/sync_web_cards.py. */
 window.FF = window.FF || {};
 FF.data = { flowers: """
@@ -46,6 +52,9 @@ def export_culture(record, context):
     require_text(record, (*citation, "scope", "checked_on", "summary"), context)
     require_source(record["url"], context)
     provenance = record["provenance_type"]
+    if record["culture_region"] not in REGIONS or outside_scope(*(record.get(name) for name in (
+            "title", "creator", "theme", "summary", "scope", "excerpt"))):
+        raise CatalogValidationError(f"{context}: 文化出处超出收录范围")
     if provenance not in PROVENANCE_TYPES or (provenance == "original_quote" and not (record["excerpt"] or "").strip()):
         raise CatalogValidationError(f"{context}: 原文及出处类型不匹配")
     translation = json.loads(record["translation_json"] or "null")
@@ -55,11 +64,14 @@ def export_culture(record, context):
     return ({**{name: record[name] for name in citation}, "our_summary": record["summary"],
              "scope": record["scope"], "checked_on": record["checked_on"],
              **{name: record[name] for name in ("excerpt", "excerpt_language") if record[name]},
-             "provenance_type": provenance, "location_verified": record["location_verified"]}, translation)
+             "provenance_type": provenance, "location_verified": record["location_verified"],
+             "culture_region": record["culture_region"]}, translation)
 
 
 def export_evidence(record):
     validate_evidence_citation(record)
+    if outside_scope(*(record.get(name) for name in ("title", "author", "topic", "excerpt", "content"))):
+        raise CatalogValidationError(f"摘录 {record['evidence_id']} · 文化出处超出收录范围")
     fields = ("topic", "excerpt", "content", "title", "page_number", "provenance_type", "author",
               "source_url", "publication_year", "translation")
     if record["source_url"]:
@@ -91,6 +103,8 @@ def export_folio(row, flower, assets_root, warnings):
     require_text(meaning, ("zh", "en", "locator"), key)
     require_text(meaning["source"], ("url", "title", "publisher"), key)
     require_source(meaning["source"]["url"], key)
+    if outside_scope(meaning["zh"], meaning["en"], meaning["source"]["title"], meaning.get("locator")):
+        raise CatalogValidationError(f"{key}: 花语出处超出收录范围")
     language = {"zh": meaning["zh"], "en": meaning["en"],
                 "source": {name: meaning["source"][name] for name in ("title", "publisher", "url")},
                 "locator": meaning["locator"]}
@@ -131,10 +145,63 @@ def export_folio(row, flower, assets_root, warnings):
         "habitat": profile["habitat"], "season": profile["flowering"], "note": profile["scope"],
         **({"comparison": details["comparison"]} if "comparison" in details else {}),
         "sources": sources, "culture": culture, "flower_language": language,
+        "biological_traits": [
+            {"field": "growth_habit", "zh": profile["habitat"], "en": english["habitat"], "status": "editorial"},
+            {"field": "flowering_period", "zh": profile["flowering"], "en": english["season"], "status": "editorial"},
+        ],
+        "morphology": [{"field": "field_marks", "zh": "；".join(traits), "en": "; ".join(english["traits"]),
+                        "status": "editorial"}],
+        "literary_records": culture + evidence,
         "english": {**{name: english[name] for name in ("family", "habitat", "season", "note", "traits", "comparison")
                         if name in english}, "culture": translations},
         **({"published_excerpts": evidence} if evidence else {}),
     }
+
+
+def export_taxa(store, cards):
+    taxa = store.rows("""SELECT species_id, taxon_id, latin_name, zh_name, en_name, family, genus, source, botany_status
+        FROM taxon_profiles ORDER BY species_id""")
+    by_id = {row["species_id"]: row for row in taxa}
+    curated_names = {card["latin"].casefold(): card["key"] for card in cards}
+    for row in taxa:
+        row["page_slug"] = curated_names.get(row["latin_name"].casefold())
+        row.update({section: [] for section in (*GROUPS, "literary_records")})
+    for trait in store.rows("""SELECT species_id,section,field,zh,en,source_url,source_title,status
+                              FROM taxon_traits ORDER BY species_id,section,field"""):
+        section = trait.pop("section")
+        by_id[trait.pop("species_id")][section].append(trait)
+    genus_records, family_records = defaultdict(list), defaultdict(list)
+    for card in cards:
+        kind = (card["latin"].split()[0].casefold(), card["english"]["family"].casefold())
+        origin = {"folio_key": card["key"], "latin_name": card["latin"], "zh_name": card["zh"], "en_name": card["en"]}
+        genus_records[kind[0]].append(origin)
+        family_records[kind[1]].append(origin)
+    pending_counts = defaultdict(int)
+    for entry in store.rows("""SELECT species_id,work_url AS url,work_title AS title,author,locator,excerpt,language,
+                                     matched_term,review_status,review_details_json,culture_region,match_score FROM taxon_literary_records
+                              WHERE review_status <> 'rejected'
+                              ORDER BY CASE review_status WHEN 'approved' THEN 0 ELSE 1 END, match_score DESC, work_title, locator, url"""):
+        if outside_scope(entry["title"], entry["author"], entry["excerpt"]):
+            continue
+        row = by_id[entry.pop("species_id")]
+        detail = entry.pop("review_details_json")
+        if detail:
+            entry["review_details"] = json.loads(detail)
+        pending = entry["review_status"] == "pending"
+        if not pending or pending_counts[row["species_id"]] < 6:
+            row["literary_records"].append({**entry, "provenance_type": "corpus_match"})
+            if pending:
+                pending_counts[row["species_id"]] += 1
+    for row in taxa:
+        if row["page_slug"] or any(entry["review_status"] == "approved" for entry in row["literary_records"]):
+            continue
+        for relation, related in (("genus", genus_records[row["genus"].casefold()]),
+                                  ("family", family_records[row["family"].casefold()])):
+            origins = [origin for origin in related if origin["latin_name"].casefold() != row["latin_name"].casefold()]
+            if origins:
+                row["literary_context"] = {"relation": relation, "origins": origins[:2]}
+                break
+    return taxa
 
 
 def coverage_errors(cards, index):
@@ -168,6 +235,35 @@ def write_atomic(path, content):
             temp.unlink(missing_ok=True)
 
 
+def compact_json(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def publish_taxa(folder, rows):
+    folder.mkdir(parents=True, exist_ok=True)
+    buckets = [{} for _ in range(TAXA_BUCKETS)]
+    index_rows = []
+    for row in rows:
+        key = row["species_id"]
+        index_rows.append({field: row[field] for field in TAXA_INDEX_FIELDS})
+        buckets[row["taxon_id"] % TAXA_BUCKETS][key] = {
+            field: value for field, value in row.items() if field not in TAXA_INDEX_FIELDS and field != "taxon_id"
+        }
+    names, sizes = [], []
+    for offset, bucket in enumerate(buckets):
+        payload = compact_json(bucket)
+        encoded = payload.encode("utf-8")
+        digest = sha256(encoded).hexdigest()[:16]
+        filename = f"detail-{offset:02d}-{digest}.json"
+        if not (folder / filename).is_file():
+            write_atomic(folder / filename, payload)
+        names.append(filename)
+        sizes.append(len(encoded))
+    manifest = compact_json({"schema": 1, "index": index_rows, "buckets": names})
+    write_atomic(folder / "index.json", manifest)
+    return {"index_bytes": len(manifest.encode("utf-8")), "max_bucket_bytes": max(sizes), "bucket_count": len(names)}
+
+
 def publish(database=DEFAULT_DB, output=DEFAULT_OUTPUT, index=None, *, assets_root=ROOT):
     with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
@@ -185,9 +281,13 @@ def publish(database=DEFAULT_DB, output=DEFAULT_OUTPUT, index=None, *, assets_ro
         if errors:
             raise CatalogValidationError("\n".join(errors))
         generated = PREFIX + json.dumps(cards, ensure_ascii=False, indent=2) + SUFFIX
+        taxa = export_taxa(store, cards)
     write_atomic(output, generated)
+    atlas = publish_taxa(output.parent / "taxa", taxa) if taxa else {}
     return {"folios": len(cards), "culture": sum(len(card["culture"]) for card in cards),
             "published_excerpts": sum(len(card.get("published_excerpts", [])) for card in cards),
+            "taxa": len(taxa),
+            "atlas": atlas,
             "locator_warnings": warnings}
 
 

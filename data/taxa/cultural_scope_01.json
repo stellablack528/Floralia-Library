@@ -1,0 +1,37 @@
+[
+  {
+    "class_key": "hydrangea",
+    "old_url": "https://rmda.kulib.kyoto-u.ac.jp/item/rb00000001/explanation/01",
+    "record": {
+      "kind": "用物史", "theme": "《花镜》里把八仙花和绣球并读", "creator": "故宫博物院（转引清代《花镜》）",
+      "title": "六月节令百花之绣球花", "publisher": "故宫博物院",
+      "url": "https://www.dpm.org.cn/explode/others/257846.html",
+      "locator": "介绍清代《花镜》「八仙花即绣球之类」的段落",
+      "excerpt": "八仙花即绣球之类", "excerpt_language": "zh-CN",
+      "our_summary": "故宫博物院介绍了清代《花镜》的八仙花记载。古人把八仙花与绣球相提并论，并留意到花簇聚成团的样子。",
+      "scope": "这里讲的是古籍里的园艺名称。植物栏的大叶绣球使用现代分类。",
+      "checked_on": "2026-12-14", "culture_region": "chinese"
+    },
+    "translation": ["Garden history", "Hydrangeas in the Qing garden book Hua Jing", "The Palace Museum describes how the Qing garden book grouped baxianhua with xiuqiu, names associated with rounded clusters in horticulture.", "Flowers of the Sixth Lunar Month: Hydrangea", "The Palace Museum, citing Hua Jing"]
+  },
+  {
+    "class_key": "jacaranda-mimosifolia",
+    "old_url": "https://newcontree.org.za/index.php/nc/article/download/34/34#page=1",
+    "record": {
+      "kind": "园艺史", "theme": "蓝花楹怎样走上洛杉矶的街道", "creator": "洛杉矶公共图书馆",
+      "title": "Purple Splendor", "publisher": "Los Angeles Public Library",
+      "url": "https://www.lapl.org/news-stories/articles/purple-splendor",
+      "locator": "介绍 Kate Sessions 与 1950–60 年代行道树种植的段落",
+      "excerpt": "popularizing the jacaranda tree in southern California", "excerpt_language": "en",
+      "our_summary": "洛杉矶公共图书馆记载，园艺家凯特·塞申斯推动了蓝花楹在南加州的栽培。二十世纪中期的行道树种植又让蓝花楹进入更多洛杉矶街区。",
+      "scope": "这条资料讨论南加州城市园艺史。",
+      "checked_on": "2026-12-14", "culture_region": "western"
+    },
+    "translation": ["Garden history", "How jacarandas reached the streets of Los Angeles", "The Los Angeles Public Library credits Kate Sessions with popularizing jacarandas in southern California and describes further planting through a mid-century street tree campaign.", "Purple Splendor", "Los Angeles Public Library"],
+    "meaning": {
+      "zh": "愿你记得满树紫蓝的季节。", "en": "May you remember the season of blue blossoms.",
+      "editorial": true, "locator": "洛杉矶街区的蓝花楹行道树段落",
+      "note": {"zh":"编者据南加州的园艺史所写题句。", "en":"An editorial line inspired by southern California garden history."}
+    }
+  }
+]
