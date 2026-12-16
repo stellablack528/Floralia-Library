@@ -17,14 +17,15 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import torch
 
-from bioclip_gallery import DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, DEFAULT_INDEX, REFERENCE_PATH, ReferenceGallery
+from bioclip_gallery import (DEFAULT_CACHE, DEFAULT_ENCODER, DEFAULT_GALLERY, DEFAULT_INDEX, REFERENCE_PATH,
+                             ReferenceGallery, arbitrate_reference, reference_decision)
 from curate_catalog import stage_taxon
 from document_import import MAX_PDF_BYTES, DocumentImports, ImportBusy
 from document_translation import DEFAULT_PORT, MAX_TRANSLATION, MODEL as TRANSLATION_MODEL, TranslationError
 from document_translation import translate, translation_available
 from floralia_model import MAX_UPLOAD_BYTES, ROOT, InvalidPhoto, grad_cam, identify, load_model, model_identity
 from knowledge_store import DEFAULT_DB, EvidenceCitationError, open_store
-from migrate_unified_db import DEFAULT_PREVIEW, migrate
+from migrate_unified_db import DEFAULT_PREVIEW, migrate, read_folios
 from sync_web_cards import CatalogValidationError, publish
 from taxa_previews import TaxonPreviews
 from taxa_text_index import DEFAULT_TAXA_INDEX, DEFAULT_TAXA_ROUTING, TaxaTextIndex, load_taxa_routing
@@ -37,6 +38,7 @@ BIOCLIP_PATH = "/api/bioclip"
 PUBLISH_PATH = "/api/admin/publish"
 TAXON_PREVIEW = "/api/taxon/preview"
 TAXON_PHOTO = "/api/taxon/photo/"
+TAXON_IMAGE_PROXY = "/api/taxon/image-proxy"
 TAXON_DRAFTS = "/api/taxon/drafts"
 BROWSER_MODELS = ROOT / "models/browser-trial"
 BROWSER_ASSETS = {
@@ -74,13 +76,6 @@ def load_routing(path, overrides=None):
     if any(type(score) not in (int, float) or not 0 <= score <= 1 for score in thresholds.values()):
         raise ValueError("Routing thresholds must be finite numbers between 0 and 1.")
     return thresholds
-
-
-def reference_decision(candidates, routing):
-    rejected = not candidates or candidates[0]["score"] < routing["T_abs"]
-    margin = candidates[0]["score"] - candidates[1]["score"] if len(candidates) >= 2 else None
-    return {"reference_rejected": rejected, "score_margin": margin,
-            "ambiguous_pair": not rejected and margin is not None and margin < routing["T_margin"]}
 
 
 def png_data_uri(image):
@@ -185,14 +180,15 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             with inference_slot(), gallery.lock:
                 vector = gallery.encode_query(raw)
                 candidates = gallery.search(vector)
-                decision = reference_decision(candidates, routing)
-                result = taxa.search(vector) if taxa and decision["reference_rejected"] else {
-                    "source": None if decision["reference_rejected"] else "curated_gallery"
-                }
+                broad = taxa.search(vector) if taxa else None
+                paired = taxa.comparison_score(candidates[0]["scientific_name"], vector) if taxa and candidates else None
+                result = arbitrate_reference(candidates, routing, broad, paired,
+                                             taxa.routing.get("override_margin") if taxa else None,
+                                             taxa.routing.get("override_min", taxa.routing["confirm_min"]) if taxa else -1)
             for candidate in result.get("taxa_candidates", []):
                 candidate["page_slug"] = catalog_names.get(candidate["latin_name"].casefold())
             return {"reference_candidates": candidates, "reference_min_score": routing["T_abs"],
-                    "scope_count": scope_size, **decision, **result}
+                    "scope_count": scope_size, **result}
 
         def taxon_preview(self, query):
             species_id = parse_qs(query).get("species_id", [""])[0]
@@ -203,7 +199,14 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if taxon_id is None:
                 self.send_error(404, "找不到这个广谱植物条目。")
                 return
-            self.json_reply(200, {"species_id": species_id, "photos": previews.get(taxon_id)})
+            photos = []
+            for cached in previews.get(taxon_id):
+                path = cached["url"].removeprefix(TAXON_PHOTO)
+                folder, _, filename = path.partition("/")
+                if folder == str(taxon_id) and filename.endswith(".jpg") and filename[:-4].isascii() and filename[:-4].isdecimal():
+                    query = f"taxon_id={folder}&photo_id={filename[:-4]}"
+                    photos.append({**cached, "url": f"{TAXON_IMAGE_PROXY}?{query}"})
+            self.json_reply(200, {"species_id": species_id, "photos": photos})
 
         def taxon_draft(self, origin):
             if origin != f"http://{self.headers.get('Host')}":
@@ -487,9 +490,14 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
             if path == TAXON_PREVIEW:
                 self.taxon_preview(route.query)
                 return
-            if path.startswith(TAXON_PHOTO):
+            if path == TAXON_IMAGE_PROXY or path.startswith(TAXON_PHOTO):
                 try:
-                    photo = previews.photo(path.removeprefix(TAXON_PHOTO))
+                    if path == TAXON_IMAGE_PROXY:
+                        ids = parse_qs(route.query)
+                        name = f"{ids.get('taxon_id', [''])[0]}/{ids.get('photo_id', [''])[0]}.jpg"
+                    else:
+                        name = path.removeprefix(TAXON_PHOTO)
+                    photo = previews.photo(name)
                 except FileNotFoundError:
                     self.send_error(404)
                 else:
@@ -704,6 +712,11 @@ def main():
     if gallery and args.taxa_index.is_file():
         try:
             taxa = TaxaTextIndex(args.taxa_index, gallery.encoder.fingerprint, load_taxa_routing(args.taxa_routing))
+            if taxa.routing.get("override_margin") is not None:
+                try:
+                    taxa.prepare_comparison(gallery, read_folios(web / "js/data.js"))
+                except (OSError, ValueError, KeyError, RuntimeError, ImportError) as exc:
+                    logging.warning("Some curated text comparisons are unavailable: %s", exc)
             print(f"BioCLIP text index loaded: {len(taxa.rows)} plant species", flush=True)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             logging.warning("BioCLIP text index unavailable at startup: %s", exc)

@@ -1,6 +1,6 @@
 /* ============================================================
    Florentia · 花与书页 — 本地存储层
-   注册读者数据存在 localStorage，游客会话、足迹和收藏存在 sessionStorage。
+   登录设置沿用浏览器存储，个人花谱由 IndexedDB 管理。
    这是纯前端演示方案；接入后端后改为调用 API，接口签名保持一致。
    注意：密码哈希仅为本地演示，不可用于真实密码存储。
    ============================================================ */
@@ -14,17 +14,25 @@ FF.store = (function () {
   const FAVS_KEY = "ff.favorites";
   const LIT_KEY = "ff.lit";
 
-  function read(key, fallback, storage = localStorage) {
+  let temporaryGuest = false;
+  let temporaryReader = null;
+
+  function read(key, fallback, storage = "localStorage") {
     try {
-      const raw = storage.getItem(key);
+      const raw = window[storage].getItem(key);
       return raw ? JSON.parse(raw) : fallback;
     } catch (e) {
       return fallback;
     }
   }
 
-  function write(key, value, storage = localStorage) {
-    storage.setItem(key, JSON.stringify(value));
+  function write(key, value, storage = "localStorage") {
+    try { window[storage].setItem(key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+
+  function remove(key, storage = "localStorage") {
+    try { window[storage].removeItem(key); } catch { /* The tab's session can still end. */ }
   }
 
   /* 极简字符串哈希（djb2 变体），仅作演示，
@@ -38,7 +46,6 @@ FF.store = (function () {
   }
 
   function users() { return read(USERS_KEY, {}); }
-  function saveUsers(map) { write(USERS_KEY, map); }
 
   /* ---- 账号 ---- */
   function register(account, nickname, password) {
@@ -52,7 +59,7 @@ FF.store = (function () {
     const map = users();
     if (map[account]) return { ok: false, msg: FF.language.text("这个账号已被注册，换一个试试。", "That account name is already taken.") };
     map[account] = { nickname, hash: demoHash(password), created: Date.now() };
-    saveUsers(map);
+    if (!write(USERS_KEY, map)) return {ok: false, msg: FF.language.text("浏览器暂不可保存账号，可以先以游客进入。", "Could not save the account. You can continue as a guest.")};
     return { ok: true };
   }
 
@@ -67,91 +74,158 @@ FF.store = (function () {
 
   /* ---- 会话 ---- */
   function startGuest() {
-    write(GUEST_KEY, true, sessionStorage);
+    temporaryGuest = !write(GUEST_KEY, true, "sessionStorage");
   }
 
   function clearGuest() {
-    for (const key of [GUEST_KEY, HISTORY_KEY, FAVS_KEY, LIT_KEY]) sessionStorage.removeItem(key);
+    temporaryGuest = false;
+    for (const key of [GUEST_KEY, HISTORY_KEY, FAVS_KEY, LIT_KEY]) remove(key, "sessionStorage");
   }
 
   function setSession(user, remember) {
     clearGuest();
-    write(SESSION_KEY, { ...user, remember: !!remember, at: Date.now() });
+    const reader = {...user, remember: !!remember, at: Date.now()};
+    temporaryReader = write(SESSION_KEY, reader) ? null : reader;
   }
 
   function session() {
-    return read(GUEST_KEY, false, sessionStorage) ? { guest: true, nickname: "游客" } : read(SESSION_KEY, null);
+    return temporaryGuest || read(GUEST_KEY, false, "sessionStorage") ? { guest: true, nickname: "游客" }
+      : temporaryReader || read(SESSION_KEY, null);
   }
 
   function logout() {
     if (session()?.guest) clearGuest();
-    else localStorage.removeItem(SESSION_KEY);
+    else { temporaryReader = null; remove(SESSION_KEY); }
   }
 
-  function personalStorage(key) {
+  let owner;
+  let ledger = FF.userDB.empty();
+  let storageError = false;
+
+  function currentOwner() {
     const reader = session();
-    if (!reader) return null;
-    return reader.guest ? { key, storage: sessionStorage } :
-      { key: key + "." + reader.account, storage: localStorage };
+    return reader ? reader.guest ? "guest" : "reader:" + reader.account : null;
   }
 
-  /* ---- 查花记录 ---- */
-  function history() {
-    const target = personalStorage(HISTORY_KEY);
-    return target ? read(target.key, [], target.storage) : [];
-  }
-  function litFlowers() {
-    const target = personalStorage(LIT_KEY);
-    if (!target) return new Set();
-    return new Set([
-      ...read(target.key, [], target.storage),
-      ...history().filter(entry => entry.source === "identify").map(entry => entry.key)
-    ]);
-  }
-  function addHistory(entry) {
-    const target = personalStorage(HISTORY_KEY);
-    if (!target) return;
-    const { key, storage } = target;
-    const list = read(key, [], storage);
-    const source = entry.source || "identify";
-    const lit = personalStorage(LIT_KEY);
-    const species = litFlowers();
-    if (source === "identify") species.add(entry.key);
-    write(lit.key, [...species], lit.storage);
-    list.unshift({
-      key: entry.key,
-      zh: entry.zh,
-      en: entry.en,
-      time: entry.time || Date.now(),
-      source
+  function ledgerStatus() { return storageError; }
+  const ordered = table => [...ledger[table].values()].sort((a, b) => b.time - a.time);
+
+  function migrate(oldOwner, data) {
+    if (data.meta.has("legacy-v1")) return;
+    const guest = oldOwner === "guest";
+    const storage = guest ? "sessionStorage" : "localStorage";
+    const legacy = (key, fallback) => read(guest ? key : key + "." + oldOwner.slice(7), fallback, storage);
+    const hist = legacy(HISTORY_KEY, []);
+    const oldLit = legacy(LIT_KEY, []);
+    if (Array.isArray(hist)) hist.forEach((entry, index) => {
+      if (!entry || !FF.data.byKey(entry.key) || !Number.isSafeInteger(entry.time) || entry.time <= 0) return;
+      const row = FF.data.byKey(entry.key);
+      const id = "legacy-" + entry.time + "-" + index;
+      const source = entry.source === "library" ? "library" : "identify";
+      data.history.set(id, {id, key: entry.key, time: entry.time, zh: row.zh, en: row.en, source, status: "legacy"});
+      if (source === "identify") discover(data, null, entry.key, entry.time);
     });
-    write(key, list.slice(0, 200), storage);
+    if (Array.isArray(oldLit)) for (const key of oldLit) if (FF.data.byKey(key)) discover(data, null, key, Date.now());
+    for (const [key, item] of Object.entries(legacy(FAVS_KEY, {}) || {})) {
+      const row = FF.data.byKey(key);
+      if (row) data.favorites.set(key, {id: key, key, zh: row.zh, en: row.en, time: item?.time || Date.now()});
+    }
+    FF.userDB.prune(data.history);
+    data.meta.set("legacy-v1", {id: "legacy-v1"});
   }
 
-  /* ---- 收藏 ---- */
-  function favorites() {
-    const target = personalStorage(FAVS_KEY);
-    return target ? read(target.key, {}, target.storage) : {};
-  }
-  function isFavorite(key) { return !!favorites()[key]; }
-  function toggleFavorite(flowerKey, zh, en) {
-    const target = personalStorage(FAVS_KEY);
-    if (!target) return false;
-    const { key, storage } = target;
-    const map = read(key, {}, storage);
-    if (map[flowerKey]) {
-      delete map[flowerKey];
-      write(key, map, storage);
-      return false;
+  async function ready() {
+    const reader = currentOwner();
+    if (!reader) { owner = null; ledger = FF.userDB.empty(); return; }
+    if (reader !== owner) { owner = reader; ledger = FF.userDB.empty(); }
+    try {
+      let data = await FF.userDB.snapshot(reader);
+      if (!data.meta.has("legacy-v1")) data = await FF.userDB.snapshot(reader, state => migrate(reader, state));
+      if (currentOwner() === reader) { ledger = data; storageError = false; }
+    } catch {
+      if (currentOwner() === reader) storageError = true;
     }
-    map[flowerKey] = { zh, en, time: Date.now() };
-    write(key, map, storage);
-    return true;
+  }
+
+  async function update(edit, reader = currentOwner()) {
+    if (!reader) return;
+    try {
+      const data = await FF.userDB.snapshot(reader, state => { migrate(reader, state); edit(state); });
+      if (currentOwner() === reader) { ledger = data; storageError = false; }
+    } catch (error) {
+      if (currentOwner() === reader) storageError = true;
+      throw error;
+    }
+  }
+
+  function discover(data, speciesId, folioKey, time) {
+    const id = speciesId || folioKey;
+    if (!id) return;
+    const known = data.discoveries.get(id);
+    if (known) {
+      if (folioKey && !known.folioKey) data.discoveries.set(id, {...known, folioKey});
+      return;
+    }
+    data.discoveries.set(id, {id, speciesId, folioKey, time});
+  }
+
+  function uid() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, "0")).join("");
+  }
+
+  function history() { return ordered("history"); }
+  function discoveries() { return ordered("discoveries"); }
+  function litFlowers() { return new Set(discoveries().map(row => row.folioKey).filter(Boolean)); }
+  function favorites() { return Object.fromEntries(ledger.favorites); }
+  function isFavorite(key) { return ledger.favorites.has(key); }
+  function notes() { return ordered("notes"); }
+
+  async function addHistory(entry, reader = currentOwner()) {
+    const id = uid();
+    const time = entry.time || Date.now();
+    await update(data => {
+      data.history.set(id, {id, ...entry, time, source: entry.source || "identify"});
+      if (entry.status === "confirmed") discover(data, entry.speciesId || null, entry.folioKey || null, time);
+      FF.userDB.prune(data.history);
+    }, reader);
+  }
+
+  function historyWriter() {
+    const reader = currentOwner();
+    return entry => addHistory(entry, reader);
+  }
+
+  async function toggleFavorite(key, zh, en) {
+    let added = false;
+    await update(data => {
+      if (data.favorites.has(key)) data.favorites.delete(key);
+      else {
+        data.favorites.set(key, {id: key, key, zh, en, time: Date.now()});
+        added = true;
+      }
+    });
+    return added;
+  }
+
+  function saveNote(key, zh, en, text, id = uid()) {
+    if (!text.trim() || text.length > 4000) throw new Error("Invalid note");
+    return update(data => {
+      const time = Date.now();
+      data.notes.set(id, {id, key, zh, en, text: text.trim(), time, created: data.notes.get(id)?.created || time});
+    });
+  }
+
+  function deleteNote(id) { return update(data => data.notes.delete(id)); }
+  function backup() { return FF.userDB.backup(currentOwner()); }
+  async function restore(file) {
+    const reader = currentOwner();
+    const data = await FF.userDB.restore(reader, file);
+    if (currentOwner() === reader) ledger = data;
   }
 
   return {
-    register, login, startGuest, setSession, session, logout,
-    history, addHistory, litFlowers,
-    favorites, isFavorite, toggleFavorite
+    register, login, startGuest, setSession, session, logout, ready, ledgerStatus,
+    history, addHistory, historyWriter, litFlowers, discoveries, favorites, isFavorite, toggleFavorite,
+    notes, saveNote, deleteNote, backup, restore
   };
 })();

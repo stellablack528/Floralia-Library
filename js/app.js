@@ -47,7 +47,7 @@ window.FF = window.FF || {};
       </div>`;
 
     nav.querySelector(".who strong").textContent = session.guest ? t("游客", "Guest") : session.nickname;
-    nav.querySelector(".who small").textContent = session.guest ? t("临时会话", "Temporary session") : session.account;
+    nav.querySelector(".who small").textContent = session.guest ? t("本机花谱", "Local ledger") : session.account;
     document.getElementById("nav-exit").addEventListener("click", () => {
       FF.flowerLetter.remember([], null);
       FF.store.logout();
@@ -60,6 +60,7 @@ window.FF = window.FF || {};
   window.addEventListener("ff:route", (e) => {
     const h = e.detail.hash.split("?")[0];
     if (h !== "#/login") renderNavbar(h);
+    showConnection();
   });
 
   document.addEventListener("click", event => {
@@ -70,5 +71,28 @@ window.FF = window.FF || {};
     }
   });
 
+  let offlineReady = false;
+  async function showConnection() {
+    const bar = document.getElementById("connection-status");
+    const signedIn = Boolean(FF.store.session());
+    bar.hidden = !signedIn;
+    if (!signedIn) return;
+    const online = navigator.onLine ? t("网络已连接", "Network connected") : t("已离线", "Offline");
+    const atlas = offlineReady ? t("图鉴、个人花谱和本地花笺可离线使用", "Atlas, ledger and local flower letters are available offline")
+      : t("个人花谱和本地花笺可离线使用，图鉴缓存尚未就绪", "Ledger and local flower letters work offline; the atlas cache is not ready");
+    const model = FF.browserInference.enabled ? t("Bloom 25 使用本机模型文件，缓存后可离线", "Bloom 25 runs on device and works offline once cached")
+      : t("当前入口提供识花样例回放", "This entry point offers recorded identification samples");
+    const service = FF.localService.health?.modules.open_taxa ? t("本机广谱识花服务已连接", "Local atlas recognition connected")
+      : t("广谱识花需启动本机服务", "Atlas recognition requires the local service");
+    bar.textContent = [online, atlas, model, service, t("首次加载外部对照图需联网", "New comparison photos require internet")].join(" · ");
+  }
+
+  for (const event of ["online", "offline"]) window.addEventListener(event, showConnection);
+  if ("serviceWorker" in navigator && isSecureContext) {
+    navigator.serviceWorker.register(new URL("sw.js", document.baseURI)).then(() => navigator.serviceWorker.ready).then(() => {
+      offlineReady = true;
+      showConnection();
+    }).catch(() => {});
+  }
   Promise.all([FF.localService.probe(), FF.browserInference.probe()]).then(() => FF.router.start());
 })();

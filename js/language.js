@@ -2,7 +2,8 @@ window.FF = window.FF || {};
 
 FF.language = (() => {
   const storageKey = "floralia-language";
-  let english = localStorage.getItem(storageKey) === "en";
+  let english = false;
+  try { english = localStorage.getItem(storageKey) === "en"; } catch { /* Use the page default. */ }
 
   function sync() {
     document.documentElement.lang = english ? "en" : "zh-CN";
@@ -16,7 +17,7 @@ FF.language = (() => {
     button: () => `<button type="button" class="nav-exit language-toggle" data-language-toggle lang="${english ? "zh-CN" : "en"}">${english ? "简体中文" : "English"}</button>`,
     toggle() {
       english = !english;
-      localStorage.setItem(storageKey, english ? "en" : "zh-CN");
+      try { localStorage.setItem(storageKey, english ? "en" : "zh-CN"); } catch { /* Keep the choice for this page. */ }
       sync();
     }
   };

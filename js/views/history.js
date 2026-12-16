@@ -24,8 +24,13 @@ FF.views.history = (function () {
       <div class="page">
         <div class="page-kicker">${t("READER'S LEDGER · 我的足迹", "READER'S LEDGER")}</div>
         <h2>${t("你在这本图鉴里留下的痕迹", "Your history and bookmarks")}</h2>
-        <p class="lede">${FF.store.session()?.guest ? t("足迹和收藏暂存在此标签页，退出游客模式时清除。", "Guest history and bookmarks are kept in this tab until you sign out.") :
-          t("每一次识别与翻阅都会记在这里，数据保存在本机浏览器中。", "Identifications and folio visits are saved in this browser.")}</p>
+        <p class="lede">${t("识别记录、笔记和收藏保存在当前浏览器的个人花谱。", "History, notes and bookmarks are stored in this browser's personal ledger.")}</p>
+        <div class="folio-actions">
+          <button class="btn-ghost" type="button" id="ledger-export">${t("导出我的花谱备份（.json）", "Export my ledger (.json)")}</button>
+          <button class="btn-ghost" type="button" id="ledger-import">${t("从备份恢复", "Restore from backup")}</button>
+          <input id="ledger-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p id="ledger-status" role="status">${FF.store.ledgerStatus() ? t("个人花谱暂不可用，请检查浏览器存储设置。", "The ledger is unavailable. Check your browser's storage settings.") : ""}</p>
 
         <div class="stat-row">
           <div class="stat-box"><b>${new Set(records.map((r) => r.key)).size}</b><span>${t("查过的花（去重）", "Distinct flowers")}</span></div>
@@ -40,10 +45,12 @@ FF.views.history = (function () {
             <div id="hist-list">
               ${records.length ? records.slice(0, 30).map((r) => `
                 <div class="hist-item">
+                  ${r.thumbnail ? `<img class="ledger-thumbnail" data-thumbnail="${escape(r.id)}" alt="">` : ""}
                   <span class="when">${fmtTime(r.time)}</span>
                   <span class="what"><strong>${escape(t(r.zh,r.en))}</strong>${FF.language.english ? "" : `<small>${escape(r.en)}</small>`}</span>
-                  <span class="hist-tag ${r.source === "identify" ? "" : "look"}">${r.source === "identify" ? t("识别", "Prediction") : t("翻阅", "Visit")}</span>
-                  <a class="go" href="#/library/${encodeURIComponent(r.key)}">${t("书页", "Folio")} &#8594;</a>
+                  <span class="hist-tag ${r.source === "identify" ? "" : "look"}">${r.source === "identify" ?
+                    r.status === "uncertain" || r.status === "unrecognized" ? t("未确认", "Unconfirmed") : t("识别", "Prediction") : t("翻阅", "Visit")}</span>
+                  ${r.key ? `<a class="go" href="#/library/${encodeURIComponent(r.key)}">${t("书页", "Folio")} &#8594;</a>` : ""}
                 </div>`).join("")
               : `<div class="empty-hint"><div class="mark">&#10047;</div><p><a href="#/identify">${t("去识花台上传第一张照片", "Upload your first flower photo")}</a></p></div>`}
             </div>
@@ -61,18 +68,120 @@ FF.views.history = (function () {
             </div>
           </div>
         </div>
+        <section class="panel ledger-notes"><h3>${t("我的赏花笔记", "My flower notes")}</h3>
+          ${FF.store.notes().map(note => `<article><a href="#/library/${encodeURIComponent(note.key)}">${escape(t(note.zh, note.en))}</a>
+            <p>${escape(note.text)}</p><button class="btn-ghost" type="button" data-delete-note="${escape(note.id)}">${t("删除笔记", "Delete note")}</button></article>`).join("") ||
+            `<p>${t("在任一植物详情页写下第一条笔记。", "Write your first note on a plant page.")}</p>`}
+        </section>
       </div>`;
 
+    const view = document.getElementById("view");
+    const thumbnails = new Map(records.map(row => [row.id, row.thumbnail]));
+    for (const img of view.querySelectorAll("[data-thumbnail]")) {
+      const url = URL.createObjectURL(thumbnails.get(img.dataset.thumbnail));
+      img.addEventListener("load", () => URL.revokeObjectURL(url), {once:true});
+      img.addEventListener("error", () => URL.revokeObjectURL(url), {once:true});
+      img.src = url;
+    }
+    const feedback = view.querySelector("#ledger-status");
+    const input = view.querySelector("#ledger-file");
+    const failure = () => FF.toast(t("个人花谱操作失败，请检查文件或浏览器存储设置。", "Could not update the ledger. Check the file or browser storage."), true);
+    view.querySelector("#ledger-export").addEventListener("click", async () => {
+      try {
+        const data = await FF.store.backup();
+        if (!feedback.isConnected) return;
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "floralia-flower-ledger.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        feedback.textContent = t("已生成个人花谱备份。", "Your ledger backup is ready.");
+      } catch { failure(); }
+    });
+    view.querySelector("#ledger-import").addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      if (!input.files[0]) return;
+      try {
+        await FF.store.restore(input.files[0]);
+        if (input.isConnected) render();
+        FF.toast(t("备份已合并到当前花谱。", "The backup was merged into your ledger."));
+      } catch { failure(); }
+      finally { input.value = ""; }
+    });
+    for (const btn of view.querySelectorAll("[data-delete-note]")) btn.addEventListener("click", async () => {
+      try { await FF.store.deleteNote(btn.dataset.deleteNote); if (btn.isConnected) render(); }
+      catch { failure(); }
+    });
     document.querySelectorAll("#fav-list button").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const key = btn.dataset.key;
-        const f = FF.data.byKey(key);
-        FF.store.toggleFavorite(key, f ? f.zh : key, f ? f.en : "");
-        FF.toast(t("已从收藏夹移出。", "Bookmark removed."));
-        render();
+        try {
+          const f = favs[key];
+          await FF.store.toggleFavorite(key, f.zh, f.en);
+          FF.toast(t("已从收藏夹移出。", "Bookmark removed."));
+          if (btn.isConnected) render();
+        } catch { failure(); }
       });
     });
   }
 
-  return { render };
+  function bindPersonal(container, flower) {
+    const favorite = container.querySelector("[data-personal-favorite]");
+    const form = container.querySelector("[data-note-form]");
+    const list = container.querySelector("[data-plant-notes]");
+    const feedback = container.querySelector("[data-personal-status]");
+    const update = () => {
+      if (favorite) {
+        const saved = FF.store.isFavorite(flower.key);
+        favorite.setAttribute("aria-pressed", saved);
+        favorite.textContent = saved ? t("取消收藏", "Remove bookmark") : t("收藏这株植物", "Bookmark this plant");
+      }
+      const notes = FF.store.notes().filter(row => row.key === flower.key);
+      list.replaceChildren(...notes.map(note => {
+        const item = document.createElement("li");
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "btn-ghost";
+        edit.textContent = t("编辑", "Edit");
+        edit.addEventListener("click", () => {
+          form.dataset.noteId = note.id;
+          form.elements.note.value = note.text;
+          form.elements.note.focus();
+        });
+        item.append(note.text, " ", edit);
+        return item;
+      }));
+    };
+    const failure = () => { feedback.textContent = t("个人花谱暂不可写入。", "Could not save to the ledger."); };
+    favorite?.addEventListener("click", async () => {
+      try { await FF.store.toggleFavorite(flower.key, flower.zh, flower.en); update(); }
+      catch { failure(); }
+    });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!form.elements.note.value.trim()) return;
+      try {
+        await FF.store.saveNote(flower.key, flower.zh, flower.en, form.elements.note.value, form.dataset.noteId);
+        form.reset();
+        delete form.dataset.noteId;
+        feedback.textContent = t("笔记已保存。", "Note saved.");
+        update();
+      } catch { failure(); }
+    });
+    update();
+  }
+
+  function personalSection(bookmark = false) {
+    return `<section class="folio-section ledger-notes" data-personal>
+      <h3>${t("我的赏花笔记", "My flower notes")}</h3>
+      ${bookmark ? '<button class="btn-ghost" type="button" data-personal-favorite></button>' : ""}
+      <ul data-plant-notes></ul>
+      <form data-note-form><label>${t("笔记", "Note")}<textarea name="note" maxlength="4000" rows="3" required></textarea></label>
+        <button class="btn-primary" type="submit">${t("保存笔记", "Save note")}</button></form>
+      <p role="status" data-personal-status></p>
+    </section>`;
+  }
+
+  return { render, personalSection, bindPersonal };
 })();

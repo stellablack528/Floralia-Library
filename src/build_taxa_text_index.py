@@ -11,16 +11,7 @@ import torch
 
 from bioclip_gallery import DEFAULT_ENCODER, Encoder
 from build_bioclip_index import write_atomically
-from taxa_text_index import DEFAULT_CATALOG, DEFAULT_TAXA_INDEX, validate_taxa
-
-
-def prompts(row):
-    latin, common = row["latin_name"], row["en_name"]
-    genus, family = row["genus"], row["family"]
-    return (f"a photo of {latin}",
-            f"a photo of the plant {latin} ({common})",
-            f"Plantae {family} {genus} {latin}",
-            f"a photo of {common}, {latin}, family {family}")
+from taxa_text_index import DEFAULT_CATALOG, DEFAULT_TAXA_INDEX, prompts, validate_taxa
 
 
 def build(catalog, output, encoder_path):

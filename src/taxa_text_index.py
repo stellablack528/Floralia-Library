@@ -39,11 +39,25 @@ def validate_taxa(rows):
 
 def load_taxa_routing(path):
     config = json.loads(path.read_text(encoding="utf-8-sig"))
-    if (not isinstance(config, dict) or set(config) != {"confirm_min", "reject_min"}
-            or any(type(value) not in (int, float) for value in config.values())
+    if (not isinstance(config, dict) or not {"confirm_min", "reject_min"} <= config.keys()
+            or config.keys() - {"confirm_min", "reject_min", "override_margin", "override_min"}
+            or any(type(config[name]) not in (int, float) for name in ("confirm_min", "reject_min"))
             or not -1 <= config["reject_min"] <= config["confirm_min"] <= 1):
-        raise ValueError("Expected -1 <= reject_min <= confirm_min <= 1.")
+        raise ValueError("Invalid taxa score thresholds.")
+    margin = config.get("override_margin")
+    if margin is not None and (type(margin) not in (int, float) or not 0 <= margin <= 2):
+        raise ValueError("Expected an override margin between 0 and 2, or null.")
+    minimum = config.get("override_min", config["confirm_min"])
+    if type(minimum) not in (int, float) or not config["confirm_min"] <= minimum <= 1:
+        raise ValueError("Override confirmation must be at least the normal confirmation threshold.")
     return config
+
+
+def prompts(row):
+    latin, common = row["latin_name"], row["en_name"]
+    genus, family = row["genus"], row["family"]
+    return (f"a photo of {latin}", f"a photo of the plant {latin} ({common})",
+            f"Plantae {family} {genus} {latin}", f"a photo of {common}, {latin}, family {family}")
 
 
 class TaxaTextIndex:
@@ -61,6 +75,21 @@ class TaxaTextIndex:
         self.vectors.flags.writeable = False
         self.routing = routing
         self.by_id = {row["species_id"]: row for row in self.rows}
+        self.comparison = {row["latin_name"].casefold(): vector for row, vector in zip(self.rows, self.vectors)}
+
+    def prepare_comparison(self, gallery, folios):
+        families = {row["key"]: row["english"]["family"] for row in folios}
+        missing = {row["scientific_name"].casefold(): row for row in gallery.rows
+                   if row["scientific_name"].casefold() not in self.comparison and row["page_slug"] in families}
+        if missing:
+            groups = [prompts({"latin_name": row["scientific_name"], "en_name": row["en_name"],
+                               "genus": row["scientific_name"].split()[0], "family": families[row["page_slug"]]})
+                      for row in missing.values()]
+            self.comparison.update(zip(missing, gallery.encoder.encode_prompt_groups(groups)))
+
+    def comparison_score(self, latin_name, vector):
+        prototype = self.comparison.get(latin_name.casefold())
+        return None if prototype is None else float(np.dot(prototype, vector).clip(-1, 1))
 
     def search(self, vector):
         # This small matrix uses a single-threaded dot product to avoid BLAS dispatch overhead.

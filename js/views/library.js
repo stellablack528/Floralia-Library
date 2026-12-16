@@ -328,6 +328,7 @@ FF.views.library = (function () {
     const local = FF.localService.model;
     const cards = FF.data.flowers;
     const lit = FF.store.litFlowers();
+    const discovered = new Set(FF.store.discoveries().map(row => row.speciesId).filter(Boolean));
     const countLit = cards.filter(flower => lit.has(flower.key)).length;
     document.getElementById("view").innerHTML = `
       <div class="page">
@@ -337,6 +338,10 @@ FF.views.library = (function () {
         <div class="catalog-progress">
           <label for="folio-progress">${t(`已点亮 ${countLit} / ${cards.length} 种花谱`, `Discovered ${countLit} / ${cards.length} flowers`)}</label>
           <progress id="folio-progress" value="${countLit}" max="${cards.length || 1}"></progress>
+        </div>
+        <div class="catalog-progress">
+          <label id="atlas-progress-label" for="atlas-progress">${t(`已点亮 ${discovered.size} / 1,000 种图鉴植物`, `Discovered ${discovered.size} / 1,000 atlas plants`)}</label>
+          <progress id="atlas-progress" value="${discovered.size}" max="1000"></progress>
         </div>
         ${local ? `<p><a class="btn-ghost import-link" href="#/documents/import">${t("导入 PDF 文献", "Import a PDF")}</a></p>` : ""}
         <div class="lib-toolbar">
@@ -361,9 +366,18 @@ FF.views.library = (function () {
     let limit = 48;
     let atlasRows;
 
+    function indexReady(rows) {
+      atlasRows = rows;
+      for (const row of rows) {
+        if (row.page_slug && lit.has(row.page_slug)) discovered.add(row.species_id);
+      }
+      document.getElementById("atlas-progress").value = discovered.size;
+      document.getElementById("atlas-progress-label").textContent =
+        t(`已点亮 ${discovered.size} / 1,000 种图鉴植物`, `Discovered ${discovered.size} / 1,000 atlas plants`);
+    }
+
     function drawList() {
       const q = input.value.trim().toLowerCase();
-      litOnly.disabled = Boolean(taxaToggle?.checked);
       more.hidden = true;
       if (taxaToggle?.checked) {
         if (!atlasRows) {
@@ -371,14 +385,14 @@ FF.views.library = (function () {
           count.textContent = "";
           atlasIndex().then(index => {
             if (!grid.isConnected) return;
-            atlasRows = index.index;
+            indexReady(index.index);
             drawList();
           }).catch(() => {
             if (grid.isConnected && taxaToggle.checked) grid.textContent = atlasFailure();
           });
           return;
         }
-        const matches = atlasRows.filter(row => [row.zh_name, row.en_name, row.latin_name, row.family, row.genus]
+        const matches = atlasRows.filter(row => (!litOnly.checked || discovered.has(row.species_id)) && [row.zh_name, row.en_name, row.latin_name, row.family, row.genus]
           .some(value => value.toLowerCase().includes(q)));
         grid.innerHTML = matches.slice(0, limit).map(taxonCard).join("") || `<p>${t("未找到对应植物。", "No matching plants.")}</p>`;
         count.textContent = t(`共 ${matches.length} 种植物`, `${matches.length} plants`);
@@ -402,6 +416,9 @@ FF.views.library = (function () {
     litOnly.addEventListener("change", drawList);
     taxaToggle?.addEventListener("change", () => { limit = 48; drawList(); });
     more.addEventListener("click", () => { limit += 48; drawList(); });
+    if (lit.size) atlasIndex().then(index => {
+      if (grid.isConnected) { indexReady(index.index); drawList(); }
+    }).catch(() => {});
     drawList();
   }
 
@@ -465,13 +482,14 @@ FF.views.library = (function () {
         ${!curated && !approved.length && !taxon.literary_context && !candidates.length ? `<p class="folio-text">${t("文学资料待补充。", "Literary sources are pending.")}</p>` : ""}
       </section>
       <div class="folio-actions"><button class="btn-ghost" type="button" id="folio-letter">${t("生成今日花笺", "Make a flower letter")}</button></div>
+      ${FF.views.history.personalSection(true)}
     </article></div></div>`;
     const photos = view.querySelector("#taxon-photos");
     const status = view.querySelector("#taxon-photo-status");
     let reference = curated?.profile_photo;
     if (FF.localService.model) {
       status.textContent = t("正在查找 iNaturalist 对照图…", "Looking for iNaturalist comparison photos…");
-      FF.localService.request(`/api/taxon/preview?species_id=${encodeURIComponent(taxon.species_id)}`).then(result => {
+      FF.localService.request(`/api/taxon/preview?species_id=${encodeURIComponent(taxon.species_id)}`, {signal: AbortSignal.timeout(3000)}).then(result => {
         if (!photos.isConnected) return;
         if (!result.photos.length) throw new Error();
         status.textContent = "";
@@ -480,15 +498,24 @@ FF.views.library = (function () {
           reference = {...first, path: first.url, credit: first.attribution};
         }
         photos.insertAdjacentHTML("beforeend", result.photos.map(photo => `<figure>
-          <img loading="lazy" src="${escapeHTML(photo.url)}" alt="${escapeHTML(title)}">
+          <img data-reference-photo src="${escapeHTML(photo.url)}" alt="${escapeHTML(title)}">
           <figcaption>${escapeHTML(photo.attribution)} · ${sourceLink({url: photo.source, publisher: "iNaturalist", title: "iNaturalist"})}
             · ${sourceLink({url: photo.license_url, title: photo.license, publisher: t("许可", "License")})}</figcaption>
         </figure>`).join(""));
-      }).catch(() => { status.textContent = t("暂无 iNaturalist 对照图。", "No iNaturalist comparison photo available."); });
+        FF.photo.comparisonImages(photos);
+      }).catch(() => {
+        if (!photos.isConnected) return;
+        if (!curated) photos.innerHTML = `<img src="${FF.photo.placeholder}" alt="">`;
+        status.textContent = t("暂无 iNaturalist 对照图。", "No iNaturalist comparison photo available.");
+      });
+    } else if (!curated) {
+      photos.innerHTML = `<img src="${FF.photo.placeholder}" alt="">`;
+      status.textContent = t("接入本机服务可查找对照图。", "Connect the local service to look up photos.");
     }
     const flower = {
       key: taxon.species_id, zh: taxon.zh_name, en: taxon.en_name, latin: taxon.latin_name, taxon
     };
+    FF.views.history.bindPersonal(view.querySelector("[data-personal]"), flower);
     view.querySelector("#folio-letter").addEventListener("click", () => FF.flowerLetter.show(flower, {reference}));
     for (const button of view.querySelectorAll("[data-letter-corpus]")) {
       button.addEventListener("click", () => FF.flowerLetter.show(flower,
@@ -559,7 +586,7 @@ FF.views.library = (function () {
     const hist = FF.store.history();
     const last = hist.find((h) => h.key === f.key);
     if (!last || Date.now() - last.time > 10 * 60 * 1000) {
-      FF.store.addHistory({ key: f.key, zh: f.zh, en: f.en, source: "library" });
+      FF.store.addHistory({ key: f.key, zh: f.zh, en: f.en, source: "library" }).catch(() => {});
     }
 
     const favOn = FF.store.isFavorite(f.key);
@@ -622,6 +649,7 @@ FF.views.library = (function () {
                 <div class="folio-label">${t("已审核摘录", "Approved excerpts")}</div>
                 <div id="evidence-published" class="folio-text" aria-live="polite">${t("正在读取已审核的摘录…", "Loading approved excerpts…")}</div>
               </details>` : ""}
+            ${FF.views.history.personalSection()}
             <div class="folio-actions">
               <button class="fav-toggle ${favOn ? "on" : ""}" id="fav-btn">${favorite(favOn)}</button>
               <button class="btn-ghost" type="button" id="folio-letter">${t("生成今日花笺", "Make a flower letter")}</button>
@@ -639,11 +667,17 @@ FF.views.library = (function () {
       });
     }
 
-    document.getElementById("fav-btn").addEventListener("click", (e) => {
-      const on = FF.store.toggleFavorite(f.key, f.zh, f.en);
-      e.currentTarget.className = "fav-toggle " + (on ? "on" : "");
-      e.currentTarget.innerHTML = favorite(on);
-      FF.toast(on ? t(`「${name}」已加入收藏。`, `Bookmarked ${name}.`) : t(`已取消收藏「${name}」。`, `Removed the bookmark for ${name}.`));
+    FF.views.history.bindPersonal(document.querySelector("[data-personal]"), f);
+    document.getElementById("fav-btn").addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      button.disabled = true;
+      try {
+        const on = await FF.store.toggleFavorite(f.key, f.zh, f.en);
+        button.className = "fav-toggle " + (on ? "on" : "");
+        button.innerHTML = favorite(on);
+        FF.toast(on ? t(`「${name}」已加入收藏。`, `Bookmarked ${name}.`) : t(`已取消收藏「${name}」。`, `Removed the bookmark for ${name}.`));
+      } catch { FF.toast(t("收藏暂未保存。", "Bookmark could not be saved."), true); }
+      finally { button.disabled = false; }
     });
     document.getElementById("identify-again")?.addEventListener("click", () => {
       location.hash = "#/identify";

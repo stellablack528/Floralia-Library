@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Plant photo placeholder">
+  <rect width="320" height="240" fill="#eee9db"/>
+  <g fill="none" stroke="#6b8064" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 205c13-32 17-64 4-111M163 174c-21-20-44-25-57-22 11 23 30 34 56 30m4-29c17-24 38-32 53-31-7 24-25 42-53 43"/>
+    <path d="M164 93c-27 8-41-20-25-26-6-17 19-28 25-9 13-18 34-4 26 11 18 12-1 31-26 24Z"/>
+    <circle cx="164" cy="78" r="6"/>
+    <path d="M122 207h75"/>
+  </g>
+</svg>

@@ -8,11 +8,32 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from bioclip_gallery import EMBEDDING_DIM, ReferenceGallery
+from bioclip_gallery import EMBEDDING_DIM, ReferenceGallery, arbitrate_reference
 from serve_floralia import load_routing, reference_decision
 
 
 class BioCLIPRoutingTests(unittest.TestCase):
+    def test_qualified_atlas_candidate_can_override_a_confirmed_gallery_match(self):
+        routing = {"T_abs": 0.48, "T_margin": 0.045}
+        gallery = [{"scientific_name": "Rosa chinensis", "score": 0.53}]
+        atlas = {"source": "open_taxa", "taxa_status": "high_match", "taxa_score": 0.37,
+                 "taxa_candidates": [{"latin_name": "Bougainvillea glabra"}]}
+        result = arbitrate_reference(gallery, routing, atlas, 0.17, 0.16, 0.32)
+        self.assertEqual(result["source"], "open_taxa")
+        self.assertTrue(result["gallery_overridden"])
+        result = arbitrate_reference(gallery, routing, atlas, 0.23, 0.16, 0.32)
+        self.assertEqual(result["source"], "curated_gallery")
+        self.assertEqual(result["atlas_alternative"]["latin_name"], "Bougainvillea glabra")
+        near = {**atlas, "taxa_status": "near_match", "taxa_score": 0.316,
+                "taxa_candidates": [{"latin_name": "Tagetes erecta"}]}
+        result = arbitrate_reference(gallery, routing, near, 0.235, 0.16, 0.32)
+        self.assertEqual(result["source"], "curated_gallery")
+        self.assertEqual(result["atlas_alternative"]["latin_name"], "Tagetes erecta")
+        agreeing = {**atlas, "taxa_candidates": [{"latin_name": "ROSA CHINENSIS"}]}
+        result = arbitrate_reference(gallery, routing, agreeing, 0.17, 0.16, 0.32)
+        self.assertEqual(result["source"], "curated_gallery")
+        self.assertNotIn("atlas_alternative", result)
+
     def test_rejection_takes_precedence_over_a_close_pair(self):
         routing = {"T_abs": 0.5, "T_margin": 0.0625}
         for scores, expected in [((0.49, 0.48), (True, False)), ((0.5, 0.45), (False, True)),

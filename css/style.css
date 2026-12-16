@@ -201,6 +201,9 @@ a { color: var(--forest); }
 
 .reference-panel { margin-bottom: 1.25rem; }
 .reference-panel h4 { margin: 0 0 .35rem; color: var(--forest); font-size: 1rem; }
+.atlas-alternative { padding: .85rem 1rem; border: 1px solid var(--line); border-inline-start: 3px solid var(--forest); border-radius: 8px; background: var(--card); }
+.atlas-alternative-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; color: var(--forest); }
+.atlas-alternative .btn-ghost { display: inline-block; margin-top: .45rem; text-decoration: none; }
 .reference-match { margin-top: .65rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: 8px; }
 .reference-match summary { color: var(--forest); cursor: pointer; overflow-wrap: anywhere; }
 .reference-match summary i { font-family: var(--latin); }
@@ -385,3 +388,9 @@ a { color: var(--forest); }
 }
 .toast.err { background: #7a4b45; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, .6rem); } to { opacity: 1; transform: translate(-50%, 0); } }
+.ledger-thumbnail { width: 46px; height: 46px; object-fit: cover; border-radius: .35rem; }
+.ledger-notes { margin-block: 1rem; }
+.ledger-notes textarea { display: block; width: 100%; max-width: 38rem; margin-block: .5rem; font: inherit; }
+.ledger-notes li, .ledger-notes article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comparison-photos img, [data-taxon-preview] img, #taxon-photos img { max-width: 100%; }
+.connection-status { padding: .45rem 1rem; text-align: center; font-size: .85rem; }

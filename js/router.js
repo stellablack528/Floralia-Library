@@ -14,6 +14,7 @@ FF.router = (function () {
     { path: "#/history",    view: () => FF.views.history.render(),  public: false, bare: false }
   ];
   let requestedRoute;
+  let rendering = 0;
 
   function enter() {
     const destination = requestedRoute || "#/identify";
@@ -33,7 +34,10 @@ FF.router = (function () {
       if (rp.length !== hp.length) continue;
       let ok = true;
       for (let i = 0; i < rp.length; i++) {
-        if (rp[i].startsWith(":")) params[rp[i].slice(1)] = decodeURIComponent(hp[i]);
+        if (rp[i].startsWith(":")) {
+          try { params[rp[i].slice(1)] = decodeURIComponent(hp[i]); }
+          catch { return null; }
+        }
         else if (rp[i] !== hp[i]) { ok = false; break; }
       }
       if (ok) return { route: r, params };
@@ -41,7 +45,8 @@ FF.router = (function () {
     return null;
   }
 
-  function render() {
+  async function render() {
+    const version = ++rendering;
     const hash = currentHash();
     const found = match(hash);
     const navbar = document.getElementById("navbar");
@@ -72,6 +77,8 @@ FF.router = (function () {
       return;
     }
 
+    if (session) await FF.store.ready();
+    if (version !== rendering || hash !== currentHash()) return;
     navbar.classList.toggle("hidden", route.bare);
     viewEl.innerHTML = "";
     route.view(viewParams);

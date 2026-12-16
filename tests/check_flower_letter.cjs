@@ -5,6 +5,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8518";
 const field = process.argv[3] || "data/raw/floralia-p1";
+const atlasSamples = process.argv[4];
 const lily = "assets/samples/lily-of-the-valley/photo.jpg";
 const cosmos = path.join(field, "photos/cosmos/755541335.jpg");
 const closeCosmos = path.join(field, "photos/cosmos/754718379.jpg");
@@ -139,6 +140,39 @@ async function main() {
     await upload(offline, lily);
     assert.match(await offline.locator(".engine-status").textContent(), /Bloom 25/);
     assert.equal(await offline.locator("#deep-gallery").count(), 0);
+
+    if (atlasSamples) {
+      for (const [file, id, name] of [
+        ["Plumbago_auriculata-774098178.jpg", "inat-78631", "Plumbago auriculata"],
+        ["Tagetes_erecta-773662101.jpg", "inat-79312", "Tagetes erecta"],
+      ]) {
+        const candidatePage = await browser.newPage({viewport: {width: 390, height: 844}});
+        const response = candidatePage.waitForResponse(`${base}/api/bioclip`);
+        await upload(candidatePage, path.join(atlasSamples, file), true);
+        assert.equal((await response).ok(), true);
+        await candidatePage.getByRole("heading", {name: "BioCLIP 参考图库候选"}).waitFor();
+        const card = candidatePage.getByRole("region", {name: "广谱词典候选"});
+        assert.match(await card.textContent(), new RegExp(name));
+        const photo = await candidatePage.locator("#preview-img").getAttribute("src");
+        await card.getByRole("link", {name: "查看图鉴并制作花笺", exact: false}).click();
+        assert.equal(new URL(candidatePage.url()).hash, `#/library/${id}`);
+        await candidatePage.getByRole("heading", {name: "生物属性"}).waitFor();
+        await candidatePage.locator("[data-language-toggle]").click();
+        await candidatePage.getByRole("heading", {name: "Biological traits"}).waitFor();
+        assert.equal(await candidatePage.locator(".folio-latin").textContent(), name);
+        await candidatePage.evaluate(() => {
+          const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+          CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+            if (this.canvas.closest("#flower-letter-dialog")) window.flowerLetterImage = image.src;
+            return drawImage.call(this, image, ...args);
+          };
+        });
+        await downloadLetter(candidatePage, candidatePage.locator("#folio-letter"), id);
+        assert.equal(await candidatePage.evaluate(() => window.flowerLetterImage), photo);
+        await candidatePage.close();
+      }
+      console.log("Real Plumbago and Tagetes uploads opened bilingual atlas details and reused the uploaded image in PNG letters.");
+    }
     assert.deepEqual(errors, []);
     console.log("Health, offline Bloom, BioCLIP routing, rejection, folio collection, and PNG verified.");
   } finally {

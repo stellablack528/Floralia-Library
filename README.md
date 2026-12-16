@@ -384,6 +384,8 @@ BioCLIP 将标准视图和中心放大视图批量编码，平均后重新做 L2
 
 当前 1,000 个图鉴条目中，891 种有植物资料，其中 624 种同时覆盖生物属性和外形特征。[采集统计与发布记录](docs/knowledge.md#全量植物资料采集完成)
 
+「我的足迹」保存识别历史、缩略图、点亮进度、收藏与笔记，支持导出 JSON 和从备份合并恢复。浏览器完成离线缓存后可以断网查询图鉴。Bloom 25 实拍识别需要本机已有模型和运行时文件，广谱识花需要启动本机服务，首次查询外部对照图需要联网。[个人花谱、离线使用与发布自检](docs/atlas-release.md)
+
 用一张已随仓库提供的图片测双尺度 CPU 耗时。Windows/Linux x86-64 的本机环境用 OpenVINO FP32 加速查询图像编码，OpenVINO 无法初始化时会使用 PyTorch FP32。计时前会完成模型加载、编译和预热。命令输出实际后端，分别计时解码加编码、向量检索加排序。默认查询中位数超过 500 ms 会返回非零退出码。[OpenVINO CPU 线程说明](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/cpu-device/performance-hint-and-thread-scheduling.html)
 
 ```powershell

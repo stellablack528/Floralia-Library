@@ -57,7 +57,7 @@ FF.views.identify = (function () {
       <div class="dropzone" id="dropzone" tabindex="0">
         <div class="dz-mark">&#10047;</div>
         <strong>${t("点击或拖拽照片到这里", "Choose or drop a photo here")}</strong>
-        <span>JPG, PNG, WebP · ${t("10 MB 以内 · 照片由本机处理", "Up to 10 MB · Processed on this computer")}</span>
+        <span>JPG, PNG, WebP · ${t("原图最多 32 MB · 自动缩放", "Original up to 32 MB · Resized automatically")}</span>
       </div>
       <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" class="hidden">
       <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
@@ -111,7 +111,7 @@ FF.views.identify = (function () {
             <span class="reference-score">${t("图库匹配分数", "Gallery score")} ${Number(candidate.score).toFixed(3)}</span></summary>
           <div class="reference-photos">
             <figure><img src="${escapeText(uploadSrc)}" alt="${t("你上传的照片", "Your uploaded photo")}"><figcaption>${t("你的照片", "Your photo")}</figcaption></figure>
-            <figure><img src="${escapeText(candidate.ref_image_url)}" alt="${escapeText(t(`${name}参考图`, `Reference photo of ${name}`))}"><figcaption>${t("核对对照图", "Reference photo")}</figcaption></figure>
+            <figure><img data-reference-photo src="${escapeText(candidate.ref_image_url)}" alt="${escapeText(t(`${name}参考图`, `Reference photo of ${name}`))}"><figcaption>${t("核对对照图", "Reference photo")}</figcaption></figure>
           </div>
           ${fieldMarks ? `<p class="cam-caption" data-reference-traits>${escapeText(fieldMarks)}</p>` : ""}
           <p class="cam-caption">${escapeText(candidate.ref_credit)} · ${escapeText(candidate.ref_license.toUpperCase())}
@@ -161,17 +161,19 @@ FF.views.identify = (function () {
         preview.dataset.requested = "true";
         preview.textContent = t("正在查找对照图…", "Looking for comparison photos…");
         try {
-          const {photos} = await FF.localService.request(`/api/taxon/preview?species_id=${encodeURIComponent(speciesId)}`);
+          const {photos} = await FF.localService.request(`/api/taxon/preview?species_id=${encodeURIComponent(speciesId)}`, {signal: AbortSignal.timeout(3000)});
+          if (!preview.isConnected) return;
           if (photos.length) {
             preview.innerHTML = photos.map(photo => `<figure>
-              <img loading="lazy" src="${escapeText(photo.url)}" alt="${t("iNaturalist 对照图", "iNaturalist comparison photo")}">
+              <img data-reference-photo src="${escapeText(photo.url)}" alt="${t("iNaturalist 对照图", "iNaturalist comparison photo")}">
               <figcaption>${escapeText(photo.attribution)} · <a href="${escapeText(photo.source)}" target="_blank" rel="noopener noreferrer">iNaturalist</a>
                 · <a href="${escapeText(photo.license_url)}" target="_blank" rel="noopener noreferrer">${escapeText(photo.license)}</a></figcaption>
             </figure>`).join("");
+            FF.photo.comparisonImages(preview);
             return;
           }
         } catch { /* A missing preview does not affect recognition or draft creation. */ }
-        preview.textContent = t("暂无可用对照图。", "No comparison photos available.");
+        if (preview.isConnected) preview.innerHTML = `<img src="${FF.photo.placeholder}" alt=""><p>${t("暂无可用对照图。", "No comparison photos available.")}</p>`;
       };
       card.addEventListener("toggle", load);
       load();
@@ -191,6 +193,17 @@ FF.views.identify = (function () {
         }
       });
     }
+  }
+
+  function atlasAlternative(candidate) {
+    if (!candidate) return "";
+    return `<section class="reference-panel atlas-alternative" aria-labelledby="atlas-alternative-heading">
+      <h4 id="atlas-alternative-heading">${t("广谱词典候选", "Plant atlas candidate")}</h4>
+      <p class="atlas-alternative-name"><strong>${escapeText(t(candidate.zh_name, candidate.en_name))}</strong>
+        <i lang="la">${escapeText(candidate.latin_name)}</i></p>
+      <p class="cam-caption">${t("两路首选不同，可打开图鉴对照植物特征。", "The two routes suggest different species. Open the atlas to compare their features.")}</p>
+      <a class="btn-ghost" href="#/library/${encodeURIComponent(candidate.species_id)}">${t("查看图鉴并制作花笺", "Open plant profile and make a flower letter")} →</a>
+    </section>`;
   }
 
   function resultState(ranked, result, replay = false, uploadSrc = null) {
@@ -220,6 +233,7 @@ FF.views.identify = (function () {
       ${replay ? replayHeatmap() : FF.localService.health?.modules.grad_cam ? camPanel(ranked) : ""}`;
     const showFolded = result.taxa_status || result.reference_candidates?.length && (result.low_score || !result.reference_rejected);
     return `${replay ? `<p class="demo-note">${t("实测结果回放 · 已预先用 Bloom 25 计算", "Recorded result · Computed in advance with Bloom 25")}</p>` : ""}
+      ${atlasAlternative(result.atlas_alternative)}
       ${referencePanel(result, uploadSrc)}
       ${showFolded ? `<details class="bloom-alternatives"><summary>${t("查看 Bloom 候选与识别线索", "View Bloom candidates and clues")}</summary>${bloom}</details>` : bloom}`;
   }
@@ -310,28 +324,51 @@ FF.views.identify = (function () {
     bindTaxa();
   }
 
-  function handleFile(file) {
+  async function handleFile(file) {
     if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
       FF.toast(t("请选择 JPG、PNG 或 WEBP 图片。", "Choose a JPG, PNG, or WebP photo."), true);
       return;
     }
-    if (file.size > canUpload.maxBytes) {
-      FF.toast(t("请选择一张不超过 10 MB 的照片。", "Choose a photo up to 10 MB."), true);
+    if (file.size > 32 * 1024 ** 2) {
+      FF.toast(t("请选择一张不超过 32 MB 的原图。", "Choose an original photo up to 32 MB."), true);
       return;
     }
     const version = ++requestVersion;
     const area = document.getElementById("upload-area");
-    const reader = new FileReader();
-    reader.onload = () => {
+    try {
+      const prepared = await FF.photo.jpeg(file, 1280, 1280, 0.88, file.size <= canUpload.maxBytes);
+      const preview = await FF.photo.dataUrl(prepared);
       if (!area.isConnected || version !== requestVersion) return;
-      area.innerHTML = previewState(reader.result, file.name);
+      if (prepared.size > canUpload.maxBytes) throw new Error("Compressed photo too large");
+      area.innerHTML = previewState(preview, file.name);
       document.getElementById("result-area").innerHTML = waitingState();
       document.getElementById("rechoose").addEventListener("click", () => renderUploadArea());
-      document.getElementById("start-identify").addEventListener("click", () => runIdentify(file));
-    };
-    reader.onerror = () => FF.toast(t("照片无法读取，请重新选择。", "Could not read that photo. Choose another one."), true);
-    reader.readAsDataURL(file);
+      document.getElementById("start-identify").addEventListener("click", () => runIdentify(prepared));
+    } catch {
+      if (area.isConnected && version === requestVersion) FF.toast(t("照片无法处理，请选择较小的有效照片。", "Could not process that photo. Choose a smaller, valid image."), true);
+    }
+  }
+
+  async function rememberResult(result, ranked, file, save) {
+    const broad = result.source === "open_taxa";
+    const curated = result.source === "curated_gallery" || (result.reference_candidates?.length && !result.taxa_status);
+    const reference = result.reference_candidates?.[0];
+    const taxon = broad ? result.taxa_candidates[0] : null;
+    const flower = curated && !broad ? FF.data.byKey(reference?.page_slug) : ranked[0].flower;
+    const unknown = result.taxa_status === "unrecognized";
+    const confirmed = broad ? result.taxa_status === "high_match"
+      : !unknown && (curated ? !result.reference_rejected && !result.ambiguous_pair : !result.low_score && !result.reference_unavailable);
+    const key = unknown ? null : taxon?.species_id || flower?.key || null;
+    const candidates = broad ? result.taxa_candidates.map(row => ({key: row.species_id, zh: row.zh_name, en: row.en_name, score: row.score}))
+      : curated ? result.reference_candidates.filter(row => row.page_slug).map(row => ({key: row.page_slug, zh: row.zh_name, en: row.en_name, score: row.score}))
+      : ranked.map(row => ({key: row.flower.key, zh: row.flower.zh, en: row.flower.en, score: row.score / 100}));
+    const thumbnail = await FF.photo.jpeg(file, 1280, 320, 0.78).catch(() => null);
+    await save({key, zh: unknown ? "暂未识别" : taxon?.zh_name || flower?.zh || "暂未确认",
+      en: unknown ? "Unrecognized" : taxon?.en_name || flower?.en || "Unconfirmed",
+      source: "identify", route: broad ? "open_taxa" : curated ? "curated_gallery" : "bloom25",
+      status: confirmed ? "confirmed" : unknown ? "unrecognized" : "uncertain", candidates, thumbnail,
+      speciesId: taxon?.species_id, folioKey: unknown ? null : broad ? taxon?.page_slug : flower?.key});
   }
 
   async function runIdentify(file) {
@@ -369,14 +406,18 @@ FF.views.identify = (function () {
       }
       if (!active()) return;
       area.innerHTML = resultState(ranked, result, false, upload);
-      const references = result.reference_rejected || result.ambiguous_pair ? [] : (result.reference_candidates || []);
+      FF.photo.comparisonImages(area);
+      const references = result.source === "open_taxa" || result.reference_rejected || result.ambiguous_pair ? [] : (result.reference_candidates || []);
       const useBloom = !result.low_score && !result.taxa_status;
-      const first = FF.data.byKey(references[0]?.page_slug) || (useBloom ? ranked[0].flower : null);
-      if (first) FF.store.addHistory({ key: first.key, zh: first.zh, en: first.en, source: "identify" });
+      const alternativeId = result.atlas_alternative?.species_id;
       FF.flowerLetter.remember([...references.map(row => row.page_slug),
         ...(result.taxa_candidates || []).map(row => row.species_id),
+        ...(alternativeId ? [alternativeId] : []),
         ...(useBloom ? ranked.map(row => row.flower.key) : [])], upload);
       bindResult(ranked, file, version, upload);
+      rememberResult(result, ranked, file, FF.store.historyWriter()).catch(() => {
+        if (active()) FF.toast(t("识别已完成，个人记录暂未保存。", "Identification finished. History could not be saved."), true);
+      });
     } catch (error) {
       if (!active()) return;
       area.innerHTML = waitingState();

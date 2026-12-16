@@ -190,6 +190,29 @@ def valid_vectors(vectors, count):
             and np.isfinite(vectors).all() and np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4))
 
 
+def reference_decision(candidates, routing):
+    rejected = not candidates or candidates[0]["score"] < routing["T_abs"]
+    margin = candidates[0]["score"] - candidates[1]["score"] if len(candidates) >= 2 else None
+    return {"reference_rejected": rejected, "score_margin": margin,
+            "ambiguous_pair": not rejected and margin is not None and margin < routing["T_margin"]}
+
+
+def arbitrate_reference(candidates, routing, broad=None, paired_score=None, override_margin=None, override_min=-1):
+    decision = reference_decision(candidates, routing)
+    result = {"source": None if decision["reference_rejected"] else "curated_gallery"}
+    if broad is not None and decision["reference_rejected"]:
+        result = broad
+    elif (broad is not None and override_margin is not None and paired_score is not None
+          and broad["taxa_status"] in {"high_match", "near_match"}):
+        different = broad["taxa_candidates"][0]["latin_name"].casefold() != candidates[0]["scientific_name"].casefold()
+        gap = broad["taxa_score"] - paired_score
+        if different and broad["taxa_status"] == "high_match" and broad["taxa_score"] >= override_min and gap >= override_margin:
+            result = {**broad, "gallery_overridden": True}
+        elif different and gap > 0:
+            result["atlas_alternative"] = broad["taxa_candidates"][0]
+    return {**decision, **result}
+
+
 class ReferenceGallery:
     def __init__(self, gallery, index, encoder):
         self.encoder = Encoder(encoder)

@@ -1,4 +1,6 @@
 {
   "confirm_min": 0.32,
-  "reject_min": 0.27
+  "reject_min": 0.27,
+  "override_margin": 0.16,
+  "override_min": 0.32
 }

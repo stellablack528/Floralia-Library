@@ -51,10 +51,21 @@ FF.flowerLetter = (() => {
   function loadPhoto(source) {
     return new Promise((resolve, reject) => {
       const photo = new Image();
-      photo.onload = () => resolve(photo);
-      photo.onerror = reject;
-      photo.src = source;
+      const address = new URL(source, document.baseURI);
+      if (!["http:", "https:", "data:", "blob:"].includes(address.protocol)) { reject(new Error("Invalid photo source")); return; }
+      const timer = setTimeout(() => { reject(new Error("Photo timed out")); photo.removeAttribute("src"); }, 2500);
+      photo.onload = () => { clearTimeout(timer); resolve(photo); };
+      photo.onerror = () => { clearTimeout(timer); reject(new Error("Photo unavailable")); };
+      if (/^https?:$/.test(address.protocol) && address.origin !== location.origin) photo.crossOrigin = "anonymous";
+      photo.src = address.href;
     });
+  }
+
+  function png(canvas) {
+    return new Promise((resolve, reject) => canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error("PNG encoding failed"));
+    }, "image/png"));
   }
 
   function lines(ctx, text, max, limit) {
@@ -184,14 +195,25 @@ FF.flowerLetter = (() => {
       const imagePath = options.upload || remembered || source?.path;
       try { if (imagePath) image = await loadPhoto(imagePath); }
       catch {
-        credit = flower.profile_photo;
-        if (credit) image = await loadPhoto(credit.path);
+        credit = flower.profile_photo?.path !== imagePath ? flower.profile_photo : null;
+        if (credit) image = await loadPhoto(credit.path).catch(() => null);
       }
+      if (!image) credit = null;
       if (!dialog.isConnected) return;
-      const canvas = dialog.querySelector("canvas");
-      draw(canvas, flower, image, citation, credit);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error();
+      let canvas = dialog.querySelector("canvas");
+      let blob;
+      try {
+        draw(canvas, flower, image, citation, credit);
+        blob = await png(canvas);
+      } catch (error) {
+        if (!image) throw error;
+        const clean = canvas.cloneNode(false);
+        canvas.replaceWith(clean);
+        canvas = clean;
+        credit = null;
+        draw(canvas, flower, null, citation, null);
+        blob = await png(canvas);
+      }
       if (!dialog.isConnected) return;
       const download = dialog.querySelector(".letter-download");
       url = URL.createObjectURL(blob);

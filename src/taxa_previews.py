@@ -7,7 +7,7 @@ import re
 from threading import Lock
 from time import time
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from PIL import Image
 
@@ -26,8 +26,16 @@ LICENSES = {
 USER_AGENT = "Floralia-Library/1.0 (https://github.com/stellablack528/Floralia-Library)"
 
 
+class FixedPhotoHosts(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None  # Both source hosts are specified by the application.
+
+
+OPENER = build_opener(FixedPhotoHosts())
+
+
 def read_url(url, limit):
-    with urlopen(Request(url, headers={"User-Agent": USER_AGENT}), timeout=4) as response:
+    with OPENER.open(Request(url, headers={"User-Agent": USER_AGENT}), timeout=4) as response:
         blob = response.read(limit + 1)
     if len(blob) > limit:
         raise ValueError("iNaturalist response is too large.")
@@ -41,9 +49,13 @@ class TaxonPreviews:
         self.retry_after = {}
 
     def photo(self, name):
-        if not re.fullmatch(r"[0-9]+/[0-9]+\.jpg", name):
+        if not re.fullmatch(r"[1-9][0-9]{0,11}/[1-9][0-9]{0,11}\.jpg", name):
             raise FileNotFoundError(name)
-        return (self.cache / name).read_bytes()
+        with (self.cache / name).open("rb") as image:
+            blob = image.read(MAX_THUMBNAIL_BYTES + 1)
+        if len(blob) > MAX_THUMBNAIL_BYTES or not blob.startswith(b"\xff\xd8"):
+            raise FileNotFoundError(name)
+        return blob
 
     def get(self, taxon_id):
         folder = self.cache / str(taxon_id)
