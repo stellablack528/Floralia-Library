@@ -15,7 +15,7 @@ FF.views.history = (function () {
     return `${d.getMonth() + 1}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
-  function render() {
+  function render({restore} = {}) {
     const records = FF.store.history();
     const favs = FF.store.favorites();
     const favList = Object.entries(favs).sort((a, b) => b[1].time - a[1].time);
@@ -25,9 +25,10 @@ FF.views.history = (function () {
         <div class="page-kicker">${t("READER'S LEDGER · 我的足迹", "READER'S LEDGER")}</div>
         <h2>${t("你在这本图鉴里留下的痕迹", "Your history and bookmarks")}</h2>
         <p class="lede">${t("识别记录、笔记和收藏保存在当前浏览器的个人花谱。", "History, notes and bookmarks are stored in this browser's personal ledger.")}</p>
+        <p class="demo-note">${t("Safari 和部分移动浏览器可能清理长期未使用的网站数据。建议定期导出 JSON 备份。", "Safari and some mobile browsers may clear site data after a period of inactivity. Export a JSON backup periodically.")}</p>
         <div class="folio-actions">
           <button class="btn-ghost" type="button" id="ledger-export">${t("导出我的花谱备份（.json）", "Export my ledger (.json)")}</button>
-          <button class="btn-ghost" type="button" id="ledger-import">${t("从备份恢复", "Restore from backup")}</button>
+          <button class="btn-ghost" type="button" id="ledger-import">${t("导入 JSON 备份", "Import a JSON backup")}</button>
           <input id="ledger-file" type="file" accept=".json,application/json" hidden>
         </div>
         <p id="ledger-status" role="status">${FF.store.ledgerStatus() ? t("个人花谱暂不可用，请检查浏览器存储设置。", "The ledger is unavailable. Check your browser's storage settings.") : ""}</p>
@@ -99,7 +100,13 @@ FF.views.history = (function () {
         feedback.textContent = t("已生成个人花谱备份。", "Your ledger backup is ready.");
       } catch { failure(); }
     });
-    view.querySelector("#ledger-import").addEventListener("click", () => input.click());
+    const importButton = view.querySelector("#ledger-import");
+    importButton.addEventListener("click", () => input.click());
+    if (restore === "1") requestAnimationFrame(() => {
+      if (!importButton.isConnected) return;
+      importButton.focus();
+      importButton.scrollIntoView({block: "center"});
+    });
     input.addEventListener("change", async () => {
       if (!input.files[0]) return;
       try {

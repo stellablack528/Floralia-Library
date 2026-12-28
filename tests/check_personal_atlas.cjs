@@ -1,11 +1,12 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+const { chromium, firefox } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8519";
 
 async function main() {
-  const browser = await chromium.launch({channel: process.env.FLORALIA_BROWSER_CHANNEL || "msedge"});
+  const channel = process.env.FLORALIA_BROWSER_CHANNEL || "msedge";
+  const browser = channel === "firefox" ? await firefox.launch() : await chromium.launch({channel});
   try {
     const context = await browser.newContext({acceptDownloads: true});
     const page = await context.newPage();
@@ -92,6 +93,11 @@ async function main() {
       buffer:Buffer.from(JSON.stringify({...payload, version:99}))});
     await page.locator("#toast.err").waitFor({state:"visible"});
     assert.equal(await page.locator("[data-delete-note]").count(), 1);
+    await page.locator("#toast.err").waitFor({state:"hidden"});
+    await page.locator("#ledger-file").setInputFiles({name:"truncated.json", mimeType:"application/json", buffer:Buffer.from('{"history":[')});
+    await page.locator("#toast.err").waitFor({state:"visible"});
+    assert.equal(await page.locator("[data-delete-note]").count(), 1);
+    assert.equal(await page.locator("[data-thumbnail]").count(), 1);
 
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     const atlas = await page.evaluate(async () => {
@@ -122,11 +128,28 @@ async function main() {
       await context.setOffline(false);
       await page.goto(`${base}/?inference=browser#/identify`);
       await page.evaluate(() => FF.browserInference.ready());
+      const runtime = await page.evaluate(async () => {
+        const root = new URL("models/browser-trial/runtime/dist/", document.baseURI);
+        const files = ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
+        const stored = await Promise.all(files.map(file => FloraliaRuntime.get(new URL(file, root).href)));
+        await caches.delete(`floralia-ort:${new URL("./", document.baseURI).href}:1.31.1`);
+        return stored.every(data => data?.byteLength > 0);
+      });
+      assert.equal(runtime, true);
       await context.setOffline(true);
       await page.reload();
       await page.locator("#file-input").setInputFiles("assets/samples/lily-of-the-valley/photo.jpg");
       await page.locator("#start-identify").click();
-      await page.locator("#result-area .result-top").waitFor();
+      try { await page.locator("#result-area .rank-row").first().waitFor(); }
+      catch (error) {
+        console.error(await page.evaluate(async () => ({
+          notice: document.querySelector("#toast").textContent,
+          area: document.querySelector("#result-area").textContent,
+          modelCache: (await Promise.all((await caches.keys()).map(async name =>
+            (await (await caches.open(name)).keys()).map(request => request.url).filter(url => url.includes("browser-trial"))))).flat()
+        })));
+        throw error;
+      }
       assert.match(await page.locator("#result-area .result-top .flower").textContent(), /铃兰/);
       console.log("Cached Bloom 25 recognized an uploaded photo after an offline reload.");
     }

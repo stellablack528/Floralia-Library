@@ -28,12 +28,20 @@ class ShellAssets(HTMLParser):
     def __init__(self):
         super().__init__()
         self.paths = []
+        self.version = None
+        self.social = {}
 
     def handle_starttag(self, tag, attributes):
         values = dict(attributes)
+        if tag == "meta" and values.get("name") == "floralia-version":
+            self.version = values.get("content")
+        if tag == "meta":
+            key = values.get("property") or values.get("name", "")
+            if key.startswith(("og:", "twitter:")):
+                self.social[key] = values.get("content")
         if tag == "script" and "src" in values:
             self.paths.append(values["src"])
-        if tag == "link" and values.get("rel") == "stylesheet":
+        if tag == "link" and values.get("rel") in {"stylesheet", "manifest", "icon", "apple-touch-icon"}:
             self.paths.append(values["href"])
 
 
@@ -84,6 +92,25 @@ def verify(root):
     shell.feed((root / "index.html").read_text(encoding="utf-8"))
     for path in [*shell.paths, "sw.js", "assets/plant-placeholder.svg"]:
         check_link(root, path, external)
+    worker_version = re.search(r'^const version = "([^"]+)";$', (root / "sw.js").read_text(encoding="utf-8"), re.M)
+    check(worker_version and worker_version[1] == shell.version, "Page and Service Worker versions differ")
+    for key in ("og:title", "og:description", "og:url", "og:image", "twitter:card"):
+        check(shell.social.get(key), f"Missing social metadata: {key}")
+    for key in ("og:url", "og:image"):
+        check(urlsplit(shell.social[key]).scheme == "https", f"Expected a public HTTPS address for {key}")
+        check_link(root, shell.social[key], external)
+    app_manifest = json.loads((root / "manifest.webmanifest").read_bytes())
+    check(app_manifest["display"] == "standalone" and app_manifest["scope"] == "./"
+          and app_manifest["start_url"] == "./#/identify", "Incorrect PWA launch scope")
+    sizes = set()
+    for icon in app_manifest["icons"]:
+        check_link(root, icon["src"], external)
+        header = (root / icon["src"]).read_bytes()[:24]
+        size = tuple(int.from_bytes(header[offset:offset+4], "big") for offset in (16, 20))
+        check(header.startswith(b"\x89PNG\r\n\x1a\n") and icon["sizes"] == f"{size[0]}x{size[1]}",
+              f"Invalid PNG app icon {icon['src']}")
+        sizes.add(icon["sizes"])
+    check({"192x192", "512x512"} <= sizes, "Missing Android icon sizes")
     folios = read_folios(root / "js/data.js")
     by_key = {row["key"]: row for row in folios}
     check(len(by_key) == len(folios) == 42, "Expected 42 unique curated folios")
@@ -142,16 +169,60 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--browser", action="store_true", help="Also run browser checks with Node and Playwright.")
+    parser.add_argument("--beta", action="store_true", help="Run the beta mobile viewport checks with a local Bloom model.")
+    parser.add_argument("--pages", action="store_true", help="Run the Chrome Pages check under /Floralia-Library/.")
+    parser.add_argument("--screenshots", action="store_true", help="Refresh the three README images during the Pages check.")
     args = parser.parse_args()
+    if args.screenshots and not args.pages:
+        parser.error("--screenshots requires --pages")
+    if args.pages and (args.beta or args.browser):
+        parser.error("--pages uses a separate static-only server. Run it separately from --browser and --beta.")
     try:
         result = verify(args.root.resolve())
     except (ValueError, OSError, TypeError, KeyError, IndexError) as exc:
         parser.exit(1, f"Release check failed: {exc}\n")
     print(json.dumps(result, indent=2))
-    if args.browser:
+    if args.browser or args.beta or args.pages:
         class QuietHandler(SimpleHTTPRequestHandler):
             extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
-                              ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm"}
+                              ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm",
+                              ".webmanifest": "application/manifest+json"}
+            next_worker = False
+            prefix = "/Floralia-Library/" if args.pages else "/"
+
+            def translate_path(self, path):
+                return super().translate_path("/" + path[len(self.prefix):])
+
+            def send_head(self):
+                path = urlsplit(self.path).path
+                if args.pages:
+                    relative = path.removeprefix(self.prefix)
+                    public = relative in {"", "index.html", "manifest.webmanifest", "sw.js"} or relative.startswith(("assets/", "css/", "js/"))
+                    if not path.startswith(self.prefix) or not public or ".." in unquote(relative).split("/"):
+                        self.send_error(404)
+                        return None
+                return super().send_head()
+
+            def do_POST(self):
+                if args.beta and self.path == "/__beta__/next-worker":
+                    QuietHandler.next_worker = True
+                    self.send_response(204)
+                    self.end_headers()
+                    return
+                self.send_error(404)
+
+            def do_GET(self):
+                if args.beta and self.path == "/sw.js" and self.next_worker:
+                    script = (args.root / "sw.js").read_bytes()
+                    script = re.sub(rb'const version = "([^"]+)";', rb'const version = "\1-test";', script, count=1)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/javascript")
+                    self.send_header("Content-Length", str(len(script)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(script)
+                    return
+                super().do_GET()
 
             def log_message(self, *args):
                 pass
@@ -160,8 +231,16 @@ def main():
             worker = Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
-                status = subprocess.run(["node", str(ROOT / "tests/check_personal_atlas.cjs"),
-                                         f"http://127.0.0.1:{server.server_port}"], cwd=args.root, check=False).returncode
+                tests = ["check_pages.cjs"] if args.pages else [
+                    name for enabled, name in ((args.browser, "check_personal_atlas.cjs"), (args.beta, "check_beta.cjs")) if enabled]
+                base = f"http://127.0.0.1:{server.server_port}" + ("/Floralia-Library/" if args.pages else "")
+                for name in tests:
+                    command = ["node", str(ROOT / "tests" / name), base]
+                    if args.screenshots:
+                        command.append("--screenshots")
+                    status = subprocess.run(command, cwd=args.root, check=False).returncode
+                    if status:
+                        break
             finally:
                 server.shutdown()
                 worker.join()

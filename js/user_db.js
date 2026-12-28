@@ -13,7 +13,10 @@ FF.userDB = (() => {
       const request = indexedDB.open("floralia-reader", 1);
       request.onupgradeneeded = () => {
         for (const table of tables) {
-          request.result.createObjectStore(table, {keyPath: ["owner", "id"]}).createIndex("owner", "owner");
+          const store = request.result.objectStoreNames.contains(table)
+            ? request.transaction.objectStore(table)
+            : request.result.createObjectStore(table, {keyPath: ["owner", "id"]});
+          if (!store.indexNames.contains("owner")) store.createIndex("owner", "owner");
         }
       };
       request.onerror = () => reject(request.error);

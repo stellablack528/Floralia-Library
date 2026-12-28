@@ -175,20 +175,40 @@ FF.flowerLetter = (() => {
     dialog.innerHTML = `<div class="letter-header"><h3 id="letter-heading">${t("今日花笺", "Today's flower letter")}</h3>
       <form method="dialog"><button class="btn-ghost" autofocus>${t("关闭", "Close")}</button></form></div>
       <div class="letter-preview"><p role="status">${t("正在生成花笺…", "Preparing your flower letter…")}</p>
-      <canvas hidden aria-label="${t("花笺预览", "Flower letter preview")}"></canvas></div>
-      <div class="letter-controls"><a class="btn-primary letter-download" hidden>${t("下载 PNG", "Download PNG")}</a><div class="letter-sources"></div></div>`;
+      <canvas hidden></canvas><img class="letter-image" hidden alt="${t("花笺预览", "Flower letter preview")}"></div>
+      <div class="letter-controls"><a class="btn-primary letter-download" hidden>${t("下载 PNG", "Download PNG")}</a>
+        <button class="btn-ghost" type="button" id="letter-choose-photo">${t("使用我的照片", "Use my photo")}</button>
+        <input type="file" accept="image/*,.heic,.heif" id="letter-photo-file" hidden>
+        <p class="cam-caption letter-save-tip" hidden>${t("也可长按上方图片，选择「保存到照片」或「保存图片」。", "You can also touch and hold the image and choose Save to Photos or Save Image.")}</p>
+        <div class="letter-sources"></div></div>`;
     document.body.append(dialog);
     dialog.showModal();
     let url;
+    let replacement;
     const closeOnNavigate = () => dialog.close();
     window.addEventListener("hashchange", closeOnNavigate);
     dialog.addEventListener("close", () => {
       window.removeEventListener("hashchange", closeOnNavigate);
       if (url) URL.revokeObjectURL(url);
       dialog.remove();
+      if (replacement) show(flower, {...options, upload: replacement});
     }, {once: true});
 
     const status = dialog.querySelector("[role=status]");
+    const input = dialog.querySelector("#letter-photo-file");
+    dialog.querySelector("#letter-choose-photo").addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 32 * 1024 ** 2 || !(FF.photo.portable(file) || FF.photo.highEfficiency(file))) throw new Error();
+        const photo = await FF.photo.dataUrl(await FF.photo.jpeg(file));
+        if (dialog.isConnected) { replacement = photo; dialog.close(); }
+      } catch {
+        status.hidden = false;
+        status.textContent = t("无法读取照片。请尝试 32 MB 以内的 JPEG 或 PNG。", "Could not read this photo. Try a JPEG or PNG up to 32 MB.");
+      } finally { input.value = ""; }
+    });
     try {
       let credit = source;
       let image;
@@ -219,12 +239,15 @@ FF.flowerLetter = (() => {
       url = URL.createObjectURL(blob);
       download.href = url;
       download.download = `floralia-${flower.key}.png`;
+      const preview = dialog.querySelector(".letter-image");
+      preview.src = url;
+      preview.hidden = false;
+      dialog.querySelector(".letter-save-tip").hidden = false;
       const sources = dialog.querySelector(".letter-sources");
       if (citation.url) sources.append(link(t("文字出处", "Text source"), citation.url));
       if (credit?.source) sources.append(link(t("照片出处", "Photo source"), credit.source));
       if (credit?.license_url) sources.append(link(credit.license, credit.license_url));
       status.hidden = true;
-      canvas.hidden = false;
       download.hidden = false;
     } catch {
       status.textContent = t("花笺生成失败，请重试。", "The flower letter could not be generated. Please try again.");

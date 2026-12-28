@@ -1,0 +1,17 @@
+name: 软件问题
+description: 反馈启动、页面、花笺、备份或缓存更新问题
+title: "[Bug] "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样遇到这个问题？
+      description: 写下复现步骤、实际情况和期望结果。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 应用诊断
+      description: 可粘贴页脚「反馈与诊断」复制的文本。请不要在公开 Issue 中上传个人照片、花谱备份、私人笔记或凭据。
+      render: text

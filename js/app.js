@@ -60,6 +60,7 @@ window.FF = window.FF || {};
   window.addEventListener("ff:route", (e) => {
     const h = e.detail.hash.split("?")[0];
     if (h !== "#/login") renderNavbar(h);
+    FF.site?.render();
     showConnection();
   });
 
@@ -80,16 +81,20 @@ window.FF = window.FF || {};
     const online = navigator.onLine ? t("网络已连接", "Network connected") : t("已离线", "Offline");
     const atlas = offlineReady ? t("图鉴、个人花谱和本地花笺可离线使用", "Atlas, ledger and local flower letters are available offline")
       : t("个人花谱和本地花笺可离线使用，图鉴缓存尚未就绪", "Ledger and local flower letters work offline; the atlas cache is not ready");
-    const model = FF.browserInference.enabled ? t("Bloom 25 使用本机模型文件，缓存后可离线", "Bloom 25 runs on device and works offline once cached")
-      : t("当前入口提供识花样例回放", "This entry point offers recorded identification samples");
+    const model = FF.browserInference.enabled ? t("浏览器已启用 Bloom 25，模型及运行时缓存后可离线", "Bloom 25 is enabled and works offline once the model and runtime are cached")
+      : t("公开版未附送 Bloom 25 模型，仍可试用样例", "Try the samples, or load a Bloom 25 file you already have");
     const service = FF.localService.health?.modules.open_taxa ? t("本机广谱识花服务已连接", "Local atlas recognition connected")
       : t("广谱识花需启动本机服务", "Atlas recognition requires the local service");
     bar.textContent = [online, atlas, model, service, t("首次加载外部对照图需联网", "New comparison photos require internet")].join(" · ");
   }
 
   for (const event of ["online", "offline"]) window.addEventListener(event, showConnection);
+  FF.site?.render();
   if ("serviceWorker" in navigator && isSecureContext) {
-    navigator.serviceWorker.register(new URL("sw.js", document.baseURI)).then(() => navigator.serviceWorker.ready).then(() => {
+    navigator.serviceWorker.register(new URL("sw.js", document.baseURI), {updateViaCache: "none"}).then(registration => {
+      FF.site?.watchUpdates(registration);
+      return navigator.serviceWorker.ready;
+    }).then(() => {
       offlineReady = true;
       showConnection();
     }).catch(() => {});

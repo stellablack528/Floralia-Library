@@ -1,7 +1,13 @@
 /* FP32 ONNX inference on the device. */
 FF.browserInference = (() => {
-  const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
-  let enabled = loopback && (window.FF_LOCAL_MODEL?.browserOnnx || new URLSearchParams(location.search).get("inference") === "browser");
+  let enabled = Boolean(window.FF_LOCAL_MODEL?.browserOnnx);
+  let imported;
+  let bundled = enabled;
+  const modelCache = `floralia-model:${document.baseURI.split(/[?#]/)[0]}`;
+  const runtimeCache = `floralia-ort:${new URL("./", document.baseURI).href}:1.31.1`;
+  const publicMeta = new URL("assets/bloom25.json", document.baseURI).href;
+  const cdnRuntime = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+  const runtimeFiles = ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
   const modelName = "Floralia Bloom 25 · ONNX";
   const maxBytes = 10 * 1024 * 1024;
   const coefficientScale = 2 ** 22;
@@ -9,15 +15,26 @@ FF.browserInference = (() => {
     .sort((a, b) => a.class_id - b.class_id).map(flower => flower.key);
   const asset = path => new URL(`models/browser-trial/${path}`, document.baseURI).href;
   let loading;
+  let probing;
 
-  async function probe() {
-    if (!loopback || enabled) return;
+  function probe() {
+    probing ??= detectModel();
+    return probing;
+  }
+
+  async function detectModel() {
+    if (location.protocol === "file:" || !globalThis.crypto?.subtle) return;
     try {
-      const response = await fetch(asset("bloom25.json"), {method: "HEAD", signal: AbortSignal.timeout(1000)});
-      enabled = response.ok && response.headers.get("Content-Type")?.includes("application/json");
-    } catch {
-      enabled = false;
+      const saved = await globalThis.caches?.match(asset("bloom25.onnx"), {cacheName: modelCache});
+      if (saved) imported = await saved.blob();
+    } catch { /* Browser storage can be disabled. */ }
+    if (!bundled) {
+      try {
+        const response = await fetch(asset("bloom25.json"), {method: "HEAD", signal: AbortSignal.timeout(4000)});
+        bundled = response.ok && Boolean(response.headers.get("Content-Type")?.includes("application/json"));
+      } catch { /* A static checkout can still use demo assets. */ }
     }
+    enabled = Boolean(imported || bundled);
   }
 
   async function fetchAsset(path) {
@@ -27,24 +44,61 @@ FF.browserInference = (() => {
   }
 
   async function openModel() {
-    const [metaResponse, modelResponse, ort] = await Promise.all([
-      fetchAsset("bloom25.json"), fetchAsset("bloom25.onnx"),
-      import(asset("runtime/dist/ort.wasm.min.mjs"))
+    const [metaResponse, model, runtime] = await Promise.all([
+      imported ? fetch(publicMeta) : fetchAsset("bloom25.json"),
+      imported ? imported.arrayBuffer() : fetchAsset("bloom25.onnx").then(response => response.arrayBuffer()),
+      bundled ? Promise.resolve(asset("runtime/dist/")) : Promise.resolve(cdnRuntime)
     ]);
+    if (!metaResponse.ok) throw new Error("Bloom 25 metadata is unavailable");
     const meta = await metaResponse.json();
-    if (JSON.stringify(meta.classes) !== JSON.stringify(categories)) throw new Error("Bloom 25 class order mismatch");
-    const model = await modelResponse.arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", model));
-    const actual = [...digest].map(byte => byte.toString(16).padStart(2, "0")).join("");
-    if (actual !== meta.sha256) throw new Error("Bloom 25 ONNX checksum mismatch");
+    await verifyModel(model, meta);
+    // Fetch and store the exact runtime URLs before importing them so a reload can run offline.
+    const cache = await globalThis.caches?.open(runtimeCache).catch(() => null);
+    await Promise.all(runtimeFiles.map(async name => {
+      const address = runtime + name;
+      if (await FloraliaRuntime.get(address)) return;
+      const response = await cache?.match(address, {ignoreVary: true}) || await fetch(address);
+      if (!response.ok) throw new Error(`Browser runtime asset ${name} is unavailable`);
+      const contents = await response.arrayBuffer();
+      await FloraliaRuntime.put(address, contents);
+      if (cache) {
+        const type = name.endsWith(".wasm") ? "application/wasm" : "text/javascript";
+        try { await cache.put(address, new Response(contents, {headers: {"Content-Type": type}})); }
+        catch (error) { console.warn("Could not store the browser runtime for offline use", error); }
+      }
+    }));
+    const ort = await import(runtime + "ort.wasm.min.mjs");
     ort.env.wasm.numThreads = 1;
-    ort.env.wasm.wasmPaths = asset("runtime/dist/");
+    ort.env.wasm.wasmPaths = runtime;
     const session = await ort.InferenceSession.create(model, {executionProviders: ["wasm"]});
     return {meta, ort, session};
   }
 
+  async function verifyModel(model, meta) {
+    if (JSON.stringify(meta.classes) !== JSON.stringify(categories)) throw new Error("Bloom 25 class order mismatch");
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", model));
+    const actual = [...digest].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    if (actual !== meta.sha256) throw new Error("Bloom 25 ONNX checksum mismatch");
+  }
+
+  async function importModel(file) {
+    if (!file || file.size !== 6183539) throw new Error("Invalid Bloom 25 model size");
+    const response = await fetch(publicMeta);
+    if (!response.ok) throw new Error("Bloom 25 metadata is unavailable");
+    await verifyModel(await file.arrayBuffer(), await response.json());
+    await probe();
+    imported = file;
+    loading = undefined;
+    await ready();
+    enabled = true;
+    try {
+      const cache = await caches.open(modelCache);
+      await cache.put(asset("bloom25.onnx"), new Response(file));
+    } catch { /* The model is usable for this tab even if storage is full. */ }
+  }
+
   function ready() {
-    if (!loading) loading = openModel().catch(error => { loading = undefined; throw error; });
+    if (!loading) loading = probe().then(openModel).catch(error => { loading = undefined; throw error; });
     return loading;
   }
 
@@ -68,7 +122,7 @@ FF.browserInference = (() => {
 
   async function preprocess(photo, meta) {
     if (!photo.size || photo.size > meta.maxBytes) throw new Error("Photo exceeds the supported size");
-    const bitmap = await createImageBitmap(photo, {imageOrientation: "from-image", colorSpaceConversion: "none"});
+    const bitmap = await FF.photo.decode(photo, {imageOrientation: "from-image", colorSpaceConversion: "none"});
     try {
       const {width, height} = bitmap;
       if (width * height > meta.maxPixels) throw new Error("Photo exceeds the supported pixel count");
@@ -76,7 +130,7 @@ FF.browserInference = (() => {
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext("2d", {willReadFrequently: true});
-      context.drawImage(bitmap, 0, 0);
+      context.drawImage(bitmap.element, 0, 0);
       const {data} = context.getImageData(0, 0, width, height);
       const {resize, crop, mean, std} = meta;
       const xFilters = coefficients(width, width <= height ? resize : Math.floor(resize * width / height), crop);
@@ -132,5 +186,5 @@ FF.browserInference = (() => {
     return {model_name: modelName, class_count: classes.length, low_score: candidates[0].score < model.meta.lowScore, candidates};
   }
 
-  return {get enabled() { return enabled; }, probe, modelName, maxBytes, categories, ready, preprocess, logits, recognize};
+  return {get enabled() { return enabled; }, probe, importModel, modelName, maxBytes, categories, ready, preprocess, logits, recognize};
 })();

@@ -2,8 +2,6 @@
    Florentia · 花与书页 — 全站样式
    色板取自登录页设计稿与「书途图书馆」设计系统
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Serif+SC:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
-
 :root {
   --forest: #34523f;        /* 主墨绿：徽章、按钮 */
   --forest-deep: #264335;   /* 按钮按下 */
@@ -35,6 +33,7 @@ a { color: var(--forest); }
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; gap: 2.2rem;
   padding: .9rem clamp(1.2rem, 4vw, 3rem);
+  padding-top: calc(.9rem + env(safe-area-inset-top));
   background: #f7f4ecf0; backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -65,7 +64,8 @@ a { color: var(--forest); }
 
 /* ============ 登录页 ============ */
 .login-stage {
-  min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.2rem;
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 2rem 1.2rem;
+  padding-top: calc(2rem + env(safe-area-inset-top));
   background: linear-gradient(rgba(38, 52, 42, .28), rgba(38, 52, 42, .34)), url('../assets/library-bg.webp') center 38% / cover no-repeat fixed #6b6a5e;
 }
 .login-card {
@@ -229,7 +229,7 @@ a { color: var(--forest); }
 .bloom-alternatives { margin-top: .75rem; }
 .bloom-alternatives summary { color: var(--forest); cursor: pointer; }
 .letter-result { margin-top: .8rem; }
-.flower-letter-dialog { max-width: min(570px, 94vw); max-height: 94dvh; width: 100%; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--forest); }
+.flower-letter-dialog { max-width: min(570px, 94vw); max-height: 94vh; max-height: min(94dvh, calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 1rem)); width: 100%; padding: 1rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--forest); }
 .flower-letter-dialog::backdrop { background: rgba(25, 39, 31, .60); }
 .letter-header, .letter-controls { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .letter-header h3 { margin: 0; }
@@ -380,7 +380,7 @@ a { color: var(--forest); }
 .site-footer p { font-family: var(--latin); color: #a3a08d; letter-spacing: .2em; font-size: .64rem; }
 
 .toast {
-  position: fixed; left: 50%; bottom: 2.4rem; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: 2.4rem; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
   background: #2e3b33; color: #f6f3e9; font-size: .86rem;
   padding: .75rem 1.4rem; border-radius: 999px; z-index: 99;
   box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
@@ -394,3 +394,51 @@ a { color: var(--forest); }
 .ledger-notes li, .ledger-notes article p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .comparison-photos img, [data-taxon-preview] img, #taxon-photos img { max-width: 100%; }
 .connection-status { padding: .45rem 1rem; text-align: center; font-size: .85rem; }
+.site-notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .9rem;
+  margin: 0 auto; padding: .4rem 1rem; color: var(--forest); background: #ecefe4; font-size: .85rem;
+}
+.site-notice[hidden] { display: none; }
+.site-notice button, .site-footer button {
+  min-height: 44px; border: 0; background: transparent; color: var(--forest); font: inherit;
+  text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+}
+.site-footer { padding: .5rem 1rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom)); text-align: center; font-size: .85rem; }
+.site-footer button { padding-inline: .75rem; }
+.diagnostics {
+  width: min(30rem, calc(100% - 2rem)); max-height: 90vh; max-height: min(90dvh, calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 1rem)); overflow: auto;
+  padding: 1.25rem; border: 1px solid #ded9c8; border-radius: 16px; color: var(--forest); background: #fcfaf3;
+}
+.diagnostics::backdrop { background: #233c31a0; }
+.diagnostics h2 { margin: 0 0 .6rem; }
+.diagnostics textarea {
+  width: 100%; box-sizing: border-box; padding: .6rem; border: 1px solid #cbc7b9;
+  border-radius: 8px; color: inherit; background: #fffdf8; font-size: .85rem;
+}
+.diagnostic-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem; }
+.diagnostic-actions > * { min-height: 44px; }
+.diagnostic-actions > a { display: inline-flex; align-items: center; }
+.source-status {
+  display: inline-block; margin: .15rem .2rem; padding: .05rem .45rem; border-radius: 1rem;
+  background: #edf0e6; color: #435848; font-size: .78rem; line-height: 1.5;
+}
+.result-caption { margin: 0 0 .6rem; font-size: .83rem; color: var(--muted); }
+.letter-image { display: block; width: 100%; height: auto; }
+.letter-image[hidden], .letter-save-tip[hidden] { display: none; }
+.letter-save-tip { flex-basis: 100%; }
+.preview-actions, .letter-controls { flex-wrap: wrap; }
+.sample-actions > button { flex: 1 1 9rem; }
+#browser-model-file { display: block; max-width: 100%; margin-block: .5rem; }
+.identify-grid > *, .hist-grid > * { min-width: 0; }
+@media (max-width: 480px) {
+  .login-stage { background-attachment: scroll; }
+  .nav-links a, .nav-exit, .preview-actions > button, .folio-actions > button, .letter-controls > :is(button,a) {
+    min-height: 44px;
+  }
+  .nav-links { flex-wrap: wrap; }
+  .hist-item { gap: .45rem; flex-wrap: wrap; }
+  .hist-item .when { width: auto; }
+  .hist-item .what { min-width: 5rem; overflow-wrap: anywhere; }
+  .folio-actions > button { min-width: 0; max-width: 100%; }
+  .flower-letter-dialog { width: 94vw; padding: .7rem; }
+}

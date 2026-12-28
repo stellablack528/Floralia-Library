@@ -28,6 +28,7 @@ from knowledge_store import DEFAULT_DB, EvidenceCitationError, open_store
 from migrate_unified_db import DEFAULT_PREVIEW, migrate, read_folios
 from sync_web_cards import CatalogValidationError, publish
 from taxa_previews import TaxonPreviews
+from taxon_knowledge import seed_published_atlas
 from taxa_text_index import DEFAULT_TAXA_INDEX, DEFAULT_TAXA_ROUTING, TaxaTextIndex, load_taxa_routing
 
 
@@ -94,8 +95,9 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
     index = (web / "index.html").read_text(encoding="utf-8")
     if index.count(MARKER) != 1:
         raise ValueError("Local model configuration marker is missing from index.html.")
-    model_id, model_name = model_identity(classes)
-    config = {"name": model_name, "maxBytes": MAX_UPLOAD_BYTES, "classKeys": [flower["key"] for flower in classes]}
+    model_id, model_name = model_identity(classes) if model is not None else ("bioclip-atlas", "BioCLIP 图鉴识花")
+    config = {"name": model_name, "maxBytes": MAX_UPLOAD_BYTES, "bioclipOnly": model is None,
+              "classKeys": [flower["key"] for flower in classes]}
     config["referenceGallery"] = gallery is not None or gallery_unavailable
     config["browserOnnx"] = all((BROWSER_MODELS / name).is_file() for name in BROWSER_ASSETS)
     config["referenceKeys"] = sorted({row["page_slug"] for row in gallery.rows if row.get("page_slug")}) if gallery else []
@@ -532,6 +534,12 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                 else:
                     self.json_reply(200, job)
                 return
+            if path == "/sw.js" and (web / "sw.js").is_file():
+                self.reply(200, (web / "sw.js").read_bytes(), "text/javascript; charset=utf-8")
+                return
+            if path == "/manifest.webmanifest" and (web / "manifest.webmanifest").is_file():
+                self.reply(200, (web / "manifest.webmanifest").read_bytes(), "application/manifest+json")
+                return
             parts = path.removeprefix("/").split("/")
             if not parts or parts[0] not in {"assets", "css", "js"} or any(not p or p in {".", ".."} or "\\" in p or ":" in p for p in parts):
                 self.send_error(404)
@@ -587,6 +595,9 @@ def handler_for(web, model, classes, port, knowledge_db=DEFAULT_DB, translation_
                     actions[action](key)
                 else:
                     self.json_reply(404, {"error": "找不到此操作。"})
+                return
+            if model is None and route.path != BIOCLIP_PATH:
+                self.json_reply(503, {"error": "此服务使用 BioCLIP 图鉴识花。Bloom 与热力图需要另行配置权重。"})
                 return
             size = self.headers.get("Content-Length", "")
             if not size.isascii() or not size.isdecimal() or len(size) > 9 or int(size) == 0:
@@ -666,6 +677,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--bioclip-only", action="store_true", help="Run the 42/1,000-species BioCLIP pipeline without a Bloom checkpoint.")
+    parser.add_argument("--require-atlas", action="store_true", help="Exit if the full BioCLIP atlas cannot be loaded.")
     parser.add_argument("--knowledge-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--translation-port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--bioclip-gallery", type=Path, default=DEFAULT_GALLERY)
@@ -690,10 +703,15 @@ def main():
     torch.set_num_threads(CPU_THREADS)
     torch.set_num_interop_threads(1)
     web = ROOT / "web" if (ROOT / "web/index.html").is_file() else ROOT
-    model, classes = load_model(args.checkpoint)
+    try:
+        model, classes = (None, []) if args.bioclip_only else load_model(args.checkpoint)
+    except (OSError, ValueError, KeyError, RuntimeError) as exc:
+        parser.exit(1, f"Bloom 权重无法加载。请检查 best.pt 与 best.sha256，或以 --bioclip-only 启动。{exc}\n")
     preview = (DEFAULT_PREVIEW if args.knowledge_db.resolve() == DEFAULT_DB.resolve() and DEFAULT_PREVIEW.is_file()
                else None)
     migrate(args.knowledge_db, web / "js/data.js", preview)
+    with open_store(args.knowledge_db) as store:
+        seed_published_atlas(store.db, web / "js/taxa")
     gallery = None
     taxa = None
     gallery_unavailable = False
@@ -720,12 +738,21 @@ def main():
             print(f"BioCLIP text index loaded: {len(taxa.rows)} plant species", flush=True)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             logging.warning("BioCLIP text index unavailable at startup: %s", exc)
-    with ThreadingHTTPServer(("127.0.0.1", args.port),
-                             handler_for(web, model, classes, args.port, args.knowledge_db,
-                                         args.translation_port, gallery, gallery_unavailable, routing,
-                                         index if index.suffix == ".json" else None, taxa)) as server:
-        print(f"{model_identity(classes)[1]} · http://127.0.0.1:{args.port}/", flush=True)
-        server.serve_forever()
+    if (args.require_atlas or args.bioclip_only) and (gallery is None or taxa is None or len(taxa.rows) != 1000
+                                                    or len({row["page_slug"] for row in gallery.rows}) != 42):
+        parser.exit(1, "本机完整服务需要 42 类馆藏索引和 1,000 种广谱索引。请检查编码器文件并重建索引。\n")
+    try:
+        with ThreadingHTTPServer(("127.0.0.1", args.port),
+                                 handler_for(web, model, classes, args.port, args.knowledge_db,
+                                             args.translation_port, gallery, gallery_unavailable, routing,
+                                             index if index.suffix == ".json" else None, taxa)) as server:
+            name = model_identity(classes)[1] if model is not None else "Floralia BioCLIP 图鉴识花"
+            print(f"{name} · http://127.0.0.1:{args.port}/", flush=True)
+            server.serve_forever()
+    except OSError as exc:
+        parser.exit(1, f"无法启动本机服务。请检查端口 {args.port} 是否可用，或通过 --port 更换端口。{exc}\n")
+    except KeyboardInterrupt:
+        print("Floralia 服务已停止。")
 
 
 if __name__ == "__main__":

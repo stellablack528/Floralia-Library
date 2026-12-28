@@ -11,7 +11,7 @@ FF.router = (function () {
     { path: "#/library",    view: () => FF.views.library.renderList(), public: false, bare: false },
     { path: "#/documents/import", view: () => FF.views.documentImport.render(), public: false, bare: false },
     { path: "#/library/:key", view: (p) => FF.views.library.renderDetail(p), public: false, bare: false },
-    { path: "#/history",    view: () => FF.views.history.render(),  public: false, bare: false }
+    { path: "#/history",    view: (p) => FF.views.history.render(p), public: false, bare: false }
   ];
   let requestedRoute;
   let rendering = 0;

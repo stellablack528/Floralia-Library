@@ -13,12 +13,38 @@
 
 An exploration of **flower recognition, botanical knowledge, and the literature hidden within nature.**
 
-![Status](https://img.shields.io/badge/Status-In_Development-6B8E75?style=flat-square)
+![Status](https://img.shields.io/badge/Status-v1.0.0--beta.1-6B8E75?style=flat-square)
 ![Dataset](https://img.shields.io/badge/Dataset-Oxford_Flowers17-8BAE91?style=flat-square)
 ![Frontend](https://img.shields.io/badge/Frontend-Vanilla_JavaScript-769B80?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-A8BFA5?style=flat-square)
 
 </div>
+
+---
+
+## 长期测试版 · v1.0.0-beta.1
+
+| 体验 | 在线静态版 | 本机完整版 |
+| --- | --- | --- |
+| 图鉴、花笺和个人花谱 | 1,000 种图鉴、42 张双语馆藏书页，支持样例、收藏、笔记、JSON 备份及本地照片花笺 | 同样支持 |
+| 上传照片识花 | 可体验已记录的实测样例。已有匹配的 Bloom 25 ONNX 文件时，可自行加载并识别 25 类花 | 准备 BioCLIP 后可检索 42 类馆藏参考图库和 1,000 种广谱植物 |
+| 安装与网络 | HTTPS 网页，可从安卓 Chrome 安装到主屏幕。图鉴首次缓存后可离线使用 | Python 3.12，在 Windows、macOS 或 Linux 启动。含 iNaturalist 对照图缓存和 SQLite 审核发布 |
+
+公开仓库与 Release 暂不附带 Bloom 25 权重。欢迎反馈安卓安装、桌面启动、识花错例和花笺问题。[快速上手](docs/beta-quickstart.md) · [发布验收记录](docs/beta-validation.md) · [提交反馈](https://github.com/stellablack528/Floralia-Library/issues/new/choose)
+
+### 运行截图
+
+**识花台 · 铃兰实测回放。** 展示已记录的 Top-3，向下还可查看 Grad-CAM。照片由 Troi Perkins 拍摄。[iNaturalist 观测记录](https://www.inaturalist.org/observations/367568082) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+![Floralia 识花台与铃兰样例结果](docs/screenshots/identify-sample.png)
+
+**铃兰图鉴 · 双语书页。** 中文书页保留英文名与拉丁学名，可在导航栏切换英文内容。
+
+![铃兰双语图鉴与植物档案](docs/screenshots/lily-folio.png)
+
+**今日花笺 · 安卓模拟视口。** 用荷花样例生成的 PNG，可下载，也可长按预览图保存。
+
+<img src="docs/screenshots/flower-letter-android.png" alt="安卓模拟视口中的荷花花笺预览" width="380">
 
 ---
 
@@ -42,7 +68,7 @@ Rather than ending with a classification label, Floralia aims to invite further 
 
 用户上传花卉照片后，可以进入相应的植物资料页面，探索：
 
-- **植物学信息**：中英文名称、学名、科属、形态特征、分布与花期。30 张植物档案各配一张开放许可实拍，图注注明摄影者、原图和许可证。[植物档案照片说明](docs/knowledge.md#植物档案照片)
+- **植物学信息**：中英文名称、学名、科属、形态特征、分布与花期。馆藏书页的实拍图附摄影者、原图和许可证。[植物档案照片说明](docs/knowledge.md#植物档案照片)
 - **花卉识别**：基于深度学习的类别预测及 Top-3 候选结果。
 - **一句花语**：每种花配一条中英短句，可展开核对传统出处。
 - **文学典故**：在诗文、小说、戏剧和有出处的故事中查阅花卉意象。
@@ -51,20 +77,10 @@ Rather than ending with a classification label, Floralia aims to invite further 
 
 资料馆收录 42 张中英双语书页。本机识花台以 Bloom 25 进行第一轮识别，再按需检索 42 类 BioCLIP 馆藏图库。馆藏未确认时，继续检索 1,000 种植物的零样本文本词典。可在馆藏识花结果或书页中生成并下载今日花笺。**Bloom 30** 可使用实验权重在本机单独试用。[本机识花说明](docs/model.md) · [图库与路由校准](docs/routing_calibration.md) · [广谱名录](data/taxa/README.md)
 
-## 实机截图 · Screenshots
-
-**从一张铃兰照片到三个候选。** 本机运行 Floralia Bloom 25，首选为「铃兰」，预测分数为 97.2%。图中可看到模型的输入裁剪和针对铃兰生成的 Grad-CAM。照片由 Troi Perkins 拍摄，截图展示了原照及模型裁剪后的视图。[iNaturalist 观测记录](https://www.inaturalist.org/observations/367568082) · [照片许可 CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-
-![Floralia Bloom 25 识别铃兰照片后的前三候选和 Grad-CAM](assets/readme/recognition.png)
-
-**从候选翻到书页。** 点「查看铃兰书页」，可以读到花语「愿幸福归来」，并核对向下垂的小铃形花等辨识特征。
-
-![铃兰书页的一句花语和植物档案](assets/readme/lily-of-the-valley-folio.png)
-
 ### 当前开发状态（2026-12）
 
 - Oxford Flowers17 的 0–16 类映射已统一，第一组官方划分已在本地核对；映射和生成脚本见 [`knowledge/classes.json`](knowledge/classes.json)、[`src/prepare_flower17.py`](src/prepare_flower17.py)。原始图片与划分文件不提交到仓库。
-- 本机服务按已加载权重支持 17、25 或 30 类真实识别。静态预览提供铃兰实测回放和 30 张双语书页。文学典故、用物史和已发布的文献摘录均附出处。[试用与验收](#试用与验收) · [资料收录裁定](docs/knowledge.md#资料收录裁定)
+- 浏览器模式提供 42 张双语书页、1,000 种图鉴与三个试用样例。加载 Bloom 25 后可上传识别 25 类花。本机完整模式支持 42 类馆藏和 1,000 种广谱识花。文学典故、用物史和已发布的文献摘录均附出处。[试用与验收](#试用与验收) · [资料收录裁定](docs/knowledge.md#资料收录裁定)
 - MinerU 4.2.3 文献解析最小闭环已完成：文本 PDF、扫描 PDF、PNG 图片在本机验证，可输出 Markdown、Middle JSON、Structured Content JSON 和来源元数据。用法见 [`docs/mineru.md`](docs/mineru.md)。
 - Qt6/QML 文献界面、知识自动提取、识花联动和 RAG 检索仍属于后续阶段。
 - SQLite 知识库已具备建表、初始资料导入、CRUD 和 MinerU 解析登记入口。见 [数据库设计](docs/database.md)。
@@ -84,7 +100,7 @@ Upload a flower photograph and explore its possible identity.
 - Top-1 prediction and Top-3 candidate display
 - Direct navigation to botanical records
 
-The app offers 42 folios in English and Simplified Chinese. The local desk uses Bloom 25, a 42-species BioCLIP reference gallery and a 1,000-species zero-shot plant dictionary. Use a collection match or a folio to make a downloadable PNG flower letter. The static preview replays a recorded Bloom 25 result for lily of the valley. [Local inference setup](docs/model.md) · [Gallery and routing calibration](docs/routing_calibration.md) · [Plant dictionary](data/taxa/README.md)
+The app offers 42 folios in English and Simplified Chinese. The local desk uses Bloom 25, a 42-species BioCLIP reference gallery and a 1,000-species zero-shot plant dictionary. Use a collection match or a folio to make a downloadable PNG flower letter. The browser edition includes three samples and can identify 25 flower categories after a Bloom 25 model is loaded. [Local inference setup](docs/model.md) · [Gallery and routing calibration](docs/routing_calibration.md) · [Plant dictionary](data/taxa/README.md)
 
 The atlas includes 1,000 entries. Of those, 891 have botanical information and 624 cover both biological traits and morphology. [Coverage and publication record](docs/knowledge.md#全量植物资料采集完成)
 
@@ -288,6 +304,10 @@ Local datasets and model checkpoints are stored outside Git. The local developme
 
 ## 🚀 Getting Started
 
+**v1.0.0-beta.1 有两条上手路径。** 浏览器模式可以直接试用三组样例、图鉴、个人花谱和本地照片花笺，已有 Bloom 25 文件可用于浏览器端识别 25 类花。本机完整模式可从上游准备 BioCLIP，再用 `start.bat` 或 `sh start.sh` 启动 42 类馆藏、1,000 种广谱识花、对照图代理与 SQLite 审核发布。首次离线使用前请等待缓存完成。[两种模式的安装步骤与第三方署名](docs/beta-quickstart.md) · [更新日志](CHANGELOG.md)
+
+安卓 Chrome 在 HTTPS 页面可从菜单安装到主屏幕。公开版暂不提供 Bloom 25 权重下载。冷启动下载失败时可通过环境变量指定可信镜像，问题反馈可从页脚复制诊断信息。[启动、网络重试与反馈](docs/beta-quickstart.md) · [Bloom 25 权重来源和发布状态](docs/browser-trial.md#权重来源和发布状态)
+
 ### Prerequisites
 
 - Python 3.12 with PyTorch, Torchvision and Pillow for local inference
@@ -302,50 +322,25 @@ git clone https://github.com/stellablack528/Floralia-Library.git
 cd Floralia-Library
 ```
 
-### 2. Launch the Web Application
+### 2. Choose a mode
 
-Place the verified model checkpoint as described in [local inference setup](docs/model.md). Run from the project root.
-
-**Windows**
-
-See the [Windows CPU guide](docs/windows-cpu.md) for the tested dependencies, setup commands and the lily-of-the-valley walkthrough. The guide also includes a browser preview of the folios. [Clean-environment validation results](reports/windows-cpu-beta-validation.md)
-
-**macOS / Linux**
-
-```bash
-python3 -B src/serve_floralia.py
-```
-
-Open your browser at:
-
-**http://127.0.0.1:8501/**
-
-### 3. Explore Floralia
-
-1. Continue as a guest or create a local demonstration account.
-2. Visit the identification page and upload a flower image.
-3. Compare the three candidates returned by the active Floralia Bloom model.
-4. Open the corresponding botanical records.
-5. Browse, search and bookmark flower entries.
-6. Review your history in the personal collection.
-
-The local service supports 17, 25 or 30 categories, depending on the loaded checkpoint. See the steps below for the static replay and the field evaluation.
+For the browser edition, serve the static files over HTTPS or on loopback. Browse the atlas, try the samples, or load a Bloom 25 ONNX file you already have. For the full local edition, install the Python 3.12 dependencies, download upstream BioCLIP and launch with `start.bat` on Windows or `sh start.sh` on macOS/Linux. [Full setup and offline behavior](docs/beta-quickstart.md)
 
 ## 试用与验收
 
-### P2 · 铃兰实测回放
+### 静态版 · 三组快捷试用
 
 在最新版项目根目录打开 PowerShell，运行静态预览。使用 uv 管理 Python 时，可把 `py -3.12` 换成 `& (uv python find 3.12)`。
 
 ```powershell
-py -3.12 -m http.server 8512 --bind 127.0.0.1
+py -3.12 src/serve_browser_trial.py --port 8512
 ```
 
-1. 打开 [静态识花台](http://127.0.0.1:8512/#/identify)，点「以游客身份进入」和「试用铃兰样例」。
+1. 打开 [静态识花台](http://127.0.0.1:8512/#/identify)，点「以游客身份进入」和「试用铃兰识别」。
 2. 核对标签「实测结果回放」，前三候选应为**铃兰 97.2%、荷花 1.2%、桂花 1.1%**。下方显示模型使用的裁剪图，以及针对铃兰的 Grad-CAM 热力图。
 3. 点「查看铃兰书页」，核对花语「愿幸福归来」和植物档案。点「English」可检查英文界面。照片出处与许可在照片下方，裁剪与叠加发生在模型输入图及热力图中。[iNaturalist 观测记录](https://www.inaturalist.org/observations/367568082) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-静态预览只加载网页、资料和实测回放资产。自己选照片做真实识别时，按 Windows CPU 指南用已获得的权重启动本机服务，可用 `--port 8513` 与静态预览同时打开。浏览器 ONNX 现场识花仍取决于模型权重的公开分发条件。[Windows CPU 指南](docs/windows-cpu.md)
+另可点击「对比桃花和梅花」查看书页差异，或点「预览荷花花笺」下载 PNG。浏览器端可加载已有的 Bloom 25 ONNX 文件做真实识别。首次通过手动入口加载 ONNX Runtime Web 需要联网。[Windows CPU 指南](docs/windows-cpu.md)
 
 另提供基于 Bloom 25 的本机浏览器试验。ONNX Runtime Web 直接在浏览器计算 Top-3，50 张对照图的候选排序与 PyTorch 一致。[浏览器试验、复跑与授权核查](docs/browser-trial.md)
 
@@ -361,7 +356,7 @@ python src/build_taxa_text_index.py
 python src/serve_floralia.py --port 8513
 ```
 
-打开 [本机识花台](http://127.0.0.1:8513/#/identify) 后，网页通过 `GET /api/health` 探测本机服务。接口返回 `status`、索引 SHA-256、物种和参考图数量、生效阈值、CPU 线程数，以及 BioCLIP、Grad-CAM、浏览器 ONNX 和本机翻译服务的可用状态。主页服务离线时，静态页面可用已准备的本地 ONNX 资源运行 Bloom 25，静态页面未安装模型时可试用铃兰实测回放。
+打开 [本机识花台](http://127.0.0.1:8513/#/identify) 后，网页通过 `GET /api/health` 探测本机服务。接口返回 `status`、索引 SHA-256、物种和参考图数量、生效阈值、CPU 线程数，以及 BioCLIP、Grad-CAM、浏览器 ONNX 和本机翻译服务的可用状态。主页服务离线时，静态页面可用已准备的本地 ONNX 资源运行 Bloom 25，静态页面可试用三组样例，也可选择已有的 Bloom 25 文件。
 
 识别门槛在 [config/routing.json](config/routing.json) 配置，启动时读取。`bloom_route_min` 低分或用户主动勾选会触发本机图库检索。`T_abs` 是图库最低确认分，`T_margin` 是达到确认分时前两名的最小分差。分差不足会并排提示两种花的辨识特征。可使用 `--routing` 指定另一份配置。
 

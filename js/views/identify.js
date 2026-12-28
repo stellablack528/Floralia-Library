@@ -17,7 +17,7 @@ FF.views.identify = (function () {
   }
 
   function waitingState() {
-    if (!canUpload) return `<p class="demo-note">${t("试用铃兰样例，查看 Bloom 25 预先记录的 Top-3 和热力图。", "Try the lily-of-the-valley sample to see its recorded Bloom 25 predictions and heatmap.")}</p>`;
+    if (!canUpload) return `<p class="demo-note">${t("请选择下方样例体验识花、对比和花笺。", "Choose a sample below to explore recognition, comparisons and flower letters.")}</p>`;
     const mode = browserModel ? escapeText(browserModel.modelName) + t(" · 浏览器本地识别", " · Browser inference")
       : escapeText(localModel.name) + t(" · 本机识别", " · Local recognition");
     return `<div class="demo-note">${mode}</div>
@@ -26,23 +26,26 @@ FF.views.identify = (function () {
 
   function shell() {
     const health = FF.localService.health;
-    const status = canSearchGallery ? t(`本机全花谱引擎已连接（${health.scope_count} 种）`, `Local flower engine connected (${health.scope_count} flowers)`)
+    const status = health?.modules.open_taxa ? t(`本机完整模式 · ${health.scope_count} 类馆藏 / ${health.taxa_species_count} 种广谱识花`, `Local full mode · ${health.scope_count} collection / ${health.taxa_species_count} atlas species`)
+      : canSearchGallery ? t(`本机馆藏图库已连接（${health.scope_count} 种）`, `Local gallery connected (${health.scope_count} flowers)`)
       : localModel ? t("本机 Bloom 已连接，参考图库暂不可用", "Local Bloom connected · reference gallery unavailable")
-      : browserModel ? t("本机服务未连接 · 浏览器 Bloom 25", "Local service offline · Browser Bloom 25")
-      : t("本机服务未连接 · 铃兰样例回放", "Local service offline · Recorded lily sample");
+      : browserModel ? t("浏览器端模式 · Bloom 25", "Browser mode · Bloom 25")
+      : t("浏览器端模式 · 图鉴、个人花谱与样例", "Browser mode · Atlas, ledger and samples");
     return `
       <div class="page">
         <img class="hero-vine" src="assets/floral-header.webp" alt="">
         <div class="hero-copy">
           <div class="page-kicker">${t("FLOWER &amp; FOLIO · 识花台", "FLOWER &amp; FOLIO · IDENTIFY")}</div>
-          <h2>${canUpload ? t("从一张花的照片开始", "Identify a flower from a photo") : t("从一张铃兰照片开始", "Explore a lily-of-the-valley photo")}</h2>
-          <p class="lede">${canUpload ? t(`拍照或上传照片，查看候选和书页。当前花谱覆盖 ${FF.recognition.count} 种。`, `Take or upload a photo to find candidates and their folios. Current scope: ${FF.recognition.count} flowers.`) : t("公开版提供这张样例的实测回放。识别自己的照片请使用本机版。", "This public preview replays a recorded result. Use the local app to identify your own photo.")}</p>
-          <p class="engine-status" role="status">${status}${health?.taxa_species_count ? t(` · 广谱词典 ${health.taxa_species_count} 种`, ` · Plant dictionary: ${health.taxa_species_count} species`) : ""}</p>
+          <h2>${t("从一张花的照片开始", "Identify a flower from a photo")}</h2>
+          <p class="lede">${canUpload ? t("拍照或上传照片，查看候选和书页。", "Take or upload a photo to find candidates and their folios.") :
+            t("公开版提供试用样例与千种图鉴。浏览器上传识花需要自行加载已有的 Bloom 25 模型，本站暂不提供权重下载。", "The public edition offers samples and the 1,000-species atlas. To identify your own photo in the browser, load a Bloom 25 model you already have. This site does not offer the weights for download.")}</p>
+          <p class="engine-status" role="status">${status}</p>
         </div>
         <div class="identify-grid">
           <div class="panel">
-            <h3>${canUpload ? t("上传／拍照识花", "Upload or take a flower photo") : t("铃兰样例", "Lily-of-the-valley sample")}</h3>
+            <h3>${canUpload ? t("上传／拍照识花", "Upload or take a flower photo") : t("试用识花台", "Try the identification desk")}</h3>
             <div id="upload-area"></div>
+            <div id="identify-samples"></div>
           </div>
           <div class="panel">
             <h3>${t("识别结果", "Predictions")}</h3>
@@ -59,7 +62,7 @@ FF.views.identify = (function () {
         <strong>${t("点击或拖拽照片到这里", "Choose or drop a photo here")}</strong>
         <span>JPG, PNG, WebP · ${t("原图最多 32 MB · 自动缩放", "Original up to 32 MB · Resized automatically")}</span>
       </div>
-      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" class="hidden">
+      <input type="file" id="file-input" accept="image/*,.heic,.heif" class="hidden">
       <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
       <div class="preview-actions"><button class="btn-ghost" type="button" id="open-camera">${t("拍照", "Take a photo")}</button></div>`;
   }
@@ -127,9 +130,8 @@ FF.views.identify = (function () {
     const high = result.taxa_status === "high_match";
     return `<section class="reference-panel" aria-labelledby="taxa-heading">
       <h4 id="taxa-heading">${t("植物学识别卡片", "Botanical identification")}</h4>
-      <p class="demo-note">${high
-        ? t("广谱词典找到高匹配候选。请对照花与叶确认。", "The plant dictionary found a strong match. Compare the flowers and leaves to confirm.")
-        : t("以下是形态相近的候选，物种仍待核对。", "These are visually similar candidates. The species is still uncertain.")}</p>
+      <p class="result-caption"><span class="source-status">${high ? t("高匹配", "Strong match") : t("相近候选", "Similar candidates")}</span>
+        ${t("请对照花与叶确认物种。", "Compare the flowers and leaves to confirm the species.")}</p>
       ${result.taxa_candidates.map((row, index) => `<details class="reference-match" data-taxon="${escapeText(row.species_id)}"${index === 0 ? " open" : ""}>
         <summary>${escapeText(t(row.zh_name, row.en_name))} · <i>${escapeText(row.latin_name)}</i>
           <span class="reference-score">${t("匹配分数", "Similarity score")} ${Number(row.score).toFixed(3)}</span></summary>
@@ -207,6 +209,8 @@ FF.views.identify = (function () {
   }
 
   function resultState(ranked, result, replay = false, uploadSrc = null) {
+    if (!ranked.length) return `${atlasAlternative(result.atlas_alternative)}${referencePanel(result, uploadSrc)}
+      ${result.source === "open_taxa" ? "" : `<button class="btn-ghost" id="rechoose2" type="button">${t("重新上传", "Upload another photo")}</button>`}`;
     const [first, ...otherCandidates] = ranked;
     const label = escapeText(result.model_name) + t(" · 模型预测分数", " · Model scores");
     const bloom = `
@@ -255,16 +259,54 @@ FF.views.identify = (function () {
 
   function renderReplay() {
     const sample = FF.lilyReplay;
-    document.getElementById("upload-area").innerHTML = `
-      <div class="preview-frame"><img src="${sample.assets}/photo.jpg" alt="${t("垂着白色钟形花的铃兰", "Lily of the valley with hanging white bell-shaped flowers")}"></div>
-      <p class="cam-caption">${escapeText(sample.photoCredit)} · <a href="${sample.photoSource}" target="_blank" rel="noopener noreferrer">iNaturalist</a> · <a href="${sample.photoLicense}" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
-      <div class="preview-actions"><button class="btn-primary" type="button" id="replay-lily">${t("试用铃兰样例", "Try the lily-of-the-valley sample")}<span class="arrow">&#8594;</span></button></div>`;
-    document.getElementById("replay-lily").addEventListener("click", () => {
-      const ranked = sample.candidates.map(({key, score}) => ({flower: FF.data.byKey(key), score: score * 100}));
+    const samples = document.getElementById("identify-samples");
+    samples.innerHTML = `<div class="preview-actions sample-actions">
+      <button class="btn-ghost" type="button" id="replay-lily">${t("试用铃兰识别", "Replay lily identification")}</button>
+      <button class="btn-ghost" type="button" id="sample-compare">${t("对比桃花和梅花", "Compare peach and plum blossoms")}</button>
+      <button class="btn-ghost" type="button" id="sample-letter">${t("预览荷花花笺", "Preview a lotus letter")}</button>
+    </div>`;
+    const replay = () => {
       const area = document.getElementById("result-area");
-      area.innerHTML = resultState(ranked, {model_name: sample.modelName, class_count: sample.classCount}, true);
-      bindResult(ranked);
+      const ranked = sample.candidates.map(({key, score}) => ({flower: FF.data.byKey(key), score: score * 100}));
+      const photo = `${sample.assets}/photo.jpg`;
+      area.innerHTML = `<div class="preview-frame"><img src="${photo}" alt="${t("铃兰照片", "Lily-of-the-valley photo")}"></div>
+        <p class="cam-caption">${escapeText(sample.photoCredit)} · <a href="${sample.photoSource}">iNaturalist</a> · <a href="${sample.photoLicense}">CC BY 4.0</a></p>` +
+        resultState(ranked, {model_name: sample.modelName, class_count: sample.classCount}, true);
+      bindResult(ranked, null, null, photo);
       area.focus();
+    };
+    samples.querySelector("#replay-lily").addEventListener("click", replay);
+    samples.querySelector("#sample-compare").addEventListener("click", () => {
+      const area = document.getElementById("result-area");
+      area.innerHTML = `<h4>${t("桃花与梅花 · 图鉴对照", "Peach and plum blossom · Atlas comparison")}</h4><div class="reference-photos">${["peach-blossom", "plum-blossom"].map(key => {
+        const flower = FF.data.byKey(key);
+        const photo = flower.profile_photo;
+        return `<figure><img src="${escapeText(photo.path)}" alt="${escapeText(t(flower.zh, flower.en))}"><figcaption>
+          <a href="#/library/${key}">${escapeText(t(flower.zh, flower.en))}</a> · ${escapeText(t(flower.traits[0], flower.english.traits[0]))}<br>
+          <a href="${escapeText(photo.source)}">${escapeText(photo.credit)}</a> · <a href="${escapeText(photo.license_url)}">${escapeText(photo.license)}</a></figcaption></figure>`;
+      }).join("")}</div>`;
+      area.focus();
+    });
+    samples.querySelector("#sample-letter").addEventListener("click", () => FF.flowerLetter.show(FF.data.byKey("lotus")));
+  }
+
+  function modelPicker() {
+    const area = document.getElementById("upload-area");
+    if (location.protocol === "file:" || !globalThis.crypto?.subtle) {
+      area.textContent = t("请使用 HTTPS 或 http://127.0.0.1 打开网页以加载模型和完整图鉴。", "Open over HTTPS or http://127.0.0.1 to load a model and the full atlas.");
+      return;
+    }
+    area.innerHTML = `<label for="browser-model-file">${t("已有 Bloom 25？选择 bloom25.onnx", "Have Bloom 25? Choose bloom25.onnx")}</label>
+      <input id="browser-model-file" type="file" accept=".onnx"><p role="status"></p>`;
+    const input = area.querySelector("input");
+    const message = area.querySelector("p");
+    input.addEventListener("change", async () => {
+      if (!input.files[0]) return;
+      input.disabled = true;
+      message.textContent = t("正在校验模型并加载浏览器运行时…", "Checking the model and loading the browser runtime…");
+      try { await FF.browserInference.importModel(input.files[0]); if (area.isConnected) FF.router.render(); }
+      catch { message.textContent = t("模型校验或运行时加载失败。请核对文件，并在首次加载时联网。", "Model verification or runtime loading failed. Check the file and connect to the internet for the first load."); }
+      finally { input.disabled = false; }
     });
   }
 
@@ -312,7 +354,7 @@ FF.views.identify = (function () {
     const bar = document.querySelector("#result-area .bar i");
     if (bar) requestAnimationFrame(() => { bar.style.width = ranked[0].score + "%"; });
 
-    document.getElementById("open-folio").addEventListener("click", (e) => {
+    document.getElementById("open-folio")?.addEventListener("click", (e) => {
       const key = e.currentTarget.dataset.key;
       location.hash = "#/library/" + key;
     });
@@ -326,7 +368,8 @@ FF.views.identify = (function () {
 
   async function handleFile(file) {
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+    const heic = FF.photo.highEfficiency(file);
+    if (!FF.photo.portable(file) && !heic) {
       FF.toast(t("请选择 JPG、PNG 或 WEBP 图片。", "Choose a JPG, PNG, or WebP photo."), true);
       return;
     }
@@ -337,7 +380,7 @@ FF.views.identify = (function () {
     const version = ++requestVersion;
     const area = document.getElementById("upload-area");
     try {
-      const prepared = await FF.photo.jpeg(file, 1280, 1280, 0.88, file.size <= canUpload.maxBytes);
+      const prepared = await FF.photo.jpeg(file, 1280, 1280, 0.88, !heic && Boolean(file.type) && file.size <= canUpload.maxBytes);
       const preview = await FF.photo.dataUrl(prepared);
       if (!area.isConnected || version !== requestVersion) return;
       if (prepared.size > canUpload.maxBytes) throw new Error("Compressed photo too large");
@@ -346,7 +389,10 @@ FF.views.identify = (function () {
       document.getElementById("rechoose").addEventListener("click", () => renderUploadArea());
       document.getElementById("start-identify").addEventListener("click", () => runIdentify(prepared));
     } catch {
-      if (area.isConnected && version === requestVersion) FF.toast(t("照片无法处理，请选择较小的有效照片。", "Could not process that photo. Choose a smaller, valid image."), true);
+      if (area.isConnected && version === requestVersion) FF.toast(heic ?
+        t("此浏览器无法读取 HEIC/HEIF。请转换为 JPEG 或 PNG，或将 iPhone 相机格式设为「兼容性最佳」后重拍。",
+          "This browser could not read HEIC/HEIF. Convert to JPEG or PNG, or select Most Compatible in iPhone Camera settings.") :
+        t("照片无法处理，请选择较小的有效照片。", "Could not process that photo. Choose a smaller, valid image."), true);
     }
   }
 
@@ -355,10 +401,10 @@ FF.views.identify = (function () {
     const curated = result.source === "curated_gallery" || (result.reference_candidates?.length && !result.taxa_status);
     const reference = result.reference_candidates?.[0];
     const taxon = broad ? result.taxa_candidates[0] : null;
-    const flower = curated && !broad ? FF.data.byKey(reference?.page_slug) : ranked[0].flower;
+    const flower = curated && !broad ? FF.data.byKey(reference?.page_slug) : ranked[0]?.flower;
     const unknown = result.taxa_status === "unrecognized";
     const confirmed = broad ? result.taxa_status === "high_match"
-      : !unknown && (curated ? !result.reference_rejected && !result.ambiguous_pair : !result.low_score && !result.reference_unavailable);
+      : !unknown && (curated ? !result.reference_rejected && !result.ambiguous_pair : Boolean(flower) && !result.low_score && !result.reference_unavailable);
     const key = unknown ? null : taxon?.species_id || flower?.key || null;
     const candidates = broad ? result.taxa_candidates.map(row => ({key: row.species_id, zh: row.zh_name, en: row.en_name, score: row.score}))
       : curated ? result.reference_candidates.filter(row => row.page_slug).map(row => ({key: row.page_slug, zh: row.zh_name, en: row.en_name, score: row.score}))
@@ -384,15 +430,16 @@ FF.views.identify = (function () {
       const post = path => FF.localService.request(path, {method: "POST", headers: {"Content-Type": file.type}, body: file});
       const predictOnService = () => post("/api/identify?bloom_only=1");
       let result;
-      try { result = browserModel ? await browserModel.recognize(file) : await predictOnService(); }
+      const galleryOnly = !browserModel && localModel?.bioclipOnly;
+      try { result = galleryOnly ? {candidates: [], low_score: true, ...await post("/api/bioclip")} : browserModel ? await browserModel.recognize(file) : await predictOnService(); }
       catch (error) {
-        if (!browserModel || !localModel) throw error;
+        if (!browserModel || !localModel || localModel.bioclipOnly) throw error;
         if (!active()) return;
         result = await predictOnService();
       }
       if (!active()) return;
-      if (canSearchGallery) result.low_score = result.candidates[0]?.score < localModel.bloomRouteMin;
-      if (canSearchGallery && (deep || result.low_score)) {
+      if (canSearchGallery && !galleryOnly) result.low_score = result.candidates[0]?.score < localModel.bloomRouteMin;
+      if (canSearchGallery && !galleryOnly && (deep || result.low_score)) {
         area.querySelector(".analyzing p").textContent = t("正在核对参考图库…", "Checking the reference gallery…");
         try {
           Object.assign(result, await post("/api/bioclip"));
@@ -401,7 +448,7 @@ FF.views.identify = (function () {
         }
       }
       const ranked = result.candidates.map(candidate => ({ flower: FF.data.byKey(candidate.key), score: candidate.score * 100, classId: candidate.class_id }));
-      if (ranked.length !== 3 || ranked.some(row => !row.flower || !Number.isFinite(row.score) || !Number.isInteger(row.classId))) {
+      if (!galleryOnly && (ranked.length !== 3 || ranked.some(row => !row.flower || !Number.isFinite(row.score) || !Number.isInteger(row.classId)))) {
         throw new Error(t("识别结果和花卉书页无法对应，请检查本机资料。", "The prediction does not match the local flower library."));
       }
       if (!active()) return;
@@ -458,7 +505,8 @@ FF.views.identify = (function () {
     canSearchGallery = localModel?.referenceGallery;
     document.getElementById("view").innerHTML = shell();
     if (canUpload) renderUploadArea();
-    else renderReplay();
+    else modelPicker();
+    renderReplay();
   }
 
   return { render };

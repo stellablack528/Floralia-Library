@@ -1,6 +1,6 @@
 # Bloom 25 浏览器识花试验
 
-静态服务提供 ONNX 模型和运行时。选中的照片在浏览器中解码、预处理和计算，随后显示前三候选及书页链接。本机 Python 入口提供候选 Grad-CAM，静态默认入口提供铃兰实测回放。
+静态服务提供 ONNX 模型和运行时。选中的照片在浏览器中解码、预处理和计算，随后显示前三候选及书页链接。本机 Python 入口提供候选 Grad-CAM，静态入口提供铃兰回放、桃花与梅花对照和荷花花笺。通过 HTTPS 或本机 HTTP 打开后，也可选择已有的 Bloom 25 模型文件。首次从浏览器选择模型时会联网加载固定版本的运行时。
 
 ## 本机运行
 
@@ -51,8 +51,10 @@ node tests/check_browser_trial.cjs http://127.0.0.1:8515 models/browser-trial/pa
 
 | 来源 | 本次核查 |
 | --- | --- |
-| MobileNetV3-Small 初始化 | torchvision 的 `IMAGENET1K_V1`，文件为 `mobilenet_v3_small-047dcff4.pth`。官方提醒预训练模型可能受独立许可或源数据条款约束。 [Torchvision 预训练权重说明](https://docs.pytorch.org/vision/stable/models.html#general-information-on-pre-trained-weights) |
-| Oxford Flowers17 | Bloom 25 训练清单包含 680 张。官方页面和 README 说明了来源和划分，未找到本项目训练后权重的公开分发说明。 [Oxford 数据页](https://www.robots.ox.ac.uk/~vgg/data/flowers/17/index.html) · [数据 README](https://www.robots.ox.ac.uk/~vgg/data/flowers/17/README.txt) |
-| iNaturalist 补充图片 | 435 张训练照片中，273 张 CC BY、69 张 CC0、27 张 CC BY-SA、65 张 CC BY-NC、1 张 CC BY-NC-SA。对训练图片和对模型权重的使用需分别核对。 [iNaturalist 开放数据](https://github.com/inaturalist/inaturalist-open-data) · [Creative Commons 训练许可说明](https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/) |
+| MobileNetV3-Small 底模 | torchvision 的 `IMAGENET1K_V1`，文件为 `mobilenet_v3_small-047dcff4.pth`。项目先用它训练 17 类 S0 与 S2，再按 25%/75% 合成 Bloom 1.0，继续训练 Bloom 25。torchvision 提醒预训练权重可能有单独条款或受训练数据条款约束。[MobileNetV3-Small](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html) · [权重说明](https://docs.pytorch.org/vision/main/models#general-information-on-pre-trained-weights) · [项目训练记录](model.md) |
+| ResNet18 教师 | 17 类蒸馏实验中的教师用 torchvision 的 `IMAGENET1K_V1`（`resnet18-f37072fd.pth`）初始化，再用 Oxford 数据适配。Bloom 25 的旧类蒸馏直接使用 Bloom 1.0 的输出。教师文件没有打包进入 Bloom 25 ONNX。[教师训练脚本](../src/flower17_baseline.py) · [ResNet18 文档](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) |
+| ImageNet-1K | 上述两个 torchvision 权重的预训练来源。ImageNet 官网对通过其渠道获取的图像数据库列出非商业研究、教育等使用条件。数据库条款与具体权重的分发授权需分别核对。[ImageNet 数据下载与条款](https://www.image-net.org/download) |
+| Oxford Flowers17 | 旧 17 类使用第一组官方划分中的 680 张训练图。官方数据页提供图片、划分与论文，未找到明确覆盖本项目训练后权重公开分发的说明。[Oxford 数据页](https://www.robots.ox.ac.uk/~vgg/data/flowers/17/index.html) · [项目训练记录](bloom25.md) |
+| iNaturalist 实拍补充 | 其余 8 类共有 435 张训练照片。项目训练清单记录了 273 张 CC BY、69 张 CC0、27 张 CC BY-SA、65 张 CC BY-NC、1 张 CC BY-NC-SA。媒体许可逐图核对。BY 涉及署名，SA 涉及共享演绎材料时采取同样或兼容的许可，NC 限制商业用途，CC0 为权利放弃声明。照片许可是否影响具体权重及其公开分发仍待确认。[iNaturalist 媒体许可](https://help.inaturalist.org/en/support/solutions/articles/151000169918-can-i-use-the-photos-and-sounds-that-are-posted-on-inaturalist-) · [Creative Commons 关于训练的指引](https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/) |
 
-现有资料仍不足以确认 Bloom 25 的公开分发条件。转换为 ONNX 后使用的是同一份训练参数，因此 ONNX 权重、测试图和逐图输入放在本机忽略目录。公开试用可继续使用实测回放。要发布浏览器现场识花，可继续核实现有权重的分发条件，或准备一套模型及训练数据来源均可追溯、分发权限可核对的候选权重，再做浏览器验收。
+公开网站和发行包暂不提供 Bloom 25 权重下载。已有匹配的 ONNX 文件可在浏览器自行加载，未加载时可体验三组样例及完整图鉴。将同一份训练参数转换为 ONNX 不会改变其来源。以上是供发布决策使用的来源记录，照片、底模和训练后权重的条款需分开核对。本机完整模式使用独立的上游 BioCLIP。[BioCLIP 模型卡](https://huggingface.co/imageomics/bioclip)

@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Floralia Library · 花与书页",
+  "short_name": "花与书页",
+  "lang": "zh-CN",
+  "start_url": "./#/identify",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#34523f",
+  "background_color": "#f8f6ef",
+  "icons": [
+    {"src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

@@ -1,8 +1,30 @@
 FF.photo = (() => {
   const placeholder = new URL("assets/plant-placeholder.svg", document.baseURI).href;
+  const highEfficiency = file => /(?:^image\/(?:heic|heif)(?:-sequence)?$)/i.test(file.type) || /\.hei[cf]$/i.test(file.name || "");
+  const portable = file => /^image\/(jpeg|png|webp)$/i.test(file.type) || (!file.type && /\.(?:jpe?g|png|webp)$/i.test(file.name || ""));
+
+  async function decode(file, options) {
+    if (typeof createImageBitmap === "function") {
+      try {
+        const bitmap = await createImageBitmap(file, options);
+        return {element: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close()};
+      } catch { /* Some engines decode more photo formats through an image element. */ }
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Unsupported photo"));
+        image.src = url;
+      });
+      return {element: image, width: image.naturalWidth, height: image.naturalHeight, close: () => URL.revokeObjectURL(url)};
+    } catch (error) { URL.revokeObjectURL(url); throw error; }
+  }
 
   async function jpeg(file, maxEdge = 1280, maxWidth = maxEdge, quality = 0.88, preserveSmall = false) {
-    const photo = await createImageBitmap(file);
+    // Both decode paths apply the file orientation. The canvas bakes it into any resized JPEG.
+    const photo = await decode(file, {imageOrientation: "from-image"});
     try {
       if (!photo.width || !photo.height || photo.width * photo.height > 48_000_000) throw new Error("Invalid photo dimensions");
       const ratio = Math.min(1, maxWidth / photo.width, maxEdge / Math.max(photo.width, photo.height));
@@ -13,7 +35,7 @@ FF.photo = (() => {
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "white";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(photo.element, 0, 0, canvas.width, canvas.height);
       return await new Promise((resolve, reject) => canvas.toBlob(blob => {
         if (blob?.type === "image/jpeg") resolve(blob);
         else reject(new Error("JPEG encoding failed"));
@@ -46,5 +68,5 @@ FF.photo = (() => {
     }
   }
 
-  return {jpeg, dataUrl, placeholder, comparisonImages};
+  return {jpeg, decode, highEfficiency, portable, dataUrl, placeholder, comparisonImages};
 })();

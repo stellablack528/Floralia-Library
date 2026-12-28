@@ -1,6 +1,7 @@
 """Read and seed the taxonomic knowledge catalog independently of recognition."""
 
 import json
+from hashlib import sha256
 from urllib.parse import urlsplit
 
 from knowledge_store import ROOT
@@ -43,3 +44,39 @@ def seed_taxa(db, catalog=CATALOG):
            family=excluded.family, genus=excluded.genus, source=excluded.source, aliases_json=excluded.aliases_json""",
         values)
     return rows
+
+
+def seed_published_atlas(db, directory):
+    """Initialize a new local database from the checked-in public atlas."""
+    db.execute("BEGIN IMMEDIATE")
+    if db.execute("SELECT 1 FROM taxon_profiles LIMIT 1").fetchone():
+        return
+    manifest = json.loads((directory / "index.json").read_bytes())
+    details = {}
+    for name in manifest["buckets"]:
+        path = directory / name
+        if path.parent != directory or path.suffix != ".json":
+            raise ValueError("图鉴分片路径无效。")
+        content = path.read_bytes()
+        if not name.endswith(f"-{sha256(content).hexdigest()[:16]}.json"):
+            raise ValueError(f"图鉴分片校验失败：{name}")
+        details.update(json.loads(content))
+    ids = {row["species_id"] for row in seed_taxa(db)}
+    if ids != set(details) or ids != {row["species_id"] for row in manifest["index"]}:
+        raise ValueError("发布的图鉴与物种名录不一致。")
+    for row in manifest["index"]:
+        key = row["species_id"]
+        db.execute("UPDATE taxon_profiles SET botany_status=? WHERE species_id=?", (row["botany_status"], key))
+        detail = details[key]
+        for section in GROUPS:
+            db.executemany("""INSERT INTO taxon_traits
+                (species_id,section,field,zh,en,source_url,source_title,status) VALUES (?,?,?,?,?,?,?,?)""",
+                [(key, section, *(trait[field] for field in ("field", "zh", "en", "source_url", "source_title", "status")))
+                 for trait in detail[section]])
+        db.executemany("""INSERT INTO taxon_literary_records
+            (species_id,work_url,work_title,author,locator,excerpt,language,matched_term,review_status,
+             culture_region,match_score,review_details_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            [(key, *(record[field] for field in ("url", "title", "author", "locator", "excerpt", "language", "matched_term",
+                                               "review_status", "culture_region", "match_score")),
+              json.dumps(record["review_details"], ensure_ascii=False) if "review_details" in record else None)
+             for record in detail["literary_records"]])

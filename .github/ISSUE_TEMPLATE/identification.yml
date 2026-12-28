@@ -1,0 +1,22 @@
+name: 识花错认
+description: 反馈误认、漏认或容易混淆的植物
+title: "[识花错认] "
+body:
+  - type: textarea
+    id: candidates
+    attributes:
+      label: 识别结果与核对依据
+      description: 列出页面给出的候选。若你知道正确植物，请填写名称或学名，并附可公开查阅的核对依据。
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: 拍摄条件
+      description: 可写光线、距离、拍到了花还是叶。可附可公开分享的照片来源，请勿上传含人脸、住址或位置信息的照片。
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 应用诊断
+      description: 可粘贴页脚「反馈与诊断」复制的文本。
+      render: text

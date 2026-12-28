@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class BrowserTrialHandler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
-                      ".mjs": "text/javascript", ".wasm": "application/wasm"}
+                      ".mjs": "text/javascript", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json"}
 
     def send_head(self):
         file = Path(self.translate_path(self.path)).resolve()
@@ -21,7 +21,8 @@ class BrowserTrialHandler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return None
         relative = file.relative_to(ROOT).as_posix()
-        if file.is_file() and (relative in {"index.html", "models/browser-trial/bloom25.json", "models/browser-trial/bloom25.onnx"}
+        if file.is_file() and (relative in {"index.html", "sw.js", "manifest.webmanifest",
+                                           "models/browser-trial/bloom25.json", "models/browser-trial/bloom25.onnx"}
                                or relative.startswith(("assets/", "css/", "js/", "models/browser-trial/runtime/dist/",
                                                        "models/browser-trial/fixtures/"))):
             return super().send_head()
@@ -34,7 +35,7 @@ def main():
     parser.add_argument("--port", type=int, default=8515)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), partial(BrowserTrialHandler, directory=ROOT)) as server:
-        print(f"Browser trial: http://127.0.0.1:{args.port}/?inference=browser#/identify", flush=True)
+        print(f"Browser trial: http://127.0.0.1:{args.port}/#/identify", flush=True)
         server.serve_forever()
 
 

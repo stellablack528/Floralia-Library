@@ -31,8 +31,8 @@ FF.views.library = (function () {
       return `<div><dt>${t(zh, en)}</dt><dd>${escapeHTML(t(row.zh, row.en))}
         ${row.source_url ? `<small>${sourceLink({url: row.source_url, title: row.source_title,
           publisher: row.status === "automatic" && !row.source_title.includes(" · ") ? "Wikipedia" : null})}
-          ${row.status === "automatic" ? t(" · 自动采集，待核对", " · Automatically collected, awaiting review")
-            : t(" · 来源已核对", " · Source checked")}</small>` : ""}</dd></div>`;
+          ${row.status === "automatic" ? `<span class="source-status">${t("自动采集 · 待核对", "Collected · Awaiting review")}</span>` : ""}
+          </small>` : ""}</dd></div>`;
     }).join("")}</dl>`;
   }
 
@@ -426,7 +426,7 @@ FF.views.library = (function () {
     const review = record.review_details;
     return `<article class="folio-culture"><h4>${escapeHTML(record.title)}</h4>
       <p class="folio-evidence-label">${t("语料检索", "Corpus match")}
-      ${record.review_status === "pending" ? t(" · 命中词待核对", " · Match awaiting review") : t(" · 已审核", " · Reviewed")}</p>
+      ${record.review_status === "pending" ? `<span class="source-status">${t("语料命中 · 待审", "Corpus match · Pending review")}</span>` : ""}</p>
       <blockquote class="folio-excerpt" lang="${escapeHTML(record.language)}">${escapeHTML(record.excerpt)}</blockquote>
       <p class="folio-text">${escapeHTML(record.author)} · ${sourceLink({url: record.url, title: record.title, publisher: t("语料出处", "Corpus source")})}
         · ${escapeHTML(record.locator)} · ${escapeHTML(t(`命中词：${record.matched_term}`, `Matched term: ${record.matched_term}`))}</p>
