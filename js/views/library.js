@@ -262,14 +262,16 @@ FF.views.library = (function () {
     const fav = FF.store.isFavorite(f.key) ? '<span class="fav">&#10084;</span>' : "";
     const [record] = localCulture(f);
     return `
-      <a class="lib-card" data-lit="${lit}" href="#/library/${encodeURIComponent(f.key)}">
+      <a class="lib-card${f.profile_photo?.path ? " lib-card-illustrated" : ""}" data-lit="${lit}" href="#/library/${encodeURIComponent(f.key)}">
+        ${f.profile_photo?.path ? `<div class="lib-card-photo"><img src="${escapeHTML(f.profile_photo.path)}" alt="" loading="lazy" decoding="async"><span class="lib-photo-credit">${escapeHTML(f.profile_photo.credit)} · ${escapeHTML(f.profile_photo.license)}</span></div>` : ""}
         ${fav}
-        <div class="no">No.${String(f.order).padStart(2, "0")}</div>
+        <div class="lib-card-body">
         <div class="zh">${escapeHTML(t(f.zh, f.en))}</div>
         <div class="en">${escapeHTML(t(f.en, f.latin))}</div>
         ${record ? `<div class="speak">${escapeHTML(record.kind)} · ${escapeHTML(record.theme)}</div>` : ""}
         ${FF.localService.model && !FF.recognition.supports(f.key) ? `<div class="speak">${statusLabel()}</div>` : ""}
         <span class="folio-collection">${lit ? t("已点亮", "Discovered") : t("未点亮", "Undiscovered")}</span>
+        </div>
       </a>`;
   }
 

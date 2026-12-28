@@ -33,7 +33,7 @@ FF.views.identify = (function () {
       : t("浏览器端模式 · 图鉴、个人花谱与样例", "Browser mode · Atlas, ledger and samples");
     return `
       <div class="page">
-        <img class="hero-vine" src="assets/floral-header.webp" alt="">
+        <section class="identify-hero">
         <div class="hero-copy">
           <div class="page-kicker">${t("FLOWER &amp; FOLIO · 识花台", "FLOWER &amp; FOLIO · IDENTIFY")}</div>
           <h2>${t("从一张花的照片开始", "Identify a flower from a photo")}</h2>
@@ -41,6 +41,8 @@ FF.views.identify = (function () {
             t("公开版提供试用样例与千种图鉴。浏览器上传识花需要自行加载已有的 Bloom 25 模型，本站暂不提供权重下载。", "The public edition offers samples and the 1,000-species atlas. To identify your own photo in the browser, load a Bloom 25 model you already have. This site does not offer the weights for download.")}</p>
           <p class="engine-status" role="status">${status}</p>
         </div>
+        <img class="hero-vine" src="assets/floral-header.webp" alt="" width="2172" height="724">
+        </section>
         <div class="identify-grid">
           <div class="panel">
             <h3>${canUpload ? t("上传／拍照识花", "Upload or take a flower photo") : t("试用识花台", "Try the identification desk")}</h3>
