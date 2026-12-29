@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#294838">
+  <meta name="description" content="Explore Floralia Library: a recorded flower recognition demo, a bilingual plant atlas, Grad-CAM and personal flower letters.">
+  <title>Floralia Library — Live Demo</title>
+  <link rel="icon" href="assets/app/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="demo.html"><img src="assets/app/icon-192.png" width="40" height="40" alt=""><span>Floralia Library<small>花与书页</small></span></a>
+    <nav aria-label="Demo navigation">
+      <a href="https://github.com/stellablack528/Floralia-Library">GitHub</a>
+      <button id="language" type="button" lang="zh-CN">简体中文</button>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="eyebrow">A BOTANICAL &amp; LITERARY LIBRARY</p>
+        <h1 data-i18n="title">Behind every flower,<br>there is a story.</h1>
+        <p class="lead" data-i18n="lead">Identify a flower, explore its botanical profile, and preserve a little of nature in your own flower ledger.</p>
+        <div class="actions">
+          <a class="primary" href="index.html#/identify" data-i18n="open">Open interactive app</a>
+          <a class="secondary" href="#recognition" data-i18n="sample">See a recorded sample</a>
+        </div>
+        <p class="hero-note" data-i18n="guest">Free beta · Continue as a guest in the app, no account required.</p>
+      </div>
+      <div class="hero-art"><img src="assets/floral-header.webp" alt="Watercolor botanical illustration" width="2172" height="724"></div>
+    </section>
+    <section class="metrics" aria-label="Collection and model scope">
+      <div><strong>1,000</strong><span data-i18n="atlas">Plant atlas entries</span></div>
+      <div><strong>42</strong><span data-i18n="folios">Curated bilingual folios</span></div>
+      <div><strong>25</strong><span data-i18n="bloom">Bloom model categories</span></div>
+    </section>
+    <section class="recorded" id="recognition" aria-labelledby="sample-heading">
+      <div class="section-heading">
+        <div><h2 id="sample-heading" data-i18n="sampleHeading">From photograph to prediction</h2><p data-i18n="sampleSub">A real inference record from Floralia Bloom 25, replayed without running model weights.</p></div>
+        <span class="mode" data-i18n="recorded">Recorded sample</span>
+      </div>
+      <div class="sample-grid">
+        <figure class="sample-photo">
+          <div class="photo-tabs" role="group" aria-label="Sample image">
+            <button type="button" data-view="photo" aria-pressed="true" data-i18n="photo">Original photo</button>
+            <button type="button" data-view="cam" aria-pressed="false" data-i18n="cam">Grad-CAM</button>
+          </div>
+          <img id="sample-image" src="assets/samples/lily-of-the-valley/photo.jpg" alt="Lily-of-the-valley flowers">
+          <figcaption id="sample-caption" data-i18n="photoCaption">Input photograph used for the recorded sample.</figcaption>
+          <p class="credit">Troi Perkins · <a href="https://www.inaturalist.org/observations/367568082">iNaturalist</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        </figure>
+        <div class="prediction">
+          <p class="label" data-i18n="top">TOP 1 · PREDICTED CATEGORY</p>
+          <h3 data-i18n="lily">Lily of the valley</h3><p class="latin">Convallaria majalis</p>
+          <div class="scores" id="scores" aria-label="Recorded model scores"></div>
+          <p class="note" data-i18n="scoreNote">Scores describe the model's recorded output, not independently verified certainty. Grad-CAM highlights class-related image regions.</p>
+          <a class="primary" href="index.html#/library/lily-of-the-valley" data-i18n="readFolio">Read the botanical folio</a>
+        </div>
+      </div>
+    </section>
+    <section class="experience" aria-labelledby="experience-heading">
+      <div class="section-heading"><div><h2 id="experience-heading" data-i18n="moreHeading">Keep exploring</h2><p data-i18n="moreSub">Follow the same paths in the working application.</p></div></div>
+      <div class="experience-grid">
+        <article><img src="docs/screenshots/lily-folio.png" alt="Bilingual botanical folio screenshot" loading="lazy"><div><h3 data-i18n="browse">Explore the atlas</h3><p data-i18n="browseText">Search plant names, scientific names and family information. Curated folios also contain sourced literary notes.</p><a href="index.html#/library" data-i18n="browseLink">Browse plant atlas →</a></div></article>
+        <article><img src="docs/screenshots/flower-letter-android.png" alt="Lotus flower-letter preview" loading="lazy"><div><h3 data-i18n="letter">Make a flower letter</h3><p data-i18n="letterText">Choose a lotus sample or a local photograph, preview a keepsake, and save it as a PNG.</p><a href="index.html#/identify" data-i18n="letterLink">Open the identification desk →</a></div></article>
+      </div>
+    </section>
+    <section class="scope" aria-labelledby="scope-heading"><h2 id="scope-heading" data-i18n="scopeTitle">What can the online demo do?</h2><p data-i18n="scopeText">The public edition includes recorded examples, atlas browsing, flower letters and a local reader ledger. Upload inference requires an existing compatible Bloom 25 ONNX model. Full BioCLIP identification and the SQLite knowledge workflow require the local edition. Try the demo without downloading model weights.</p><a href="https://github.com/stellablack528/Floralia-Library/blob/main/README.en.md" id="setup-link" data-i18n="setup">Read installation and evaluation details →</a></section>
+  </main>
+  <footer><span>Floralia Library · 花与书页</span><a href="https://github.com/stellablack528/Floralia-Library/issues/new/choose" data-i18n="feedback">Report an issue</a></footer>
+  <script>window.FF = {};</script>
+  <script src="js/sample.js"></script>
+  <script src="js/demo.js"></script>
+</body>
+</html>

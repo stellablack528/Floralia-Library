@@ -1,5 +1,7 @@
 # 🌿 Floralia Library
 
+**简体中文** · [English](README.en.md) · [在线演示 / Live demo](https://stellablack528.github.io/Floralia-Library/demo.html?lang=zh-CN)
+
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/stellablack528/Floralia-Library/main/assets/floral-header.webp" alt="Floralia Library — Watercolor Botanical Illustration" width="420">
@@ -119,7 +121,7 @@ Each flower entry may contain:
 | History of Use | Documented uses in food, fragrance and everyday crafts |
 | Personal Collection | Bookmarks and browsing records |
 
-The collection contains **30 bilingual folios** covering all 17 Oxford Flowers17 categories and 13 additional flowers.
+The collection contains **42 bilingual curated folios**, alongside a searchable atlas of 1,000 plant species.
 
 Scientific names, flowering periods and other botanical details are subject to further source verification.
 
@@ -137,7 +139,7 @@ A personal space for collecting discoveries.
 - Per-account local records
 - Searchable botanical collection
 
-Registered readers' data uses the browser's `localStorage`. Guest history and favourites use `sessionStorage` and are cleared on guest sign-out.
+Reader ledgers (history, discoveries, notes and favourites) are stored locally in IndexedDB. Local account/session information uses browser storage; this is not a cloud account service. Export/import JSON backups are supported.
 
 ---
 
@@ -171,7 +173,7 @@ The intention is to create a digital reading experience that feels like explorin
 | Frontend | HTML5, CSS3, JavaScript ES2020+ |
 | Architecture | Vanilla JavaScript SPA |
 | Routing | Custom Hash Router with route guards |
-| Persistence | Browser `localStorage` |
+| Persistence | IndexedDB for reader ledgers; browser storage for local sessions; SQLite for the local knowledge base |
 | UI Styling | CSS Custom Properties, Responsive Design |
 | Assets | WebP, SVG |
 | Development Server | Local Python inference server |
@@ -216,7 +218,7 @@ flowchart TD
     E --> J["Botanical Records"]
     J --> K["Flower Language & Cultural Notes"]
 
-    F --> L[("Browser localStorage")]
+    F --> L[("Browser IndexedDB")]
     D --> L
     E --> L
 

@@ -21,9 +21,9 @@ class BrowserTrialHandler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return None
         relative = file.relative_to(ROOT).as_posix()
-        if file.is_file() and (relative in {"index.html", "sw.js", "manifest.webmanifest",
+        if file.is_file() and (relative in {"index.html", "demo.html", "sw.js", "manifest.webmanifest",
                                            "models/browser-trial/bloom25.json", "models/browser-trial/bloom25.onnx"}
-                               or relative.startswith(("assets/", "css/", "js/", "models/browser-trial/runtime/dist/",
+                               or relative.startswith(("assets/", "css/", "js/", "docs/screenshots/", "models/browser-trial/runtime/dist/",
                                                        "models/browser-trial/fixtures/"))):
             return super().send_head()
         self.send_error(404)
