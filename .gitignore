@@ -23,3 +23,7 @@ data/knowledge/
 models/
 documents/parsed/
 app/local_state.sqlite3
+
+# Generated skill archives
+/dist/floralia-botany.zip
+/dist/floralia-botany-agensi.zip

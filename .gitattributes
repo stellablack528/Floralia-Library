@@ -3,3 +3,6 @@
 *.webp binary
 *.bat text eol=crlf
 *.sh text eol=lf
+js/taxa/detail-*.json text eol=lf
+skills/floralia-botany/** text eol=lf
+scripts/agensi-floralia/*.md text eol=lf

@@ -26,7 +26,9 @@ Floralia brings flower identification, botanical knowledge and literature into o
 | Personal ledger | Discoveries, favorites, notes, history and JSON backup | Same local reader experience |
 | Documents and knowledge | Published botanical and literary records | SQLite knowledge database, review and publishing tools; optional MinerU parsing |
 
-**Current release: v1.0.0-beta.1.** The public demo does not distribute Bloom 25 weights and does not pretend to run live inference when replaying recorded samples. The 1,000-entry atlas is not equivalent to 1,000 fully reviewed plant profiles or a measured 1,000-class accuracy guarantee. Of the 1,000 entries, 891 have botanical information and 624 have both biological traits and morphology.
+**Current release: v1.0.0-beta.2.** The public demo does not distribute Bloom 25 weights and does not pretend to run live inference when replaying recorded samples. The 1,000-entry atlas is not equivalent to 1,000 fully reviewed plant profiles or a measured 1,000-class accuracy guarantee. Of the 1,000 entries, 891 have botanical information and 624 have both biological traits and morphology.
+
+The offline plant lookup is available as a standalone package. [Query guide](skills/floralia-botany/README.md) · [Release notes](docs/release-v1.0.0-beta.2.md)
 
 ## Screenshots
 

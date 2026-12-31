@@ -24,7 +24,9 @@ An exploration of **flower recognition, botanical knowledge, and the literature 
 
 ---
 
-## 长期测试版 · v1.0.0-beta.1
+## 长期测试版 · v1.0.0-beta.2
+
+离线植物知识库现可独立使用。[查询说明](skills/floralia-botany/README.md) · [本版更新](docs/release-v1.0.0-beta.2.md)
 
 | 体验 | 在线静态版 | 本机完整版 |
 | --- | --- | --- |
@@ -306,7 +308,7 @@ Local datasets and model checkpoints are stored outside Git. The local developme
 
 ## 🚀 Getting Started
 
-**v1.0.0-beta.1 有两条上手路径。** 浏览器模式可以直接试用三组样例、图鉴、个人花谱和本地照片花笺，已有 Bloom 25 文件可用于浏览器端识别 25 类花。本机完整模式可从上游准备 BioCLIP，再用 `start.bat` 或 `sh start.sh` 启动 42 类馆藏、1,000 种广谱识花、对照图代理与 SQLite 审核发布。首次离线使用前请等待缓存完成。[两种模式的安装步骤与第三方署名](docs/beta-quickstart.md) · [更新日志](CHANGELOG.md)
+**v1.0.0-beta.2 有两条上手路径。** 浏览器模式可以直接试用三组样例、图鉴、个人花谱和本地照片花笺，已有 Bloom 25 文件可用于浏览器端识别 25 类花。本机完整模式可从上游准备 BioCLIP，再用 `start.bat` 或 `sh start.sh` 启动 42 类馆藏、1,000 种广谱识花、对照图代理与 SQLite 审核发布。首次离线使用前请等待缓存完成。[两种模式的安装步骤与第三方署名](docs/beta-quickstart.md) · [更新日志](CHANGELOG.md)
 
 安卓 Chrome 在 HTTPS 页面可从菜单安装到主屏幕。公开版暂不提供 Bloom 25 权重下载。冷启动下载失败时可通过环境变量指定可信镜像，问题反馈可从页脚复制诊断信息。[启动、网络重试与反馈](docs/beta-quickstart.md) · [Bloom 25 权重来源和发布状态](docs/browser-trial.md#权重来源和发布状态)
 
